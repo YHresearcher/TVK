@@ -3,6 +3,7 @@
 
 import React from "react";
 import type { ReconciliationEntry } from "@/types";
+import { formatDate } from "@/lib/format";
 
 interface DrillDownDrawerProps {
   entry: ReconciliationEntry | null;
@@ -76,7 +77,7 @@ export default function DrillDownDrawer({ entry, onClose }: DrillDownDrawerProps
             {type === "CASH_FUND" && (
               <div className="space-y-4">
                 <div className="rounded-lg border border-stone-200 bg-stone-50 p-3 text-xs flex justify-between">
-                  <span>Số dư đầu kỳ ({drilldown.opening_balance_date || "2026-01-01"}):</span>
+                  <span>Số dư đầu kỳ ({drilldown.opening_balance_date ? formatDate(drilldown.opening_balance_date) : "01/01/2026"}):</span>
                   <span className="font-bold text-stone-800">{fmt(drilldown.opening_balance)} đ</span>
                 </div>
 
@@ -304,7 +305,7 @@ export default function DrillDownDrawer({ entry, onClose }: DrillDownDrawerProps
                         {vouchers.map((v: any, idx: number) => (
                           <tr key={idx} className="hover:bg-stone-50">
                             <td className="p-2 font-mono font-bold text-blue-700">{v.doc_code}</td>
-                            <td className="p-2 font-mono">{v.doc_date}</td>
+                            <td className="p-2 font-mono">{formatDate(v.doc_date)}</td>
                             <td className="p-2 text-stone-800">{v.partner_name}</td>
                             <td className="p-2">
                               {v.vat_invoice_no ? (

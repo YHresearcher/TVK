@@ -3,6 +3,7 @@
 
 import React, { useState } from "react";
 import type { ReconciliationSnapshot, ReconciliationEntry } from "@/types";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 interface SnapshotHistoryModalProps {
   snapshots: ReconciliationSnapshot[];
@@ -89,7 +90,7 @@ export default function SnapshotHistoryModal({
                       </span>
                     </div>
                     <p className="text-stone-400 text-[10px] mt-1 font-mono">
-                      {new Date(s.created_at || "").toLocaleString("vi-VN")}
+                      {formatDateTime(s.created_at || "")}
                     </p>
                     <div className="mt-2 pt-2 border-t border-stone-100 flex justify-between text-[11px]">
                       <span className="text-stone-500">Lệch ròng:</span>
@@ -126,9 +127,9 @@ export default function SnapshotHistoryModal({
                       </h4>
                     </div>
                     <p className="text-xs text-stone-500 mt-1">
-                      Kỳ: {selectedSnapshot.period_name} ({selectedSnapshot.from_date} đến{" "}
-                      {selectedSnapshot.to_date}) • Thời điểm lưu:{" "}
-                      {new Date(selectedSnapshot.created_at || "").toLocaleString("vi-VN")}
+                      Kỳ: {selectedSnapshot.period_name} ({formatDate(selectedSnapshot.from_date)} đến{" "}
+                      {formatDate(selectedSnapshot.to_date)}) • Thời điểm lưu:{" "}
+                      {formatDateTime(selectedSnapshot.created_at || "")}
                     </p>
                     {selectedSnapshot.note && (
                       <p className="text-xs text-stone-600 mt-2 bg-stone-100 p-2 rounded italic">

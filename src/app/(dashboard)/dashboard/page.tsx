@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, TableWrap, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import CollapsibleCard from "@/components/CollapsibleCard";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { getBusinessLineContext } from "@/lib/business-lines";
@@ -25,7 +26,7 @@ import {
   listPartnerStats,
 } from "@/lib/queries";
 import { checkLineTotals, sumDebtByLine } from "@/lib/reporting";
-import { formatDate, formatNumber, formatVND, todayISO } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber, formatVND, todayISO } from "@/lib/format";
 import { MOVEMENT_KIND_LABELS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -494,9 +495,9 @@ export default async function DashboardPage({
               ))}
               <form action="/dashboard" method="get" className="flex items-center gap-1">
                 <input type="hidden" name="period" value="custom" />
-                <input type="date" name="from" defaultValue={from} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
+                <DateInput name="from" defaultValue={from} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
                 <span className="text-xs text-slate-400">–</span>
-                <input type="date" name="to" defaultValue={to} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
+                <DateInput name="to" defaultValue={to} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
                 <button type="submit" className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50">
                   Xem
                 </button>
@@ -729,7 +730,7 @@ export default async function DashboardPage({
             {recent.data.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 py-2">
                 <span className="whitespace-nowrap text-xs text-slate-500">
-                  {new Date(r.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                  {formatDateTime(r.created_at)}
                 </span>
                 <span className="font-medium text-slate-800">{MOVEMENT_KIND_LABELS[r.movement_kind] ?? r.movement_kind}</span>
                 <span className="text-slate-600">

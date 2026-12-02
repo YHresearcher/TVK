@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
+import DateInput from "@/components/DateInput";
 import { formatNumber, formatVND, todayISO } from "@/lib/format";
 import { mapHeaderColumns, normalizeHeader, readFirstSheetAOA, toNum, toStr } from "@/lib/excel-parse";
 import { matchByNameVehicle, normCode, tierPriceOf } from "@/lib/product-match";
@@ -316,10 +317,9 @@ export default function ImportDealerSale({
       <div className="grid gap-3 md:grid-cols-4">
         <div>
           <label className={labelCls}>Ngày bán *</label>
-          <input
-            type="date"
+          <DateInput
             value={saleDate}
-            onChange={(e) => setSaleDate(e.target.value)}
+            onChange={setSaleDate}
             className={inputCls}
           />
         </div>

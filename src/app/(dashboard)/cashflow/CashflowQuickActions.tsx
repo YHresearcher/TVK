@@ -4,6 +4,7 @@
 import { useState, useTransition } from "react";
 import { formatVND, todayISO } from "@/lib/format";
 import { inputCls, labelCls, btnCls, btnGhostCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import {
   createOperatingCashMovementAction,
   transferInternalCashFundsAction,
@@ -199,8 +200,7 @@ export default function CashflowQuickActions({
                 </div>
                 <div>
                   <label className={labelCls}>Ngày ghi nhận *</label>
-                  <input
-                    type="date"
+                  <DateInput
                     name="movement_date"
                     required
                     defaultValue={todayISO()}
@@ -315,8 +315,7 @@ export default function CashflowQuickActions({
                 </div>
                 <div>
                   <label className={labelCls}>Ngày ghi nhận *</label>
-                  <input
-                    type="date"
+                  <DateInput
                     name="movement_date"
                     required
                     defaultValue={todayISO()}
@@ -453,8 +452,7 @@ export default function CashflowQuickActions({
                 </div>
                 <div>
                   <label className={labelCls}>Ngày chuyển quỹ *</label>
-                  <input
-                    type="date"
+                  <DateInput
                     name="transfer_date"
                     required
                     defaultValue={todayISO()}

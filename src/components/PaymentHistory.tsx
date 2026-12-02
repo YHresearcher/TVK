@@ -1,5 +1,6 @@
 import { Card, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
+import DateInput from "@/components/DateInput";
 import { recordSettlementPaymentAction, reversePaymentAction } from "@/lib/actions";
 import {
   getReversalLog,
@@ -7,7 +8,7 @@ import {
   paymentReversalLabel,
   type PaymentWithAllocations,
 } from "@/lib/payment-allocations";
-import { formatDate, formatVND } from "@/lib/format";
+import { formatDate, formatDateTime, formatVND } from "@/lib/format";
 import type { AnyRow } from "@/lib/types";
 
 /**
@@ -104,7 +105,7 @@ export default function PaymentHistory({
               </div>
               <div>
                 <label className={labelCls}>Ngày {isIn ? "thu" : "chi"}</label>
-                <input name="payment_date" type="date" className={inputCls} />
+                <DateInput name="payment_date" className={inputCls} />
               </div>
               <SubmitButton className={`${btnCls} w-full`}>Ghi nhận {verb} đợt chốt sổ</SubmitButton>
               <p className="text-xs text-slate-500">
@@ -218,7 +219,7 @@ export default function PaymentHistory({
                   <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(r.amount)}</td>
                   <td className={tdCls}>{r.reason || "—"}</td>
                   <td className={tdCls}>{r.createdByName ?? "—"}</td>
-                  <td className={tdCls}>{r.createdAt ? new Date(r.createdAt).toLocaleString("vi-VN") : "—"}</td>
+                  <td className={tdCls}>{r.createdAt ? formatDateTime(r.createdAt) : "—"}</td>
                 </tr>
               ))}
             </tbody>

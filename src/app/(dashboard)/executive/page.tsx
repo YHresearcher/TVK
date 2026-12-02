@@ -12,7 +12,7 @@ import {
   getTopCategoriesProfitability,
 } from "@/lib/queries";
 import { checkLineTotals } from "@/lib/reporting";
-import { formatNumber, formatVND, todayISO } from "@/lib/format";
+import { addDaysISO, formatNumber, formatVND, todayISO } from "@/lib/format";
 import { SEMANTIC_COLORS } from "@/lib/tokens";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ function getPeriodRange(period: string): { from: string; to: string; label: stri
     case "year":
       return { from: `${ty}-01-01`, to: today, label: `Năm ${ty}` };
     case "30d": {
-      const past = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+      const past = addDaysISO(today, -29);
       return { from: past, to: today, label: "30 ngày gần nhất" };
     }
     case "all":

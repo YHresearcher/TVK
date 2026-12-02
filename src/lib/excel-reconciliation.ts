@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { ReconciliationEntry, ReconciliationDataGroup } from "@/types";
 import { normalizeHeader, toNum, toStr } from "./excel-parse";
+import { formatDateTime } from "./format";
 
 export interface ParsedReconciliationRow {
   rowIdx: number;
@@ -208,7 +209,7 @@ export async function buildReconciliationExportWorkbook(params: {
     ["CÔNG TY TNHH PHỤ TÙNG Ô TÔ TVK"],
     ["BIÊN BẢN ĐỐI CHIẾU SỐ LIỆU 2 TẦNG (TVK ↔ KẾ TOÁN NGOÀI)"],
     [`Kỳ đối chiếu: ${periodName} (${dateRange})`],
-    [`Thời điểm xuất báo cáo: ${new Date().toLocaleString("vi-VN")}`],
+    [`Thời điểm xuất báo cáo: ${formatDateTime(new Date())}`],
     [],
     [
       "STT",

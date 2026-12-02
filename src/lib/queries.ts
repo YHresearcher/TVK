@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { buildAging } from "@/lib/aging";
-import { todayISO } from "@/lib/format";
+import { addDaysISO, todayISO } from "@/lib/format";
 import type { AnyRow, Profile, RingSegment, StockRings } from "@/lib/types";
 import { listBusinessLines } from "@/lib/business-lines";
 import {
@@ -679,10 +679,8 @@ export async function getDashboard(lineId?: string | null) {
   const line = lineId ?? undefined;
   const { data: me } = await getCurrentProfile();
   const isSales = me?.role === "SALES";
-  const dayMs = 864e5;
-  const isoDay = (daysAgo: number) =>
-    new Date(Date.now() - daysAgo * dayMs).toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const isoDay = (daysAgo: number) => addDaysISO(todayISO(), -daysAgo);
+  const soon = addDaysISO(todayISO(), 30);
 
   // ---- 1. Số tiền tổng từ view 0030 (không giới hạn dòng) ----
   const [salesByLine, debtByLine, invByLine, flowByLine, consByLine] = await Promise.all([

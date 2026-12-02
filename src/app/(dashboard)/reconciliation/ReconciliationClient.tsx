@@ -3,6 +3,8 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import DateInput from "@/components/DateInput";
+import { formatDate } from "@/lib/format";
 import type {
   ReconciliationPeriod,
   ReconciliationEntry,
@@ -268,7 +270,7 @@ export default function ReconciliationClient({
   const handleExportExcel = async () => {
     if (!period) return;
     try {
-      const dateRangeStr = `${period.from_date} đến ${period.to_date}`;
+      const dateRangeStr = `${formatDate(period.from_date)} đến ${formatDate(period.to_date)}`;
       const buf = await buildReconciliationExportWorkbook({
         periodName: period.name,
         dateRange: dateRangeStr,
@@ -503,17 +505,15 @@ export default function ReconciliationClient({
           {/* Date Range picker */}
           {(periodType === "CUSTOM" || periodType === "WEEK") && (
             <div className="flex items-center gap-1.5 bg-white border border-stone-300 px-2 py-1 rounded-lg">
-              <input
-                type="date"
+              <DateInput
                 value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
+                onChange={setCustomFrom}
                 className="text-stone-800 text-xs border-none focus:outline-none"
               />
               <span className="text-stone-400">→</span>
-              <input
-                type="date"
+              <DateInput
                 value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
+                onChange={setCustomTo}
                 className="text-stone-800 text-xs border-none focus:outline-none"
               />
               <button

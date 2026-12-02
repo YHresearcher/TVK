@@ -3,7 +3,7 @@ import { Card, EmptyState, PageHeader, TableWrap, btnCls, inputCls, labelCls, td
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { listLedgerMovements } from "@/lib/queries";
-import { formatNumber } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { MOVEMENT_KIND_LABELS, REF_DOC_TYPE_LABELS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -95,13 +95,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: { q?:
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-slate-100">
                     <td className={`${tdCls} whitespace-nowrap`}>
-                      {new Date(r.created_at).toLocaleString("vi-VN", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatDateTime(r.created_at)}
                     </td>
                     <td className={tdCls}>
                       {MOVEMENT_KIND_LABELS[r.movement_kind] ?? r.movement_kind}

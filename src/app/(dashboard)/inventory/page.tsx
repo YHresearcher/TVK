@@ -4,7 +4,7 @@ import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { createStockAdjustmentAction } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { getCurrentProfile, listBatchStock, listBatchesForSales, listLocations } from "@/lib/queries";
-import { formatDate, formatNumber, formatVND } from "@/lib/format";
+import { addDaysISO, formatDate, formatNumber, formatVND, todayISO } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, OWNERSHIP_LABELS, isReadOnlyRole, type AnyRow, type BusinessLineCode } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +37,8 @@ export default async function InventoryPage({
   if (searchParams.location_kind) rows = rows.filter((r) => r.location_kind === searchParams.location_kind);
   const totalQty = rows.reduce((a, r) => a + Number(r.qty), 0);
   const totalValue = rows.reduce((a, r) => a + Number(r.qty) * Number(r.unit_cost), 0);
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const in30Iso = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const todayIso = todayISO();
+  const in30Iso = addDaysISO(todayIso, 30);
   const expiredCount = rows.filter((r) => expiryStatus((r as AnyRow).expiry_date, todayIso, in30Iso).kind === "expired").length;
   const soonCount = rows.filter((r) => expiryStatus((r as AnyRow).expiry_date, todayIso, in30Iso).kind === "soon").length;
 

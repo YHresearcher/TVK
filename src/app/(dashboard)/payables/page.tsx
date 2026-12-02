@@ -1,4 +1,5 @@
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import AgingTable from "@/components/AgingTable";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
@@ -141,7 +142,7 @@ export default async function PayablesPage({
               </select>
               {!hasBankFund && <p className="mt-1 text-xs text-slate-500">Chưa có tài khoản ngân hàng — thêm ở Cài đặt → Quỹ tiền.</p>}
             </div>
-            <div><label className={labelCls}>Ngày thanh toán</label><input name="payment_date" type="date" className={inputCls} /></div>
+            <div><label className={labelCls}>Ngày thanh toán</label><DateInput name="payment_date" className={inputCls} /></div>
             <SubmitButton className={`${btnCls} w-full`}>Ghi nhận thanh toán</SubmitButton>
           </form>
         </Card>
@@ -155,8 +156,8 @@ export default async function PayablesPage({
                 {suppliers.data.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className={labelCls}>Từ ngày</label><input name="period_from" type="date" className={inputCls} /></div>
-              <div><label className={labelCls}>Đến ngày</label><input name="period_to" type="date" className={inputCls} /></div>
+              <div><label className={labelCls}>Từ ngày</label><DateInput name="period_from" className={inputCls} /></div>
+              <div><label className={labelCls}>Đến ngày</label><DateInput name="period_to" className={inputCls} /></div>
             </div>
             <div className="space-y-1">
               <p className={labelCls}>Các khoản phải trả chưa trả hết đưa vào đợt chốt sổ (của nhà cung cấp ở trên)</p>

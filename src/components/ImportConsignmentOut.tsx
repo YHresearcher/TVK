@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
+import DateInput from "@/components/DateInput";
 import { formatNumber, formatVND, todayISO } from "@/lib/format";
 import { mapHeaderColumns, normalizeHeader, readFirstSheetAOA, toNum, toStr } from "@/lib/excel-parse";
 import { matchByNameVehicle, normCode } from "@/lib/product-match";
@@ -319,15 +320,15 @@ export default function ImportConsignmentOut({
         </div>
         <div>
           <label className={labelCls}>Ngày phiếu</label>
-          <input type="date" value={slipDate} onChange={(e) => setSlipDate(e.target.value)} className={inputCls} />
+          <DateInput value={slipDate} onChange={setSlipDate} className={inputCls} />
         </div>
         <div>
           <label className={labelCls}>Hạn trả hàng</label>
-          <input type="date" value={settlementDueDate} onChange={(e) => setSettlementDueDate(e.target.value)} className={inputCls} />
+          <DateInput value={settlementDueDate} onChange={setSettlementDueDate} className={inputCls} />
         </div>
         <div>
           <label className={labelCls}>Hạn trả</label>
-          <input type="date" value={returnByDate} onChange={(e) => setReturnByDate(e.target.value)} className={inputCls} />
+          <DateInput value={returnByDate} onChange={setReturnByDate} className={inputCls} />
         </div>
         {/* P2: ngành của phiếu — một phiếu GK chỉ thuộc một ngành. */}
         {lineContext ? (

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
+import DateInput from "@/components/DateInput";
 import { formatNumber, todayISO } from "@/lib/format";
 import { mapHeaderColumns, readFirstSheetAOA, toNum, toStr } from "@/lib/excel-parse";
 import type { AnyRow } from "@/lib/types";
@@ -184,11 +185,11 @@ export default function ImportConsumptionReport({
         </div>
         <div>
           <label className={labelCls}>Từ ngày *</label>
-          <input type="date" value={periodFrom} onChange={(e) => setPeriodFrom(e.target.value)} className={inputCls} />
+          <DateInput value={periodFrom} onChange={setPeriodFrom} className={inputCls} />
         </div>
         <div>
           <label className={labelCls}>Đến ngày *</label>
-          <input type="date" value={periodTo} onChange={(e) => setPeriodTo(e.target.value)} className={inputCls} />
+          <DateInput value={periodTo} onChange={setPeriodTo} className={inputCls} />
         </div>
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-700">

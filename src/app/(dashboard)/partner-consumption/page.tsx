@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, btnGhostCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import ItemsRows from "@/components/ItemsRows";
 import ImportAllocation from "@/components/ImportAllocation";
@@ -98,8 +99,8 @@ export default async function PartnerConsumptionPage({
               <div className="grid gap-3 md:grid-cols-3">
                 <div><label className={labelCls}>Đối tác *</label>
                   <select name="partner_id" required className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-                <div><label className={labelCls}>Từ ngày *</label><input name="period_from" type="date" required className={inputCls} /></div>
-                <div><label className={labelCls}>Đến ngày *</label><input name="period_to" type="date" required className={inputCls} /></div>
+                <div><label className={labelCls}>Từ ngày *</label><DateInput name="period_from" required className={inputCls} /></div>
+                <div><label className={labelCls}>Đến ngày *</label><DateInput name="period_to" required className={inputCls} /></div>
               </div>
               {/* P2: báo cáo thuộc ngành đang làm việc; ALL thì chọn rõ. */}
               {ctx.mode === "LINE" ? (

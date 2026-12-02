@@ -1,4 +1,5 @@
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import ItemsRows from "@/components/ItemsRows";
 import ImportConsignmentOut from "@/components/ImportConsignmentOut";
@@ -124,9 +125,9 @@ export default async function ConsignmentOutPage({
             <div className="grid gap-3 md:grid-cols-4">
               <div><label className={labelCls}>Đối tác *</label>
                 <select name="partner_id" required className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-              <div><label className={labelCls}>Ngày phiếu</label><input name="slip_date" type="date" className={inputCls} /></div>
-              <div><label className={labelCls}>Hạn trả hàng</label><input name="settlement_due_date" type="date" className={inputCls} /></div>
-              <div><label className={labelCls}>Hạn trả</label><input name="return_by_date" type="date" className={inputCls} /></div>
+              <div><label className={labelCls}>Ngày phiếu</label><DateInput name="slip_date" className={inputCls} /></div>
+              <div><label className={labelCls}>Hạn trả hàng</label><DateInput name="settlement_due_date" className={inputCls} /></div>
+              <div><label className={labelCls}>Hạn trả</label><DateInput name="return_by_date" className={inputCls} /></div>
             </div>
             {/* P2: phiếu GK thuộc ngành đang làm việc; ALL thì chọn rõ. */}
             {ctx.mode === "LINE" ? (

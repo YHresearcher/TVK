@@ -4,6 +4,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { formatDate, formatVND } from "@/lib/format";
 import { inputCls, labelCls, btnGhostCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import { cancelCashMovementAction } from "@/lib/actions";
 import type { UnifiedCashMovementRow } from "@/lib/queries";
 import type { AnyRow } from "@/lib/types";
@@ -166,10 +167,9 @@ export default function CashflowLedger({
           {/* Từ ngày */}
           <div>
             <label className={labelCls}>Từ ngày</label>
-            <input
-              type="date"
+            <DateInput
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+              onChange={setFromDate}
               className={inputCls}
             />
           </div>
@@ -177,10 +177,9 @@ export default function CashflowLedger({
           {/* Đến ngày */}
           <div>
             <label className={labelCls}>Đến ngày</label>
-            <input
-              type="date"
+            <DateInput
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+              onChange={setToDate}
               className={inputCls}
             />
           </div>

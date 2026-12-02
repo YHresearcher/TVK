@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatNumber, formatVND, todayISO } from "@/lib/format";
+import { addDaysISO, formatDate, formatNumber, formatVND, todayISO } from "@/lib/format";
 import type { AnyRow } from "@/lib/types";
 
 export interface CashFlowRunway {
@@ -609,7 +609,7 @@ export async function getThreeWayMatchingAudit(filter?: {
   }
 
   if (filter?.days && filter.days > 0) {
-    const cutoff = new Date(Date.now() - filter.days * 86400000).toISOString().slice(0, 10);
+    const cutoff = addDaysISO(today, -filter.days);
     query = query.gte("doc_date", cutoff);
   } else {
     query = query.limit(1000);

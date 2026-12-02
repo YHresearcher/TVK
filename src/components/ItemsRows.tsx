@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { inputCls, labelCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 
 export interface ItemField {
   name: string;
@@ -206,6 +207,15 @@ export default function ItemsRows({
                   </option>
                 ))}
               </select>
+            ) : f.type === "date" ? (
+              // Hạn dùng: nhập dd/mm/yyyy (DateInput), không dùng input
+              // type="date" gốc (hiển thị theo locale trình duyệt).
+              <DateInput
+                name={f.name}
+                // Hạn dùng không có giá trị mặc định (inputDefault chỉ
+                // điền số lượng / đơn giá cho các field khác).
+                className={inputCls}
+              />
             ) : (
               <input
                 name={f.name}

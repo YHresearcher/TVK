@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { todayISO } from "@/lib/format";
+import { formatDate, parseDateInput, todayISO } from "@/lib/format";
 import {
   compareLotOrder,
   isExpiredBatch,
@@ -65,14 +65,19 @@ function num(formData: FormData, name: string): number {
   return Number(str(formData, name) || 0);
 }
 function optDate(formData: FormData, name: string): string | null {
-  return optStr(formData, name);
+  const v = optStr(formData, name);
+  // Chuẩn hoá dd/mm/yyyy (nếu có đường nào gửi text lên) về yyyy-mm-dd;
+  // parseDateInput không bao giờ đoán mm/dd.
+  return v === null ? null : (parseDateInput(v) ?? v);
 }
 
-/** Ngày YYYY-MM-DD hợp lệ theo lịch thì giữ, còn lại trả null. */
+/**
+ * Ngày hợp lệ theo lịch thì giữ (yyyy-mm-dd). Chấp nhận cả dd/mm/yyyy
+ * để phòng text lọt lên server — parseDateInput kiểm tra lịch và không
+ * đoán mm/dd, còn lại trả null.
+ */
 function validDate(s: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
-  const d = new Date(`${s}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? null : s;
+  return parseDateInput(s);
 }
 
 /** Zip repeated form fields into row objects, dropping fully-empty rows. */
@@ -1511,7 +1516,7 @@ async function createSaleFromForm(formData: FormData) {
       isExpiredBatch(batch.expiry_date, businessDate)
     ) {
       throw new Error(
-        `Lô ${batch.batch_code} đã hết hạn ngày ${String(batch.expiry_date).slice(0, 10)} — không được bán. Kiểm tra lại lô dầu trước khi bán.`,
+        `Lô ${batch.batch_code} đã hết hạn ngày ${formatDate(String(batch.expiry_date))} — không được bán. Kiểm tra lại lô dầu trước khi bán.`,
       );
     }
     const cost = costMap.get(l.batch_id as string) ?? 0;
@@ -2284,7 +2289,7 @@ export async function createAllocationDocumentsAction(formData: FormData) {
       const b = allocBatchById.get(String(l.batch_id));
       if (b && isExpiredBatch(b.expiry_date, allocToday)) {
         throw new Error(
-          `Lô ${b.batch_code} đã hết hạn ngày ${String(b.expiry_date).slice(0, 10)} — không được bán. Kiểm tra lại lô dầu trước khi lập chứng từ.`,
+          `Lô ${b.batch_code} đã hết hạn ngày ${formatDate(String(b.expiry_date))} — không được bán. Kiểm tra lại lô dầu trước khi lập chứng từ.`,
         );
       }
     }

@@ -5,6 +5,7 @@ import { mapHeaderColumns, normalizeHeader, readFirstSheetAOA, toDateISO, toNum,
 import { normCode } from "@/lib/product-match";
 import { TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
+import DateInput from "@/components/DateInput";
 import { formatDate, formatNumber, formatUSD, formatVND, todayISO } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, type BusinessLineCode } from "@/lib/types";
 
@@ -401,10 +402,9 @@ export default function ImportExcel({
         </div>
         <div>
           <label className={labelCls}>Ngày nhập</label>
-          <input
-            type="date"
+          <DateInput
             value={receiptDate}
-            onChange={(e) => setReceiptDate(e.target.value)}
+            onChange={setReceiptDate}
             className={inputCls}
           />
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import ItemsRows from "@/components/ItemsRows";
 import ImportExcel from "@/components/ImportExcel";
@@ -129,7 +130,7 @@ export default async function StockInPage({
                   <select name="supplier_id" required className={inputCls}><option value="">— Chọn —</option>{supplierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
                 <div><label className={labelCls}>Kho *</label>
                   <select name="warehouse_id" required className={inputCls}><option value="">— Chọn —</option>{warehouseOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-                <div><label className={labelCls}>Ngày nhập</label><input name="receipt_date" type="date" className={inputCls} /></div>
+                <div><label className={labelCls}>Ngày nhập</label><DateInput name="receipt_date" className={inputCls} /></div>
                 <div><label className={labelCls}>Số hoá đơn của nhà cung cấp</label><input name="supplier_invoice_no" className={inputCls} /></div>
               </div>
               {/* P2: phiếu nhập thuộc ngành đang làm việc; ALL thì chọn rõ. */}
@@ -188,8 +189,8 @@ export default async function StockInPage({
                   <select name="supplier_id" required className={inputCls}><option value="">— Chọn —</option>{supplierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
                 <div><label className={labelCls}>Kho *</label>
                   <select name="warehouse_id" required className={inputCls}><option value="">— Chọn —</option>{warehouseOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-                <div><label className={labelCls}>Ngày nhập</label><input name="receipt_date" type="date" className={inputCls} /></div>
-                <div><label className={labelCls}>Hạn trả (để trống = mặc định của nhà cung cấp)</label><input name="return_by_date" type="date" className={inputCls} /></div>
+                <div><label className={labelCls}>Ngày nhập</label><DateInput name="receipt_date" className={inputCls} /></div>
+                <div><label className={labelCls}>Hạn trả (để trống = mặc định của nhà cung cấp)</label><DateInput name="return_by_date" className={inputCls} /></div>
               </div>
               {/* P2: phiếu nhận ký gửi thuộc ngành đang làm việc; ALL thì chọn rõ. */}
               {ctx.mode === "LINE" ? (

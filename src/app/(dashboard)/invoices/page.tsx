@@ -1,4 +1,5 @@
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, btnGhostCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { cancelVatInvoiceAction, createVatInvoiceAction } from "@/lib/actions";
@@ -101,7 +102,7 @@ export default async function InvoicesPage({
                       <select name="partner_id" className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
                     <div><label className={labelCls}>Số hoá đơn *</label><input name="invoice_no" required className={inputCls} /></div>
                     <div><label className={labelCls}>Ký hiệu *</label><input name="symbol" required className={inputCls} placeholder="1C25T…" /></div>
-                    <div><label className={labelCls}>Ngày hoá đơn *</label><input name="invoice_date" type="date" required className={inputCls} /></div>
+                    <div><label className={labelCls}>Ngày hoá đơn *</label><DateInput name="invoice_date" required className={inputCls} /></div>
                     <div><label className={labelCls}>Nhà cung cấp hoá đơn điện tử</label><input name="provider" className={inputCls} placeholder="MISA / Viettel…" /></div>
                   </div>
                   <label className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
