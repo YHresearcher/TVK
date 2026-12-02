@@ -592,6 +592,11 @@ export async function createPurchaseReceiptAction(formData: FormData) {
     .filter((r) => r.product_id && Number(r.qty) > 0);
   if (!rawItems.length) throw new Error("Phiếu nhập cần ít nhất một dòng hàng.");
   await assertProductsInLine(supabase, rawItems.map((r) => String(r.product_id)), line.id);
+  // VAT đầu vào (0036): thuế suất mặc định 8%, giá vốn các dòng vẫn
+  // chưa VAT; khoản phải trả khi xác nhận = trước-thuế + VAT.
+  const vatRate = str(formData, "vat_rate") === "" ? 8 : Number(str(formData, "vat_rate"));
+  if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100)
+    throw new Error("Thuế suất GTGT không hợp lệ (0–100%).");
   const receipt = must(
     await supabase
       .from("purchase_receipts")
@@ -600,6 +605,9 @@ export async function createPurchaseReceiptAction(formData: FormData) {
         warehouse_id: str(formData, "warehouse_id"),
         receipt_date: optDate(formData, "receipt_date") ?? undefined,
         supplier_invoice_no: optStr(formData, "supplier_invoice_no"),
+        supplier_invoice_symbol: optStr(formData, "supplier_invoice_symbol"),
+        supplier_invoice_date: optDate(formData, "supplier_invoice_date"),
+        vat_rate: vatRate,
         note: optStr(formData, "note"),
         created_by: await userId(),
         business_line_id: line.id,

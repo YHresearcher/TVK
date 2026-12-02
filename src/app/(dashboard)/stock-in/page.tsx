@@ -3,6 +3,7 @@ import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, bt
 import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import ItemsRows from "@/components/ItemsRows";
+import PurchaseVatSummary from "@/components/PurchaseVatSummary";
 import ImportExcel from "@/components/ImportExcel";
 import DeleteReceiptButton from "@/components/DeleteReceiptButton";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
@@ -132,6 +133,9 @@ export default async function StockInPage({
                   <select name="warehouse_id" required className={inputCls}><option value="">— Chọn —</option>{warehouseOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
                 <div><label className={labelCls}>Ngày nhập</label><DateInput name="receipt_date" className={inputCls} /></div>
                 <div><label className={labelCls}>Số hoá đơn của nhà cung cấp</label><input name="supplier_invoice_no" className={inputCls} /></div>
+                <div><label className={labelCls}>Ký hiệu hoá đơn</label><input name="supplier_invoice_symbol" placeholder="vd: 1C26TKP" className={inputCls} /></div>
+                <div><label className={labelCls}>Ngày hoá đơn</label><DateInput name="supplier_invoice_date" className={inputCls} /></div>
+                <div><label className={labelCls}>Thuế suất GTGT (%)</label><input name="vat_rate" type="number" step="0.01" min="0" max="100" defaultValue="8" className={inputCls} /></div>
               </div>
               {/* P2: phiếu nhập thuộc ngành đang làm việc; ALL thì chọn rõ. */}
               {ctx.mode === "LINE" ? (
@@ -152,6 +156,7 @@ export default async function StockInPage({
                 { name: "unit_cost", label: "Đơn giá vốn (₫)", type: "number", step: "1" },
                 { name: "expiry_date", label: "Hạn dùng (chỉ nhớt)", type: "date" },
               ]} />
+              <PurchaseVatSummary />
               <div><label className={labelCls}>Ghi chú</label><input name="note" placeholder="vd: gồm 3 lô nhập 13/10/25, 22/01/26, 16/06/26" className={inputCls} /></div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <label className="flex items-center gap-2 text-sm text-slate-700">
