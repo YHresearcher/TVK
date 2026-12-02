@@ -1945,45 +1945,33 @@ export async function confirmAllocationAction(formData: FormData) {
 }
 
 /**
- * (0033) Xoá phiếu phân bổ đang ở trạng thái NHÁP — chỉ xoá phiếu
+ * (0033, sửa 0035) Xoá phiếu phân bổ đang ở trạng thái NHÁP — chỉ xoá phiếu
  * nháp và các dòng của nó, không bao giờ xoá phiếu đã xác nhận (phiếu
  * đã xác nhận có thể đã sinh chứng từ BH/KG, phải thu và hoá đơn).
  * Từ chối luôn nếu phiếu đã có chứng từ bán gắn vào, dù trạng thái
  * có bị lệch. Dùng cho phiếu nháp kẹt như PB-2612-0001 (phiếu gốc
  * 223.700.000đ đã tách thành PB-2612-0002/0003 nhưng bản nháp cũ
  * không có nút xoá).
+ *
+ * (0035) KHÔNG xoá trực tiếp qua PostgREST nữa: bảng allocation_slips
+ * không có policy DELETE (migration 0003, del=false — đúng thiết kế
+ * fail-closed), nên DELETE qua PostgREST trả thành công với 0 dòng
+ * bị ảnh hưởng mà không báo lỗi (RLS lọc lặng lẽ). Ngày 02/12/2026
+ * chính lỗi này làm phiếu PB-2612-0001 mất hết dòng nhưng vỏ phiếu
+ * vẫn còn, app vẫn báo "Đã lưu thành công.". Việc xoá giờ chạy qua
+ * hàm SECURITY DEFINER delete_draft_allocation — kiểm tra quyền,
+ * trạng thái DRAFT và chứng từ bán NGAY TRONG HÀM, xoá dòng + phiếu
+ * trong một transaction, và raise lỗi nếu phiếu không xoá được.
  */
 export async function deleteDraftAllocationAction(formData: FormData) {
   const supabase = await db();
   await requireRole(["OWNER","SALES"], "Chỉ Chủ cửa hàng và Bán hàng mới được xoá phiếu phân bổ nháp.");
   const id = str(formData, "id");
   if (!id) throw new Error("Thiếu thông tin phiếu phân bổ cần xoá.");
-  const { data: slip } = await supabase
-    .from("allocation_slips")
-    .select("id, doc_code, status")
-    .eq("id", id)
-    .single();
-  if (!slip) throw new Error("Không tìm thấy phiếu phân bổ.");
-  if (slip.status !== "DRAFT")
-    throw new Error(`Chỉ xoá được phiếu phân bổ đang ở trạng thái Nháp — phiếu ${slip.doc_code} đã ở trạng thái ${slip.status}.`);
-  const { data: docs } = await supabase
-    .from("sales_documents")
-    .select("id")
-    .eq("allocation_id", id)
-    .limit(1);
-  if ((docs ?? []).length > 0)
-    throw new Error(`Phiếu ${slip.doc_code} đã có chứng từ bán gắn vào — không xoá được.`);
-  const { error: linesError } = await supabase
-    .from("allocation_lines")
-    .delete()
-    .eq("allocation_id", id);
-  if (linesError) throw new Error(linesError.message);
-  const { error: slipError } = await supabase
-    .from("allocation_slips")
-    .delete()
-    .eq("id", id)
-    .eq("status", "DRAFT");
-  if (slipError) throw new Error(slipError.message);
+  const { error } = await supabase.rpc("delete_draft_allocation", {
+    p_allocation_id: id,
+  });
+  if (error) throw new Error(error.message);
   revalidatePath("/partner-consumption");
   redirect("/partner-consumption?ok=1");
 }
