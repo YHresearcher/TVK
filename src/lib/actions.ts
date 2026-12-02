@@ -1945,6 +1945,50 @@ export async function confirmAllocationAction(formData: FormData) {
 }
 
 /**
+ * (0033) Xoá phiếu phân bổ đang ở trạng thái NHÁP — chỉ xoá phiếu
+ * nháp và các dòng của nó, không bao giờ xoá phiếu đã xác nhận (phiếu
+ * đã xác nhận có thể đã sinh chứng từ BH/KG, phải thu và hoá đơn).
+ * Từ chối luôn nếu phiếu đã có chứng từ bán gắn vào, dù trạng thái
+ * có bị lệch. Dùng cho phiếu nháp kẹt như PB-2612-0001 (phiếu gốc
+ * 223.700.000đ đã tách thành PB-2612-0002/0003 nhưng bản nháp cũ
+ * không có nút xoá).
+ */
+export async function deleteDraftAllocationAction(formData: FormData) {
+  const supabase = await db();
+  await requireRole(["OWNER","SALES"], "Chỉ Chủ cửa hàng và Bán hàng mới được xoá phiếu phân bổ nháp.");
+  const id = str(formData, "id");
+  if (!id) throw new Error("Thiếu thông tin phiếu phân bổ cần xoá.");
+  const { data: slip } = await supabase
+    .from("allocation_slips")
+    .select("id, doc_code, status")
+    .eq("id", id)
+    .single();
+  if (!slip) throw new Error("Không tìm thấy phiếu phân bổ.");
+  if (slip.status !== "DRAFT")
+    throw new Error(`Chỉ xoá được phiếu phân bổ đang ở trạng thái Nháp — phiếu ${slip.doc_code} đã ở trạng thái ${slip.status}.`);
+  const { data: docs } = await supabase
+    .from("sales_documents")
+    .select("id")
+    .eq("allocation_id", id)
+    .limit(1);
+  if ((docs ?? []).length > 0)
+    throw new Error(`Phiếu ${slip.doc_code} đã có chứng từ bán gắn vào — không xoá được.`);
+  const { error: linesError } = await supabase
+    .from("allocation_lines")
+    .delete()
+    .eq("allocation_id", id);
+  if (linesError) throw new Error(linesError.message);
+  const { error: slipError } = await supabase
+    .from("allocation_slips")
+    .delete()
+    .eq("id", id)
+    .eq("status", "DRAFT");
+  if (slipError) throw new Error(slipError.message);
+  revalidatePath("/partner-consumption");
+  redirect("/partner-consumption?ok=1");
+}
+
+/**
  * Import báo cáo tiêu thụ (BT) từ Excel. Một file = một báo cáo cho một
  * đối tác trong một kỳ. Báo cáo chỉ ghi nhận số lượng, không có giá.
  * Kiểm tra toàn bộ file trước khi ghi — dòng lỗi nào cũng từ chối cả import.
@@ -2354,6 +2398,12 @@ export async function createVatInvoiceAction(formData: FormData) {
   const lineIds = formData.getAll("line_id").map((v) => String(v));
   if (!lineIds.length) throw new Error("Chọn ít nhất một dòng chứng từ để xuất hoá đơn.");
   const partnerId = optStr(formData, "partner_id");
+  // (0033) Người mua thật có thể khác đối tác giữ kho trên chứng từ
+  // (vd Apeiron giữ kho, Bia Sài Gòn là người mua) — bắt buộc nhập,
+  // ghi vào vat_invoices.buyer_partner_id; partner_id vẫn phải khớp
+  // đối tác trên chứng từ (RPC kiểm tra, không nới lỏng).
+  const buyerPartnerId = optStr(formData, "buyer_partner_id");
+  if (!buyerPartnerId) throw new Error("Chọn người mua (xuất hoá đơn cho) trước khi ghi nhận hoá đơn.");
   const invoiceDate = str(formData, "invoice_date");
   const provider = optStr(formData, "provider");
   // Ô chọn trên form: có chọn = GỘP 1 hoá đơn; bỏ chọn = TÁCH 2 hoá đơn.
@@ -2367,6 +2417,7 @@ export async function createVatInvoiceAction(formData: FormData) {
       p_invoice_date: invoiceDate,
       p_provider: provider,
       p_line_ids: ids,
+      p_buyer_partner_id: buyerPartnerId,
     });
     if (error) throw new Error(error.message);
   };
@@ -2447,10 +2498,21 @@ export async function confirmAndIssueVatInvoiceAction(formData: FormData) {
   const supabase = await db();
   await requireRole(["OWNER","ACCOUNTING"], "Chỉ Chủ cửa hàng và Kế toán mới được xác nhận và xuất hoá đơn.");
   const allocationId = str(formData, "id");
-  const invoiceNo = optStr(formData, "invoice_no") || `HD-${Date.now().toString().slice(-6)}`;
-  const symbol = optStr(formData, "symbol") || "1C26TBB";
-  const invoiceDate = optDate(formData, "invoice_date") ?? todayISO();
-  const provider = optStr(formData, "provider") || "Nội bộ";
+  // (0033) KHÔNG tự sinh số hoá đơn / ký hiệu / ngày / người mua nữa.
+  // Trước đây các giá trị mặc định tự bịa (HD-<timestamp>, 1C26TBB,
+  // ngày hôm nay, "Nội bộ", đối tác giữ kho) đã ghi nhầm hoá đơn
+  // HD-821958 live ngày 02/12/2026 — bắt buộc nhập đủ trên form,
+  // thiếu thì từ chối ngay trước khi đổi trạng thái nào.
+  const invoiceNo = str(formData, "invoice_no");
+  const symbol = str(formData, "symbol");
+  const invoiceDate = optDate(formData, "invoice_date");
+  const provider = optStr(formData, "provider");
+  const buyerPartnerId = optStr(formData, "buyer_partner_id");
+  if (!invoiceNo || !symbol || !invoiceDate || !buyerPartnerId) {
+    throw new Error(
+      "Nhập đủ Số hoá đơn, Ký hiệu, Ngày hoá đơn và Người mua trước khi bấm 1-Click — hệ thống không tự sinh số hoá đơn nữa."
+    );
+  }
 
   // 1. Kiểm tra phiếu phân bổ
   const { data: slip } = await supabase
@@ -2566,6 +2628,7 @@ export async function confirmAndIssueVatInvoiceAction(formData: FormData) {
       p_invoice_date: invoiceDate,
       p_provider: provider,
       p_line_ids: linesToInvoice,
+      p_buyer_partner_id: buyerPartnerId,
     });
     if (invErr) throw new Error(invErr.message);
   }
