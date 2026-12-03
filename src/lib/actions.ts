@@ -3127,19 +3127,24 @@ export async function inviteUserAction(formData: FormData) {
   revalidatePath("/settings");
 }
 
-/** Sửa họ tên + tên đăng nhập của một tài khoản. Chỉ Chủ cửa hàng (kiểm
- * tra phía server). Sửa tên mình cũng được — khác với đổi vai trò/khoá/
- * xoá, những thứ bị cấm tự làm với chính mình. Email không sửa ở đây vì
- * nó là danh tính đăng nhập. Tên đăng nhập để trống = gỡ tên đăng nhập. */
+/** Sửa họ tên + tên đăng nhập + email đăng nhập của một tài khoản. Chỉ
+ * Chủ cửa hàng (kiểm tra phía server). Sửa tên mình cũng được — khác với
+ * đổi vai trò/khoá/xoá, những thứ bị cấm tự làm với chính mình. Đổi email
+ * thì đổi cả danh tính đăng nhập (Supabase Auth, xác nhận ngay để đăng
+ * nhập được luôn bằng email mới, mật khẩu giữ nguyên) lẫn hồ sơ. Tên
+ * đăng nhập để trống = gỡ tên đăng nhập. */
 export async function updateUserInfoAction(
   formData: FormData
 ): Promise<{ ok: boolean; error?: string }> {
   const { admin } = await requireOwnerAdmin();
   const id = str(formData, "profile_id");
   const fullName = str(formData, "full_name");
+  const email = str(formData, "email").toLowerCase();
   const usernameRaw = optStr(formData, "username");
   const username = usernameRaw ? usernameRaw.toLowerCase() : null;
   if (!fullName) return { ok: false, error: "Cần nhập họ tên." };
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { ok: false, error: "Email đăng nhập không đúng định dạng." };
   if (
     username &&
     !/^[a-z0-9][a-z0-9._-]{2,31}$/.test(username)
@@ -3149,7 +3154,7 @@ export async function updateUserInfoAction(
       error:
         "Tên đăng nhập chỉ gồm chữ thường, số, dấu chấm, gạch dưới, gạch ngang, dài 3–32 ký tự.",
     };
-  await getTargetProfile(admin, id);
+  const target = await getTargetProfile(admin, id);
   if (username) {
     const { data: clash } = await admin
       .from("profiles")
@@ -3159,13 +3164,33 @@ export async function updateUserInfoAction(
       .maybeSingle();
     if (clash) return { ok: false, error: "Tên đăng nhập đã có người dùng." };
   }
+  const emailChanged =
+    String(target.email ?? "").toLowerCase() !== email;
+  if (emailChanged) {
+    const { data: emailClash } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .neq("id", id)
+      .maybeSingle();
+    if (emailClash)
+      return { ok: false, error: "Email này đã có tài khoản khác dùng." };
+    // Đổi danh tính đăng nhập trước (xác nhận ngay để dùng được luôn),
+    // rồi mới đồng bộ hồ sơ.
+    const authUpd = await admin.auth.admin.updateUserById(id, {
+      email,
+      email_confirm: true,
+    });
+    if (authUpd.error)
+      return { ok: false, error: `Đổi email đăng nhập: ${authUpd.error.message}` };
+  }
   const upd = await admin
     .from("profiles")
-    .update({ full_name: fullName, username })
+    .update({ full_name: fullName, username, email })
     .eq("id", id);
   if (upd.error) {
     if (upd.error.code === "23505")
-      return { ok: false, error: "Tên đăng nhập đã có người dùng." };
+      return { ok: false, error: "Tên đăng nhập hoặc email đã có người dùng." };
     if (upd.error.code === "23514")
       return { ok: false, error: "Tên đăng nhập không đúng định dạng." };
     return { ok: false, error: "Không lưu được, thử lại." };
@@ -3440,6 +3465,42 @@ export async function createOperatingCashMovementAction(formData: FormData) {
   const returnTo = optStr(formData, "return_to");
   if (returnTo) redirect(returnTo);
   return { ok: true, movement_id: data };
+}
+
+// ------------------------------------------------------------- Chi phí cố định hàng tháng (0037)
+// Ghi 1 lần tất cả khoản mục chi cố định của tháng chứa movement_date.
+// Không redirect: trả kết quả về cho modal hiển thị (khoản nào đã ghi,
+// khoản nào bỏ qua vì đã ghi rồi trong tháng).
+export async function recordMonthlyFixedCostsAction(formData: FormData) {
+  const supabase = await db();
+  await requireRole(["OWNER"], "Chỉ Chủ cửa hàng mới được ghi nhận chi phí cố định.");
+  const fundId = str(formData, "fund_id");
+  const movementDate = str(formData, "movement_date") || todayISO();
+  if (!fundId) throw new Error("Chưa chọn quỹ tiền thực hiện.");
+
+  const { data, error } = await supabase.rpc("record_monthly_fixed_costs", {
+    p_fund_id: fundId,
+    p_movement_date: movementDate,
+  });
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/cashflow");
+  revalidatePath("/executive");
+
+  const rows = (data ?? []) as AnyRow[];
+  const created = rows
+    .filter((r) => r.status === "CREATED")
+    .map((r) => ({ code: String(r.category_code), name: String(r.category_name), amount: Number(r.amount) }));
+  const skipped = rows
+    .filter((r) => r.status === "SKIPPED")
+    .map((r) => ({ code: String(r.category_code), name: String(r.category_name), amount: Number(r.amount) }));
+  return {
+    ok: true,
+    created,
+    skipped,
+    total: created.reduce((a, r) => a + r.amount, 0),
+    month: movementDate.slice(0, 7),
+  };
 }
 
 export async function transferInternalCashFundsAction(formData: FormData) {

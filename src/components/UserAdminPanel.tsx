@@ -32,8 +32,19 @@ function UserRow({ u, isSelf }: { u: AnyRow; isSelf: boolean }) {
   async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
+    const formData = new FormData(e.currentTarget);
+    const newEmail = String(formData.get("email") ?? "").trim().toLowerCase();
+    if (newEmail && newEmail !== String(u.email ?? "").toLowerCase()) {
+      if (
+        !window.confirm(
+          `Đổi email đăng nhập của ${u.full_name} thành ${newEmail}? Người dùng sẽ đăng nhập bằng email mới (mật khẩu giữ nguyên).` +
+            (isSelf ? " Đây là tài khoản của chính bạn — nhớ dùng email mới ở lần đăng nhập sau." : "")
+        )
+      )
+        return;
+    }
     try {
-      const res = await updateUserInfoAction(new FormData(e.currentTarget));
+      const res = await updateUserInfoAction(formData);
       if (!res.ok) {
         setFormError(res.error ?? "Không lưu được, thử lại.");
         return;
@@ -133,6 +144,10 @@ function UserRow({ u, isSelf }: { u: AnyRow; isSelf: boolean }) {
           <div>
             <label className={labelCls}>Họ tên</label>
             <input name="full_name" defaultValue={u.full_name ?? ""} required className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>Email đăng nhập</label>
+            <input name="email" type="email" defaultValue={u.email ?? ""} required className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Tên đăng nhập</label>

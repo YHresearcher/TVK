@@ -2,11 +2,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { formatVND, todayISO } from "@/lib/format";
 import { inputCls, labelCls, btnCls, btnGhostCls } from "@/components/ui";
 import DateInput from "@/components/DateInput";
 import {
   createOperatingCashMovementAction,
+  recordMonthlyFixedCostsAction,
   transferInternalCashFundsAction,
   createCashCategoryAction,
   toggleCashCategoryAction,
@@ -20,16 +22,29 @@ interface CashflowQuickActionsProps {
   categories: CashCategoryRow[];
 }
 
+type FixedCostResult = {
+  created: { code: string; name: string; amount: number }[];
+  skipped: { code: string; name: string; amount: number }[];
+  total: number;
+  month: string;
+};
+
 export default function CashflowQuickActions({
   isOwner,
   funds,
   categories,
 }: CashflowQuickActionsProps) {
   const [activeModal, setActiveModal] = useState<
-    "IN" | "OUT" | "TRANSFER" | "SETTINGS" | null
+    "IN" | "OUT" | "TRANSFER" | "SETTINGS" | "FIXED" | null
   >(null);
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const router = useRouter();
+
+  // Ghi chi phí cố định tháng: ngày ghi nhận (tháng lấy từ ngày này)
+  // + kết quả trả về sau khi ghi (khoản nào đã ghi / bỏ qua).
+  const [fixedDate, setFixedDate] = useState<string>(todayISO());
+  const [fixedResult, setFixedResult] = useState<FixedCostResult | null>(null);
 
   // Form states
   const [transferSource, setTransferSource] = useState<string>("");
@@ -53,8 +68,30 @@ export default function CashflowQuickActions({
   const inCategories = categories.filter((c) => c.kind === "IN" && c.is_active);
   const outCategories = categories.filter((c) => c.kind === "OUT" && c.is_active);
 
-  const openModal = (type: "IN" | "OUT" | "TRANSFER" | "SETTINGS") => {
+  // Khoản chi cố định có ngân sách tháng > 0 (0037): nút ghi 1 lần/tháng
+  // chỉ ghi những khoản này.
+  const fixedCategories = categories
+    .filter(
+      (c) =>
+        c.kind === "OUT" &&
+        c.is_active &&
+        c.is_fixed &&
+        Number(c.monthly_budget) > 0
+    )
+    .sort((a, b) => String(a.code).localeCompare(String(b.code)));
+  const fixedTotal = fixedCategories.reduce(
+    (a, c) => a + Number(c.monthly_budget),
+    0
+  );
+  const defaultFundId =
+    activeFunds.find((f) => f.kind === "BANK")?.id ?? activeFunds[0]?.id;
+  const fixedMonthLabel = fixedDate
+    ? `Tháng ${fixedDate.slice(5, 7)}/${fixedDate.slice(0, 4)}`
+    : "—";
+
+  const openModal = (type: "IN" | "OUT" | "TRANSFER" | "SETTINGS" | "FIXED") => {
     setErrorMsg(null);
+    setFixedResult(null);
     setActiveModal(type);
     if (type === "TRANSFER" && activeFunds.length >= 2) {
       setTransferSource(String(activeFunds[0].id));
@@ -65,6 +102,7 @@ export default function CashflowQuickActions({
   const closeModal = () => {
     setActiveModal(null);
     setErrorMsg(null);
+    setFixedResult(null);
   };
 
   return (
@@ -105,6 +143,18 @@ export default function CashflowQuickActions({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
           Chuyển quỹ nội bộ
+        </button>
+
+        {/* Chi phí cố định tháng này (0037) */}
+        <button
+          type="button"
+          onClick={() => openModal("FIXED")}
+          className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-amber-700 transition-colors"
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Ghi chi phí cố định tháng này
         </button>
 
         {/* Cài đặt khoản mục */}
@@ -489,6 +539,173 @@ export default function CashflowQuickActions({
       )}
 
       {/* =========================================================================
+          MODAL 5: GHI CHI PHÍ CỐ ĐỊNH THÁNG (0037)
+          Ghi 1 lần tất cả khoản chi cố định của tháng; khoản nào đã ghi
+          trong tháng thì bỏ qua, không ghi trùng.
+      ========================================================================= */}
+      {activeModal === "FIXED" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-amber-100 p-1.5 text-amber-600">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <h3 className="text-base font-bold text-slate-900">Ghi Chi Phí Cố Định Tháng</h3>
+              </div>
+              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+                ✕
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200">
+                {errorMsg}
+              </div>
+            )}
+
+            {fixedResult ? (
+              <div className="mt-4 space-y-3">
+                {fixedResult.created.length > 0 ? (
+                  <div className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200">
+                    <p className="font-bold">
+                      Đã ghi {fixedResult.created.length} khoản cho {fixedMonthLabel} — tổng {formatVND(fixedResult.total)} đ
+                    </p>
+                    <ul className="mt-2 space-y-1">
+                      {fixedResult.created.map((r) => (
+                        <li key={r.code} className="flex justify-between gap-2">
+                          <span>{r.name}</span>
+                          <span className="font-semibold">{formatVND(r.amount)} đ</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200">
+                    {fixedMonthLabel} đã ghi đủ chi phí cố định rồi — không ghi thêm khoản nào.
+                  </div>
+                )}
+                {fixedResult.skipped.length > 0 && fixedResult.created.length > 0 && (
+                  <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 border border-slate-200">
+                    <p className="font-bold">Đã ghi từ trước nên bỏ qua:</p>
+                    <ul className="mt-2 space-y-1">
+                      {fixedResult.skipped.map((r) => (
+                        <li key={r.code} className="flex justify-between gap-2">
+                          <span>{r.name}</span>
+                          <span className="font-semibold">{formatVND(r.amount)} đ</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeModal();
+                      router.refresh();
+                    }}
+                    className={btnCls}
+                  >
+                    Đóng — xem sổ quỹ
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                action={async (formData) => {
+                  setErrorMsg(null);
+                  startTransition(async () => {
+                    try {
+                      const res = await recordMonthlyFixedCostsAction(formData);
+                      setFixedResult(res);
+                    } catch (e: unknown) {
+                      setErrorMsg(e instanceof Error ? e.message : "Lỗi khi ghi chi phí cố định.");
+                    }
+                  });
+                }}
+                className="mt-4 space-y-4"
+              >
+                <p className="text-xs text-slate-500">
+                  Ghi 1 lần tất cả khoản chi cố định của {fixedMonthLabel}. Khoản nào đã ghi trong tháng
+                  thì hệ thống tự bỏ qua, không ghi trùng. Tháng ghi nhận lấy theo ngày ghi nhận bên dưới —
+                  muốn ghi cho tháng trước, chọn ngày trong tháng đó.
+                </p>
+
+                {fixedCategories.length === 0 ? (
+                  <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 border border-amber-200">
+                    Chưa có khoản mục chi cố định nào có ngân sách tháng lớn hơn 0. Vào Cài đặt khoản mục
+                    để đặt ngân sách trước.
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-slate-200">
+                    <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-600 uppercase font-semibold text-[10px]">
+                        <tr>
+                          <th className="px-3 py-2">Khoản mục</th>
+                          <th className="px-3 py-2 text-right">Ngân sách/tháng</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                        {fixedCategories.map((c) => (
+                          <tr key={c.id}>
+                            <td className="px-3 py-2">{c.name}</td>
+                            <td className="px-3 py-2 text-right">{formatVND(Number(c.monthly_budget))} đ</td>
+                          </tr>
+                        ))}
+                        <tr className="bg-slate-50 font-bold text-slate-900">
+                          <td className="px-3 py-2">Tổng cộng</td>
+                          <td className="px-3 py-2 text-right">{formatVND(fixedTotal)} đ</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={labelCls}>Quỹ tiền chi *</label>
+                    <select name="fund_id" required className={inputCls} defaultValue={defaultFundId}>
+                      {activeFunds.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name} ({f.kind === "CASH" ? "Két tiền mặt" : "Ngân hàng"}) — Số dư: {formatVND(Number(f.balance ?? 0))} đ
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Ngày ghi nhận *</label>
+                    <DateInput
+                      name="movement_date"
+                      required
+                      value={fixedDate}
+                      onChange={setFixedDate}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                  <button type="button" onClick={closeModal} className={btnGhostCls} disabled={isPending}>
+                    Huỷ bỏ
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isPending || fixedCategories.length === 0}
+                    className="inline-flex items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50"
+                  >
+                    {isPending ? "Đang ghi..." : `Ghi ${formatVND(fixedTotal)} đ cho ${fixedMonthLabel}`}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
           MODAL 4: CÀI ĐẶT DANH MỤC KHOẢN MỤC THU / CHI
       ========================================================================= */}
       {activeModal === "SETTINGS" && (
@@ -649,7 +866,7 @@ export default function CashflowQuickActions({
                     type="number"
                     name="monthly_budget"
                     defaultValue={0}
-                    step={100000}
+                    step={1}
                     className={inputCls}
                   />
                 </div>
