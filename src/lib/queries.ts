@@ -193,6 +193,213 @@ export async function listVatInvoices(lineId?: string | null): Promise<QueryResu
     ),
   };
 }
+
+export interface RecentlyPaidVatInvoice {
+  invoiceId: string;
+  invoiceNo: string;
+  symbol: string;
+  invoiceDate: string;
+  buyerName: string;
+  totalAmount: number;
+  /** Ngày thanh toán (yyyy-mm-dd): ngày của phiếu thu mới nhất còn hiệu lực. */
+  paidDate: string;
+}
+
+/**
+ * 3 hoá đơn GTGT mới nhất đã được thanh toán đủ — widget dashboard
+ * (yêu cầu của chủ 04/12/2026).
+ *
+ * Đường nối (không có liên kết trực tiếp hoá đơn ↔ phiếu thu):
+ *   vat_invoices --vat_invoice_lines (is_active)-->
+ *   sales_document_lines --> sales_documents --partner_receivables
+ *   (1 chứng từ = 1 khoản phải thu, source_document_id)-->
+ *   payments (receivable_id, payment_kind = 'IN').
+ * "Đã thanh toán đủ" = MỌI khoản phải thu mà hoá đơn phủ tới đều ở
+ * trạng thái PAID (amount_paid >= amount — trigger
+ * apply_payment_to_balance tự cập nhật khi ghi/đảo phiếu thu). Hoá đơn
+ * trả một phần hoặc chưa trả bị loại. Phiếu thu đã bị đảo (có phiếu
+ * khác trỏ reversal_of_id về nó) không tính ngày thanh toán.
+ * Người mua lấy từ vat_invoices.buyer_partner_id (người mua thật trên
+ * hoá đơn), KHÔNG lấy partner_id (đối tác giữ kho — vd dầu nhớt ghi
+ * phải thu theo Apeiron nhưng người mua thật là Âu Châu / Bia Sài Gòn);
+ * hoá đơn cũ chưa có người mua thì lùi về tên đối tác giữ kho, rồi tên
+ * khách trên chứng từ bán. Lỗi DB → trả rỗng (widget phụ không làm
+ * hỏng cả trang dashboard).
+ */
+export async function getRecentlyPaidVatInvoices(
+  limit = 3,
+  lineId?: string | null,
+): Promise<RecentlyPaidVatInvoice[]> {
+  const supabase = await client();
+  if (!supabase) return [];
+  if (lineId === null) return [];
+  try {
+    const { data: invs, error: invErr } = await supabase
+      .from("vat_invoices")
+      .select("id, invoice_no, symbol, invoice_date, total_amount, partner_id, buyer_partner_id, business_line_id")
+      .eq("status", "ISSUED")
+      .order("invoice_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (invErr || !invs?.length) return [];
+    let invRows = invs as AnyRow[];
+    if (lineId !== undefined) {
+      invRows = invRows.filter(
+        (r) => r.business_line_id == null || String(r.business_line_id) === lineId,
+      );
+    }
+    if (invRows.length === 0) return [];
+    const invIds = invRows.map((r) => String(r.id));
+
+    const { data: invLines } = await supabase
+      .from("vat_invoice_lines")
+      .select("vat_invoice_id, sales_document_line_id")
+      .eq("is_active", true)
+      .in("vat_invoice_id", invIds)
+      .limit(20000);
+    const invLineRows = (invLines ?? []) as AnyRow[];
+    if (invLineRows.length === 0) return [];
+    const docLineIds = Array.from(new Set(invLineRows.map((l) => String(l.sales_document_line_id))));
+
+    const { data: docLines } = await supabase
+      .from("sales_document_lines")
+      .select("id, document_id")
+      .in("id", docLineIds)
+      .limit(20000);
+    const docLineOf = new Map<string, string>();
+    for (const l of ((docLines ?? []) as AnyRow[])) docLineOf.set(String(l.id), String(l.document_id));
+    // Hoá đơn -> các chứng từ bán mà nó phủ tới (qua dòng hoá đơn).
+    // Dùng mảng + includes thay cho Set (tsconfig không bật
+    // downlevelIteration nên không duyệt Set bằng for-of được).
+    const docsByInv = new Map<string, string[]>();
+    for (const l of invLineRows) {
+      const docId = docLineOf.get(String(l.sales_document_line_id));
+      if (!docId) continue;
+      const arr = docsByInv.get(String(l.vat_invoice_id)) ?? [];
+      if (!arr.includes(docId)) arr.push(docId);
+      docsByInv.set(String(l.vat_invoice_id), arr);
+    }
+    const docIds: string[] = [];
+    docsByInv.forEach((arr) => {
+      for (const d of arr) if (!docIds.includes(d)) docIds.push(d);
+    });
+    if (docIds.length === 0) return [];
+
+    const { data: recs } = await supabase
+      .from("partner_receivables")
+      .select("id, source_document_id, amount, amount_paid, status")
+      .in("source_document_id", docIds)
+      .limit(2000);
+    const recOfDoc = new Map<string, AnyRow>();
+    for (const r of ((recs ?? []) as AnyRow[])) recOfDoc.set(String(r.source_document_id), r);
+
+    // Chỉ giữ hoá đơn mà mọi khoản phải thu phủ tới đều đã trả đủ.
+    const paidInvIds: string[] = [];
+    const recIdsByInv = new Map<string, string[]>();
+    for (const inv of invRows) {
+      const docs = docsByInv.get(String(inv.id));
+      if (!docs || docs.length === 0) continue;
+      const recIds: string[] = [];
+      let fullyPaid = true;
+      for (const docId of docs) {
+        const rec = recOfDoc.get(docId);
+        if (!rec) { fullyPaid = false; break; }
+        if (rec.status !== "PAID" || Number(rec.amount_paid ?? 0) < Number(rec.amount ?? 0)) {
+          fullyPaid = false;
+          break;
+        }
+        recIds.push(String(rec.id));
+      }
+      if (fullyPaid && recIds.length > 0) {
+        paidInvIds.push(String(inv.id));
+        recIdsByInv.set(String(inv.id), recIds);
+      }
+    }
+    if (paidInvIds.length === 0) return [];
+
+    const allRecIds = Array.from(new Set(Array.from(recIdsByInv.values()).flat()));
+    const { data: pmts } = await supabase
+      .from("payments")
+      .select("id, receivable_id, payment_kind, payment_date, created_at, reversal_of_id")
+      .in("receivable_id", allRecIds)
+      .limit(5000);
+    const pmtRows = (pmts ?? []) as AnyRow[];
+    const reversedIds = new Set(pmtRows.map((p) => (p.reversal_of_id ? String(p.reversal_of_id) : "")).filter(Boolean));
+    // Ngày trả đủ của từng khoản phải thu = ngày phiếu thu IN mới nhất còn hiệu lực.
+    const paidDateByRec = new Map<string, string>();
+    for (const p of pmtRows) {
+      if (p.payment_kind !== "IN" || reversedIds.has(String(p.id))) continue;
+      const d = String(p.payment_date ?? "") || String(p.created_at ?? "").slice(0, 10);
+      if (!d) continue;
+      const recId = String(p.receivable_id);
+      if (!paidDateByRec.get(recId) || d > (paidDateByRec.get(recId) as string)) {
+        paidDateByRec.set(recId, d);
+      }
+    }
+
+    // Tên người mua: buyer_partner_id trước, lùi về đối tác giữ kho.
+    const partnerIds = Array.from(
+      new Set(
+        invRows
+          .filter((r) => paidInvIds.includes(String(r.id)))
+          .flatMap((r) => [r.buyer_partner_id, r.partner_id])
+          .filter(Boolean)
+          .map(String),
+      ),
+    );
+    const partnerName = new Map<string, string>();
+    if (partnerIds.length > 0) {
+      const { data: partners } = await supabase
+        .from("partners")
+        .select("id, name")
+        .in("id", partnerIds)
+        .limit(500);
+      for (const p of ((partners ?? []) as AnyRow[])) partnerName.set(String(p.id), String(p.name));
+    }
+    // Lùi thêm về tên khách trên chứng từ bán (hoá đơn cũ chưa có buyer).
+    const customerByDoc = new Map<string, string>();
+    if (docIds.length > 0) {
+      const { data: docs } = await supabase
+        .from("sales_documents")
+        .select("id, customer_name")
+        .in("id", docIds)
+        .limit(2000);
+      for (const d of ((docs ?? []) as AnyRow[])) {
+        if (d.customer_name) customerByDoc.set(String(d.id), String(d.customer_name));
+      }
+    }
+
+    const out: RecentlyPaidVatInvoice[] = [];
+    for (const inv of invRows) {
+      if (!paidInvIds.includes(String(inv.id))) continue;
+      const recIds = recIdsByInv.get(String(inv.id)) ?? [];
+      const dates = recIds.map((id) => paidDateByRec.get(id)).filter(Boolean) as string[];
+      if (dates.length === 0) continue;
+      const paidDate = dates.sort().at(-1) as string;
+      const docs = docsByInv.get(String(inv.id)) ?? [];
+      const fallbackCustomer = docs
+        .map((d) => customerByDoc.get(d))
+        .find(Boolean);
+      out.push({
+        invoiceId: String(inv.id),
+        invoiceNo: String(inv.invoice_no),
+        symbol: String(inv.symbol),
+        invoiceDate: String(inv.invoice_date),
+        buyerName:
+          (inv.buyer_partner_id ? partnerName.get(String(inv.buyer_partner_id)) : undefined) ??
+          (inv.partner_id ? partnerName.get(String(inv.partner_id)) : undefined) ??
+          fallbackCustomer ??
+          "—",
+        totalAmount: Number(inv.total_amount ?? 0),
+        paidDate,
+      });
+    }
+    out.sort((a, b) => (a.paidDate < b.paidDate ? 1 : a.paidDate > b.paidDate ? -1 : a.invoiceDate < b.invoiceDate ? 1 : -1));
+    return out.slice(0, limit);
+  } catch {
+    return [];
+  }
+}
 /**
  * P4b — Phải trả lọc theo ngành (cột business_line_id trên
  * supplier_payables, backfill từ chứng từ gốc ở 0029; trigger tự điền

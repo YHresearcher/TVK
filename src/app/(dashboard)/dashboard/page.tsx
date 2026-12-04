@@ -21,6 +21,7 @@ import {
   getPartnerConsignmentBars,
   getPerformanceSeries,
   getReceivableAgingBars,
+  getRecentlyPaidVatInvoices,
   getSlowMoving,
   listLedgerMovements,
   listPartnerStats,
@@ -164,7 +165,7 @@ export default async function DashboardPage({
   }
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : undefined;
   const isAll = ctx.mode === "ALL";
-  const [d, partnerStats, groupPerf, slow, recent, perf, groupValue, consBars, agingBars, cashflow, alertsResult, cashBalancesRes, debtByLine, lineComparison] = await Promise.all([
+  const [d, partnerStats, groupPerf, slow, recent, perf, groupValue, consBars, agingBars, cashflow, alertsResult, cashBalancesRes, debtByLine, lineComparison, recentlyPaidInvoices] = await Promise.all([
     getDashboard(lineFilter),
     listPartnerStats(),
     getGroupPerformance(lineFilter),
@@ -179,6 +180,7 @@ export default async function DashboardPage({
     canSeeMoney ? getCashFundBalances() : Promise.resolve({ configured: true, data: [] }),
     canSeeMoney && isAll ? getDebtByLine() : Promise.resolve([]),
     canSeeMoney && isAll ? getLineComparison() : Promise.resolve([]),
+    canSeeMoney ? getRecentlyPaidVatInvoices(3, lineFilter) : Promise.resolve([]),
   ]);
   const cashBalances = cashBalancesRes.data ?? [];
   const totalCash = cashBalances.reduce((a, f) => a + Number(f.balance ?? 0), 0);
@@ -367,6 +369,32 @@ export default async function DashboardPage({
           </div>
         </div>
       )}
+      <div className="mt-4">
+        <Card title="Hoá đơn mới thanh toán" tone="emerald">
+          {recentlyPaidInvoices.length === 0 ? (
+            <EmptyState message="Chưa có hoá đơn nào được thanh toán đủ." />
+          ) : (
+            <TableWrap>
+              <thead><tr><th className={thCls}>Hoá đơn</th><th className={thCls}>Người mua</th><th className={thCls}>Số tiền</th><th className={thCls}>Ngày thanh toán</th></tr></thead>
+              <tbody>
+                {recentlyPaidInvoices.map((inv) => (
+                  <tr key={inv.invoiceId} className="border-t border-slate-100">
+                    <td className={tdCls}>HĐ {inv.invoiceNo} ({inv.symbol})</td>
+                    <td className={tdCls}>{inv.buyerName}</td>
+                    <td className={tdCls}>{formatVND(inv.totalAmount)}</td>
+                    <td className={tdCls}>{formatDate(inv.paidDate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </TableWrap>
+          )}
+          <p className="mt-3 text-right text-xs">
+            <Link href="/invoices" className="text-blue-700 hover:underline">
+              Xem hoá đơn →
+            </Link>
+          </p>
+        </Card>
+      </div>
     </section>
   );
 
