@@ -87,7 +87,7 @@ export default async function StockInPage({
       <div className="mb-6 flex flex-wrap gap-2">
         <Link href="/stock-in?tab=purchase" className={tabCls(tab === "purchase", "bg-sand-brand text-white")}>Phiếu nhập mua (PN)</Link>
         <Link href="/stock-in?tab=consignment" className={tabCls(tab === "consignment", "bg-amber-500 text-white")}>Phiếu nhận ký gửi (NK)</Link>
-        <Link href="/stock-in?tab=service" className={tabCls(tab === "service", "bg-violet-600 text-white")}>Mua dịch vụ (DV)</Link>
+        <Link href="/stock-in?tab=service" className={tabCls(tab === "service", "bg-sand-brand text-white hover:bg-sand-brandHover")}>Mua dịch vụ (DV)</Link>
         <Link href="/stock-in?tab=import" className={tabCls(tab === "import", "bg-emerald-600 text-white")}>Nhập từ Excel</Link>
       </div>
 

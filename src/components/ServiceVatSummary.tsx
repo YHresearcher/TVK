@@ -33,7 +33,12 @@ export default function ServiceVatSummary() {
       const rate = rateRaw === "" || rateRaw === undefined ? 8 : Number(rateRaw) || 0;
       const vat = Math.round(beforeTax * rate) / 100;
       const adjRaw = form.querySelector<HTMLInputElement>('input[name="adjustment_amount"]')?.value;
-      const adjustment = Math.max(0, Number(adjRaw) || 0);
+      // Giảm trừ không vượt quá tổng trước giảm — cùng giới hạn RPC
+      // confirm_service_purchase (giảm trừ ≤ trước-thuế + VAT, tổng > 0).
+      // Nhờ đó form trống (trước-thuế + VAT = 0) luôn hiện Giảm trừ 0đ và
+      // Tổng phải trả 0đ, kể cả khi ô giảm trừ còn giữ giá trị cũ; giảm trừ
+      // thật (vd 14.028đ trên HĐ 616) vẫn hiện đủ khi đã có dòng.
+      const adjustment = Math.min(Math.max(0, Number(adjRaw) || 0), beforeTax + vat);
       setTotals({ beforeTax, vat, adjustment, total: beforeTax + vat - adjustment, rate });
     };
     compute();
