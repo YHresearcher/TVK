@@ -164,6 +164,9 @@ export const listLocations = () =>
   list("locations", { column: "name", ascending: true });
 export const listPurchaseReceipts = (lineId?: string | null) =>
   list("purchase_receipts", { column: "created_at" }, 500, lineId);
+/** Phiếu mua dịch vụ (DV, 0038): tạo công nợ NCC, không nhập kho. */
+export const listServicePurchases = (lineId?: string | null) =>
+  list("service_purchases", { column: "created_at" }, 500, lineId);
 export const listConsignmentReceipts = (lineId?: string | null) =>
   list("consignment_receipts", { column: "created_at" }, 500, lineId);
 export const listConsignmentOutSlips = (lineId?: string | null) =>

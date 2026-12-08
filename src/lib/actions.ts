@@ -676,6 +676,100 @@ export async function confirmPurchaseReceiptAction(formData: FormData) {
   revalidatePath("/inventory");
 }
 
+// -------------------------------------------------------------- mua dịch vụ (DV, 0038)
+// Phiếu mua dịch vụ / hàng không nhập kho: tạo công nợ NCC mà không
+// tạo lô, không ghi sổ kho. Đối xứng phiếu nhập mua (PN) nhưng dòng
+// là mô tả tự do + khoản giảm trừ ghi riêng (vd giảm thuế NQ 204).
+export async function createServicePurchaseAction(formData: FormData) {
+  const supabase = await db();
+  await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được tạo phiếu mua dịch vụ.");
+  const line = await resolveWriteLine(supabase, optStr(formData, "business_line"));
+  const rawItems = zipItems(formData, ["description", "qty", "unit_price"])
+    .filter((r) => r.description && Number(r.qty) > 0);
+  if (!rawItems.length) throw new Error("Phiếu mua dịch vụ cần ít nhất một dòng dịch vụ.");
+  for (const r of rawItems) {
+    const price = Number(r.unit_price);
+    if (!Number.isFinite(price) || price < 0)
+      throw new Error(`Đơn giá dòng "${r.description}" không hợp lệ.`);
+  }
+  // VAT đầu vào (0038): thuế suất mặc định 8%; hoá đơn bán hàng phương
+  // pháp trực tiếp (không có VAT) thì để 0. Giảm trừ ghi riêng, không
+  // bóp đơn giá dòng.
+  const vatRate = str(formData, "vat_rate") === "" ? 8 : Number(str(formData, "vat_rate"));
+  if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100)
+    throw new Error("Thuế suất GTGT không hợp lệ (0–100%).");
+  const adjustment = Number(str(formData, "adjustment_amount") || 0);
+  if (!Number.isFinite(adjustment) || adjustment < 0)
+    throw new Error("Khoản giảm trừ không được âm.");
+  const categoryCode = str(formData, "expense_category_code");
+  if (!categoryCode) throw new Error("Chọn khoản mục chi cho phiếu mua dịch vụ.");
+  const { data: cat } = await supabase.from("cash_categories").select("code").eq("code", categoryCode).eq("kind", "OUT").maybeSingle();
+  if (!cat) throw new Error("Khoản mục chi không hợp lệ (chỉ dùng khoản mục chi).");
+  const purchase = must(
+    await supabase
+      .from("service_purchases")
+      .insert({
+        supplier_id: str(formData, "supplier_id"),
+        receipt_date: optDate(formData, "receipt_date") ?? undefined,
+        supplier_invoice_no: optStr(formData, "supplier_invoice_no"),
+        supplier_invoice_symbol: optStr(formData, "supplier_invoice_symbol"),
+        expense_category_code: categoryCode,
+        vat_rate: vatRate,
+        adjustment_amount: adjustment,
+        adjustment_note: optStr(formData, "adjustment_note"),
+        note: optStr(formData, "note"),
+        created_by: await userId(),
+        business_line_id: line.id,
+      })
+      .select("id")
+      .single(),
+    "Tạo phiếu mua dịch vụ"
+  );
+  const items = rawItems.map((r) => ({
+    purchase_id: purchase.id,
+    description: String(r.description).trim(),
+    qty: Number(r.qty),
+    unit_price: Number(r.unit_price),
+  }));
+  done(await supabase.from("service_purchase_lines").insert(items), "Thêm dòng phiếu mua dịch vụ");
+  // Tick "Xác nhận ngay": xác nhận luôn trong cùng một thao tác, không để
+  // lại phiếu nháp — cùng cách làm như phiếu nhập mua.
+  if (formData.get("confirm_now") === "on") {
+    const { error } = await supabase.rpc("confirm_service_purchase", {
+      p_purchase_id: purchase.id,
+    });
+    if (error) throw new Error(error.message);
+    revalidatePath("/payables");
+  }
+  revalidatePath("/stock-in");
+  redirect("/stock-in?tab=service&ok=1");
+}
+
+export async function confirmServicePurchaseAction(formData: FormData) {
+  const supabase = await db();
+  await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được xác nhận phiếu mua dịch vụ.");
+  await requireHeaderBusinessLine(supabase, "service_purchases", str(formData, "id"), "Phiếu mua dịch vụ");
+  const { error } = await supabase.rpc("confirm_service_purchase", {
+    p_purchase_id: str(formData, "id"),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/stock-in");
+  revalidatePath("/payables");
+}
+
+// Xoá phiếu mua dịch vụ nháp — chỉ Chủ cửa hàng. Lỗi quay lại trang
+// kèm thông báo thay vì trang lỗi (như deleteReceiptAction).
+export async function deleteServicePurchaseAction(formData: FormData) {
+  const supabase = await db();
+  await requireRole(["OWNER"], "Chỉ Chủ cửa hàng mới được xoá phiếu mua dịch vụ.");
+  const { error } = await supabase.rpc("delete_service_purchase", {
+    p_purchase_id: str(formData, "id"),
+  });
+  if (error) redirect(`/stock-in?tab=service&error=${encodeURIComponent(error.message)}`);
+  revalidatePath("/stock-in");
+  redirect("/stock-in?tab=service&ok=1");
+}
+
 // Xoá phiếu nhập (PN/NK) — chỉ Chủ cửa hàng. Hàm delete_receipt kiểm
 // tra quyền và chặn khi lô đã phát sinh nghiệp vụ; lỗi quay lại trang
 // kèm thông báo thay vì trang lỗi.

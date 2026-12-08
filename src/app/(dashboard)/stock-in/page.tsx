@@ -4,19 +4,23 @@ import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import ItemsRows from "@/components/ItemsRows";
 import PurchaseVatSummary from "@/components/PurchaseVatSummary";
+import ServiceVatSummary from "@/components/ServiceVatSummary";
 import ImportExcel from "@/components/ImportExcel";
 import DeleteReceiptButton from "@/components/DeleteReceiptButton";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import {
   confirmConsignmentReceiptAction,
   confirmPurchaseReceiptAction,
+  confirmServicePurchaseAction,
   createConsignmentReceiptAction,
   createPurchaseReceiptAction,
+  createServicePurchaseAction,
   deleteReceiptAction,
+  deleteServicePurchaseAction,
   importStockAction,
 } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
-import { buildProductCodeMap, getCurrentProfile, listConsignmentReceipts, listLocations, listProductCodes, listProductGroups, listProducts, listPurchaseReceipts, listSuppliers } from "@/lib/queries";
+import { buildProductCodeMap, getCurrentProfile, listCashCategories, listConsignmentReceipts, listLocations, listProductCodes, listProductGroups, listProducts, listPurchaseReceipts, listServicePurchases, listSuppliers } from "@/lib/queries";
 import { formatDate } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, isReadOnlyRole, type AnyRow } from "@/lib/types";
 
@@ -32,16 +36,20 @@ export default async function StockInPage({
       ? "consignment"
       : searchParams.tab === "import"
         ? "import"
-        : "purchase";
+        : searchParams.tab === "service"
+          ? "service"
+          : "purchase";
   // P2: phiếu + sản phẩm lọc theo ngành đang làm việc.
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [suppliers, locations, products, purchases, consignments, productCodes, groups, profile] = await Promise.all([
+  const [suppliers, locations, products, purchases, consignments, services, categories, productCodes, groups, profile] = await Promise.all([
     listSuppliers(),
     listLocations(),
     listProducts(lineFilter),
     listPurchaseReceipts(lineFilter),
     listConsignmentReceipts(lineFilter),
+    listServicePurchases(lineFilter),
+    listCashCategories(),
     listProductCodes(),
     listProductGroups(),
     getCurrentProfile(),
@@ -59,6 +67,10 @@ export default async function StockInPage({
   const confirmedPurchases = purchases.data.filter((r) => r.status !== "DRAFT");
   const draftConsignments = consignments.data.filter((r) => r.status === "DRAFT");
   const confirmedConsignments = consignments.data.filter((r) => r.status !== "DRAFT");
+  const draftServices = services.data.filter((r) => r.status === "DRAFT");
+  const confirmedServices = services.data.filter((r) => r.status !== "DRAFT");
+  // Khoản mục chi (kind OUT) cho phiếu mua dịch vụ.
+  const expenseCategories = categories.filter((c) => c.kind === "OUT");
 
   const tabCls = (active: boolean, activeCls: string) =>
     `rounded-md px-4 py-2 text-sm font-medium ${active ? activeCls : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"}`;
@@ -75,6 +87,7 @@ export default async function StockInPage({
       <div className="mb-6 flex flex-wrap gap-2">
         <Link href="/stock-in?tab=purchase" className={tabCls(tab === "purchase", "bg-blue-600 text-white")}>Phiếu nhập mua (PN)</Link>
         <Link href="/stock-in?tab=consignment" className={tabCls(tab === "consignment", "bg-amber-500 text-white")}>Phiếu nhận ký gửi (NK)</Link>
+        <Link href="/stock-in?tab=service" className={tabCls(tab === "service", "bg-violet-600 text-white")}>Mua dịch vụ (DV)</Link>
         <Link href="/stock-in?tab=import" className={tabCls(tab === "import", "bg-emerald-600 text-white")}>Nhập từ Excel</Link>
       </div>
 
@@ -174,6 +187,71 @@ export default async function StockInPage({
             hasDrafts={draftPurchases.length > 0}
           />
         </div>
+      ) : tab === "service" ? (
+        <div className="space-y-6">
+          <DraftsCard
+            rows={draftServices}
+            supplierName={supplierName}
+            confirmAction={confirmServicePurchaseAction}
+            deleteAction={deleteServicePurchaseAction}
+            kind="DV"
+            tab="service"
+            readOnly={readOnly}
+            canDelete={isOwner}
+            confirmLabel="Xác nhận → tạo công nợ"
+            draftHint="Dịch vụ chưa ghi công nợ. Bấm Xác nhận để tạo khoản phải trả cho nhà cung cấp (không nhập kho, không tạo lô)."
+          />
+          {!readOnly && (
+          <Card title="Phiếu mua dịch vụ mới">
+            <form action={createServicePurchaseAction} className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-4">
+                <div><label className={labelCls}>Nhà cung cấp *</label>
+                  <select name="supplier_id" required className={inputCls}><option value="">— Chọn —</option>{supplierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
+                <div><label className={labelCls}>Khoản mục chi *</label>
+                  <select name="expense_category_code" required className={inputCls}><option value="">— Chọn —</option>{expenseCategories.map((c) => <option key={c.code} value={c.code}>{c.code} — {c.name}</option>)}</select></div>
+                <div><label className={labelCls}>Ngày hoá đơn</label><DateInput name="receipt_date" className={inputCls} /></div>
+                <div><label className={labelCls}>Số hoá đơn của nhà cung cấp</label><input name="supplier_invoice_no" className={inputCls} /></div>
+                <div><label className={labelCls}>Ký hiệu hoá đơn</label><input name="supplier_invoice_symbol" placeholder="vd: 1C26TVC" className={inputCls} /></div>
+                <div><label className={labelCls}>Thuế suất GTGT (%)</label><input name="vat_rate" type="number" step="0.01" min="0" max="100" defaultValue="8" className={inputCls} /></div>
+                <div><label className={labelCls}>Giảm trừ (₫)</label><input name="adjustment_amount" type="number" step="1" min="0" defaultValue="0" className={inputCls} /></div>
+                <div><label className={labelCls}>Ghi chú giảm trừ</label><input name="adjustment_note" placeholder="vd: Giảm 20% thuế GTGT theo NQ 204/2025/QH15" className={inputCls} /></div>
+              </div>
+              {/* P2: phiếu mua dịch vụ thuộc ngành đang làm việc; ALL thì chọn rõ. */}
+              {ctx.mode === "LINE" ? (
+                <input type="hidden" name="business_line" value={ctx.code ?? ""} />
+              ) : (
+                <div>
+                  <label className={labelCls}>Ngành hàng *</label>
+                  <select name="business_line" required className={inputCls} defaultValue={ctx.lines[0]?.code ?? ""}>
+                    {ctx.lines.map((l) => (
+                      <option key={l.id} value={l.code}>{BUSINESS_LINE_LABELS[l.code]}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <ItemsRows fields={[
+                { name: "description", label: "Nội dung dịch vụ", type: "text", placeholder: "vd: Cước vận chuyển Nhơn Trạch → Củ Chi (60C-52317)" },
+                { name: "qty", label: "Số lượng", type: "number" },
+                { name: "unit_price", label: "Đơn giá (₫)", type: "number", step: "1" },
+              ]} />
+              <ServiceVatSummary />
+              <div><label className={labelCls}>Ghi chú</label><input name="note" className={inputCls} /></div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input type="checkbox" name="confirm_now" />
+                  Xác nhận ngay → tạo công nợ (không qua phiếu nháp)
+                </label>
+              </div>
+              <SubmitButton className={btnCls}>Tạo phiếu</SubmitButton>
+            </form>
+          </Card>
+          )}
+          <ReceiptTable
+            rows={confirmedServices}
+            supplierName={supplierName}
+            hasDrafts={draftServices.length > 0}
+          />
+        </div>
       ) : (
         <div className="space-y-6">
           <DraftsCard
@@ -249,21 +327,25 @@ function DraftsCard({
   tab,
   readOnly,
   canDelete,
+  confirmLabel = "Xác nhận → tạo lô",
+  draftHint = "Hàng chưa vào kho. Bấm Xác nhận để tạo lô và ghi lại vào lịch sử kho.",
 }: {
   rows: AnyRow[];
   supplierName: Map<string, string>;
   confirmAction: (formData: FormData) => Promise<void>;
   deleteAction: (formData: FormData) => Promise<void>;
-  kind: "PN" | "NK";
+  kind: "PN" | "NK" | "DV";
   tab: string;
   readOnly?: boolean;
   canDelete?: boolean;
+  confirmLabel?: string;
+  draftHint?: string;
 }) {
   if (rows.length === 0) return null;
   return (
     <Card title={`Phiếu nháp chờ xác nhận (${rows.length})`}>
       <p className="mb-4 text-sm leading-relaxed text-slate-600">
-        Hàng chưa vào kho. Bấm Xác nhận để tạo lô và ghi lại vào lịch sử kho.
+        {draftHint}
       </p>
       <div className="space-y-3">
         {rows.map((r) => (
@@ -275,7 +357,7 @@ function DraftsCard({
               {!readOnly && (
                 <form action={confirmAction}>
                   <input type="hidden" name="id" value={r.id} />
-                  <SubmitButton className={btnCls}>Xác nhận → tạo lô</SubmitButton>
+                  <SubmitButton className={btnCls}>{confirmLabel}</SubmitButton>
                 </form>
               )}
               {canDelete && (

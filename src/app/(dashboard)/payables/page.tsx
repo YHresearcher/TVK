@@ -8,7 +8,7 @@ import { buildAging } from "@/lib/aging";
 import { createSettlementAction, recordPayablePaymentAction } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { listPaymentsWithAllocations } from "@/lib/payment-allocations";
-import { getCurrentProfile, listCashFunds, listPayables, listPurchaseReceipts, listSalesDocuments, listSettlements, listSuppliers } from "@/lib/queries";
+import { getCurrentProfile, listCashFunds, listPayables, listPurchaseReceipts, listSalesDocuments, listServicePurchases, listSettlements, listSuppliers } from "@/lib/queries";
 import { formatDate, formatNumber, formatVND } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, isReadOnlyRole } from "@/lib/types";
 import type { BusinessLineCode } from "@/lib/types";
@@ -24,12 +24,13 @@ export default async function PayablesPage({
   // được vẫn hiện — không giấu tiền).
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, funds, profile, payments] = await Promise.all([
+  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, servicePurchases, funds, profile, payments] = await Promise.all([
     listPayables(lineFilter),
     listSettlements(),
     listSuppliers(),
     listSalesDocuments(lineFilter),
     listPurchaseReceipts(lineFilter),
+    listServicePurchases(lineFilter),
     listCashFunds(),
     getCurrentProfile(),
     listPaymentsWithAllocations("OUT", lineFilter),
@@ -40,13 +41,17 @@ export default async function PayablesPage({
   const activeFunds = funds.data.filter((f) => f.is_active);
   const hasBankFund = activeFunds.some((f) => f.kind === "BANK");
   // Mã chứng từ gốc của từng khoản phải trả: khoản mua hàng -> phiếu nhập
-  // (PN-...), khoản ký gửi đã bán -> chứng từ bán (BH/KG-...).
+  // (PN-...), khoản mua dịch vụ -> phiếu dịch vụ (DV-...), khoản ký gửi
+  // đã bán -> chứng từ bán (BH/KG-...).
   const salesDocCode = new Map(salesDocs.data.map((d) => [d.id, d.doc_code]));
   const purchaseReceiptCode = new Map(purchaseReceipts.data.map((r) => [r.id, r.doc_code]));
+  const servicePurchaseCode = new Map(servicePurchases.data.map((r) => [r.id, r.doc_code]));
   const sourceLabel = (p: (typeof payables.data)[number]) =>
     p.source_kind === "PURCHASE"
       ? (purchaseReceiptCode.get(p.purchase_receipt_id) ?? "Phiếu nhập")
-      : (salesDocCode.get(p.source_document_id) ?? "—");
+      : p.source_kind === "SERVICE"
+        ? (servicePurchaseCode.get(p.service_purchase_id) ?? "Mua dịch vụ")
+        : (salesDocCode.get(p.source_document_id) ?? "—");
   const open = payables.data.filter((p) => p.status === "UNPAID" || p.status === "PARTIAL");
   const totalOutstanding = open.reduce((a, p) => a + Number(p.amount) - Number(p.amount_paid), 0);
   // P4b: dư nợ còn phải trả tách theo ngành (khoản chưa phân loại gom riêng).
@@ -62,7 +67,7 @@ export default async function PayablesPage({
 
   return (
     <>
-      <PageHeader title="Phải trả nhà cung cấp" description="Khoản phải trả được tạo tự động theo 2 cách: khi một lô ký gửi bán được (theo đúng giá ký gửi đã thoả thuận của lô đó), và khi xác nhận phiếu nhập mua hàng (bằng tổng tiền phiếu, hạn trả theo số ngày trả của nhà cung cấp đó). Giảm giá cho khách hàng không bao giờ thay đổi các số tiền này." />
+      <PageHeader title="Phải trả nhà cung cấp" description="Khoản phải trả được tạo tự động theo 3 cách: khi một lô ký gửi bán được (theo đúng giá ký gửi đã thoả thuận của lô đó), khi xác nhận phiếu nhập mua hàng (bằng tổng tiền phiếu, hạn trả theo số ngày trả của nhà cung cấp đó), và khi xác nhận phiếu mua dịch vụ (bằng tổng tiền phiếu đã gồm VAT và đã trừ giảm trừ, hạn trả theo số ngày trả của nhà cung cấp đó). Giảm giá cho khách hàng không bao giờ thay đổi các số tiền này." />
       {!configured && <NotConfigured />}
       {ctx.mode === "NONE" && <NoBusinessLineNotice />}
       {ctx.mode === "NONE" ? null : (
@@ -93,7 +98,7 @@ export default async function PayablesPage({
         </div>
       )}
 
-      {payables.data.length === 0 ? <EmptyState message="Chưa có khoản phải trả. Xác nhận một phiếu nhập mua hàng hoặc bán một lô ký gửi để tạo khoản phải trả." /> : (
+      {payables.data.length === 0 ? <EmptyState message="Chưa có khoản phải trả. Xác nhận một phiếu nhập mua hàng, một phiếu mua dịch vụ, hoặc bán một lô ký gửi để tạo khoản phải trả." /> : (
         <TableWrap>
           <thead><tr><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Chứng từ</th><th className={thCls}>Ngành</th><th className={`${thCls} text-right`}>Số lượng</th><th className={`${thCls} text-right`}>Giá ký gửi</th><th className={`${thCls} text-right`}>Số tiền</th><th className={`${thCls} text-right`}>Đã trả</th><th className={`${thCls} text-right`}>Còn nợ</th><th className={thCls}>Hạn trả</th><th className={thCls}>Trạng thái</th></tr></thead>
           <tbody>
