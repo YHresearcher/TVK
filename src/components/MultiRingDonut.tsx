@@ -140,7 +140,7 @@ export default function MultiRingDonut({
             const total = segs.reduce((a, s) => a + Math.max(displayOf(s), 0), 0);
             return (
               <div key={def.key}>
-                <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">{def.title}</p>
+                <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-sand-muted">{def.title}</p>
                 <div className="flex flex-wrap gap-2">
                   {segs.map((s) => {
                     const key = `${def.key}:${s.key}`;
@@ -156,17 +156,17 @@ export default function MultiRingDonut({
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm ${
                           isActive
                             ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
-                            : "border-slate-300 bg-white text-slate-700 hover:border-blue-500 hover:text-blue-700"
+                            : "border-sand-border bg-sand-card text-sand-ink hover:border-blue-500 hover:text-blue-700"
                         }`}
                       >
                         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
                         <span>{s.label}</span>
-                        <span className="font-medium text-slate-900">{formatDisplay(displayOf(s))}</span>
-                        <span className="text-xs text-slate-500">{pct(displayOf(s), total)}</span>
+                        <span className="font-medium text-sand-ink">{formatDisplay(displayOf(s))}</span>
+                        <span className="text-xs text-sand-muted">{pct(displayOf(s), total)}</span>
                       </button>
                     );
                   })}
-                  {segs.length === 0 && <p className="text-sm text-slate-500">Chưa có số liệu.</p>}
+                  {segs.length === 0 && <p className="text-sm text-sand-muted">Chưa có số liệu.</p>}
                 </div>
               </div>
             );
@@ -175,11 +175,11 @@ export default function MultiRingDonut({
       </div>
 
       {active ? (
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm">
-          <p className="font-medium text-slate-900">
+        <div className="mt-4 rounded-lg border border-sand-border bg-sand px-3 py-2.5 text-sm">
+          <p className="font-medium text-sand-ink">
             {active.ring.title}: {active.seg.label}
           </p>
-          <p className="mt-0.5 text-slate-700">
+          <p className="mt-0.5 text-sand-ink">
             {formatDisplay(displayOf(active.seg))} · {pct(displayOf(active.seg), active.total)} · {active.seg.lots} lô
           </p>
           {active.seg.href ? (
@@ -193,12 +193,12 @@ export default function MultiRingDonut({
               <Link href="/inventory" className="font-medium text-blue-700 hover:underline">
                 Xem tồn kho →
               </Link>
-              <span className="text-xs text-slate-500"> (chưa có lọc theo trạng thái)</span>
+              <span className="text-xs text-sand-muted"> (chưa có lọc theo trạng thái)</span>
             </p>
           )}
         </div>
       ) : (
-        <p className="mt-4 text-xs text-slate-500">Bấm một đoạn hoặc chip để xem chi tiết.</p>
+        <p className="mt-4 text-xs text-sand-muted">Bấm một đoạn hoặc chip để xem chi tiết.</p>
       )}
     </div>
   );

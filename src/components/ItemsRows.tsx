@@ -172,7 +172,7 @@ export default function ItemsRows({
     return (
       <div
         key={rowId}
-        className="grid grid-cols-2 gap-3 rounded-md border border-slate-200 p-3 md:grid-cols-12"
+        className="grid grid-cols-2 gap-3 rounded-md border border-sand-border p-3 md:grid-cols-12"
       >
         {fields.map((f) => (
           <div key={f.name} className="md:col-span-3">
@@ -264,7 +264,7 @@ export default function ItemsRows({
               {scanMsg.text}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-sand-muted">
               Máy quét sẽ tự nhập mã và thêm dòng; quét lại cùng một mã để cộng
               thêm số lượng.
             </p>

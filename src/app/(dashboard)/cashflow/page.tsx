@@ -59,23 +59,23 @@ export default async function CashflowPage() {
   return (
     <div className="space-y-6">
       {/* Tiêu đề Trang Sổ Quỹ & Dòng Tiền */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-sand-border pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-sand-ink">
               Sổ Quỹ & Quản Trị Dòng Tiền
             </h1>
             <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
               /cashflow
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-sand-muted">
             Quản trị dòng tiền thuần thực thu – thực chi, số dư ngân quỹ thực tế, chi phí vận hành ngoài công nợ và dự báo thanh khoản 14–30 ngày.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">
+          <span className="rounded-lg bg-sand-soft px-3 py-1.5 text-xs font-semibold text-sand-ink border border-sand-border">
             {roleLabel}
           </span>
         </div>

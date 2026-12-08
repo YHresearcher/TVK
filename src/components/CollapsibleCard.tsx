@@ -35,8 +35,8 @@ export default function CollapsibleCard({
     <div
       className={
         tone
-          ? `rounded-lg border border-slate-200 border-t-4 bg-white shadow-sm ${TONE_TOP[tone]}`
-          : "rounded-lg border border-slate-200 bg-white shadow-sm"
+          ? `rounded-lg border border-sand-border border-t-4 bg-sand-card shadow-sm ${TONE_TOP[tone]}`
+          : "rounded-lg border border-sand-border bg-sand-card shadow-sm"
       }
     >
       <button
@@ -45,15 +45,15 @@ export default function CollapsibleCard({
         aria-expanded={open}
         className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
-        <span className="text-sm font-semibold text-slate-900">{title}</span>
-        <span className="flex shrink-0 items-center gap-2 text-xs whitespace-nowrap text-slate-500">
+        <span className="text-sm font-semibold text-sand-ink">{title}</span>
+        <span className="flex shrink-0 items-center gap-2 text-xs whitespace-nowrap text-sand-muted">
           <span>{open ? "Thu gọn" : hint}</span>
           <span aria-hidden="true" className={`inline-block transition-transform ${open ? "rotate-180" : ""}`}>
             ▾
           </span>
         </span>
       </button>
-      {open && <div className="border-t border-slate-100 p-4">{children}</div>}
+      {open && <div className="border-t border-sand-soft p-4">{children}</div>}
     </div>
   );
 }

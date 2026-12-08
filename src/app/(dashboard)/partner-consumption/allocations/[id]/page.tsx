@@ -58,12 +58,12 @@ export default async function AllocationDetailPage({
             </thead>
             <tbody>
               {detail.lines.map((l) => (
-                <tr key={l.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
+                <tr key={l.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                   <td className={tdCls}>{productName.get(l.product_id) ?? l.product_id}</td>
                   <td className={tdCls}>{NATURE_LABELS[l.nature] ?? l.nature}</td>
                   <td className={`${tdCls} text-right font-mono`}>{formatNumber(l.qty)}</td>
                   <td className={`${tdCls} text-right font-mono`}>{formatVND(l.unit_price)}</td>
-                  <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(Number(l.qty) * Number(l.unit_price))}</td>
+                  <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(Number(l.qty) * Number(l.unit_price))}</td>
                   <td className={tdCls}>{documented.has(l.id) ? "Đã tạo" : "Chờ tạo"}</td>
                   <td className={tdCls}><StatusBadge status={l.invoice_status} /></td>
                 </tr>
@@ -73,9 +73,9 @@ export default async function AllocationDetailPage({
         )}
         <div className="mt-4 space-y-4">
           {!readOnly && hasUninvoiced && (
-            <form action={confirmAndIssueVatInvoiceAction} className="space-y-3 rounded-md border border-slate-200 px-3 py-3">
-              <p className="text-sm font-medium text-slate-800">Xác nhận &amp; Xuất Hoá đơn GTGT (1-Click)</p>
-              <p className="text-xs text-slate-500">
+            <form action={confirmAndIssueVatInvoiceAction} className="space-y-3 rounded-md border border-sand-border px-3 py-3">
+              <p className="text-sm font-medium text-sand-ink">Xác nhận &amp; Xuất Hoá đơn GTGT (1-Click)</p>
+              <p className="text-xs text-sand-muted">
                 Nhập đủ thông tin hoá đơn trước khi bấm — hệ thống không tự sinh số hoá đơn, ký hiệu hay ngày nữa.
                 Đối tác giữ kho trên hoá đơn là {partnerName.get(slip.partner_id) ?? "—"}; người mua ghi ở ô riêng bên dưới.
               </p>

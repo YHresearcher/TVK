@@ -29,7 +29,7 @@ export default function AgingTable({
       <TableWrap>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr className="text-left text-xs uppercase tracking-wide text-sand-muted">
               <th className={thCls}>{partyLabel}</th>
               {AGING_BAND_LABELS.map((label) => (
                 <th key={label} className={`${thCls} text-right`}>
@@ -41,7 +41,7 @@ export default function AgingTable({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.partyId} className="border-t border-slate-100">
+              <tr key={r.partyId} className="border-t border-sand-soft">
                 <td className={tdCls}>{r.partyName}</td>
                 <td className={`${tdCls} text-right`}>{money(r.notDue)}</td>
                 <td className={`${tdCls} text-right`}>{money(r.band1)}</td>
@@ -51,7 +51,7 @@ export default function AgingTable({
                 <td className={`${tdCls} text-right font-medium`}>{formatVND(r.total)}</td>
               </tr>
             ))}
-            <tr className="border-t border-slate-200 font-medium">
+            <tr className="border-t border-sand-border font-medium">
               <td className={tdCls}>Tổng cộng</td>
               <td className={`${tdCls} text-right`}>{money(totals.notDue)}</td>
               <td className={`${tdCls} text-right`}>{money(totals.band1)}</td>
@@ -63,7 +63,7 @@ export default function AgingTable({
           </tbody>
         </table>
       </TableWrap>
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-sand-muted">
         Nhóm tuổi tính từ ngày quá hạn: 1–2 tháng = quá hạn 1–60 ngày; 3–4 tháng = 61–120 ngày; 5–6 tháng = 121–180 ngày; trên 6
         tháng = quá hạn trên 180 ngày. Khoản chưa đặt hạn thu/trả được xếp vào cột Chưa đến hạn.
       </p>

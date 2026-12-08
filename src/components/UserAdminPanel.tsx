@@ -17,7 +17,7 @@ import { ROLE_LABELS, type AnyRow } from "@/lib/types";
 const ROLES = Object.keys(ROLE_LABELS) as (keyof typeof ROLE_LABELS)[];
 
 const smallBtn =
-  "rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-md border border-sand-border px-2.5 py-1.5 text-xs font-medium text-sand-ink hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40";
 const dangerBtn =
   "rounded-md border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -61,15 +61,15 @@ function UserRow({ u, isSelf }: { u: AnyRow; isSelf: boolean }) {
     <div className="py-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div className="min-w-52 flex-1">
-        <p className="text-sm font-medium text-slate-900">
+        <p className="text-sm font-medium text-sand-ink">
           {u.full_name}
           {isSelf && (
-            <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-500">
+            <span className="ml-2 rounded bg-sand-soft px-1.5 py-0.5 text-[11px] font-normal text-sand-muted">
               Tài khoản của bạn
             </span>
           )}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-sand-muted">
           {u.username ? `@${u.username} · ` : ""}
           {u.email ?? "—"} · {u.is_active ? "Đang hoạt động" : "Đã khoá"}
         </p>
@@ -82,7 +82,7 @@ function UserRow({ u, isSelf }: { u: AnyRow; isSelf: boolean }) {
           defaultValue={u.role}
           disabled={isSelf}
           onChange={(e) => e.currentTarget.form?.requestSubmit()}
-          className="rounded-md border border-slate-300 px-2 py-1.5 text-xs text-slate-700 disabled:opacity-40"
+          className="rounded-md border border-sand-border px-2 py-1.5 text-xs text-sand-ink disabled:opacity-40"
           title="Đổi vai trò"
         >
           {ROLES.map((r) => (
@@ -139,7 +139,7 @@ function UserRow({ u, isSelf }: { u: AnyRow; isSelf: boolean }) {
         </button>
       </div>
       {editing && (
-        <form onSubmit={handleSave} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+        <form onSubmit={handleSave} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg border border-sand-border bg-sand px-3 py-3">
           <input type="hidden" name="profile_id" value={u.id} />
           <div>
             <label className={labelCls}>Họ tên</label>
@@ -189,7 +189,7 @@ export default function UserAdminPanel({
     <div>
       <form
         action={inviteUserAction}
-        className="grid gap-3 border-b border-slate-100 pb-5 sm:grid-cols-2"
+        className="grid gap-3 border-b border-sand-soft pb-5 sm:grid-cols-2"
       >
         <div>
           <label className={labelCls}>Email</label>
@@ -259,7 +259,7 @@ export default function UserAdminPanel({
         </div>
       </form>
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-sand-soft">
         {users.map((u) => (
           <UserRow key={u.id} u={u} isSelf={u.id === meId} />
         ))}

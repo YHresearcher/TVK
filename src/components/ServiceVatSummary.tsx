@@ -47,7 +47,7 @@ export default function ServiceVatSummary() {
 
   const fmt = (n: number) => n.toLocaleString("vi-VN");
   return (
-    <div data-service-vat-summary className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+    <div data-service-vat-summary className="rounded-md border border-sand-border bg-sand px-3 py-2 text-sm text-sand-ink">
       <p className="font-medium">Tóm tắt hoá đơn mua dịch vụ</p>
       <p>
         Trước thuế: <strong>{fmt(totals.beforeTax)}đ</strong>
@@ -57,7 +57,7 @@ export default function ServiceVatSummary() {
         )}
         {" · "}Tổng phải trả: <strong>{fmt(totals.total)}đ</strong>
       </p>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-sand-muted">
         Khoản phải trả khi xác nhận = tổng đã gồm VAT và đã trừ giảm trừ. Không nhập kho, không tạo lô.
       </p>
     </div>

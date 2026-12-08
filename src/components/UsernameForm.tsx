@@ -62,11 +62,11 @@ export default function UsernameForm({
         type="button"
         onClick={save}
         disabled={busy}
-        className="rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        className="rounded-md border border-sand-border px-2.5 py-1.5 text-xs font-medium text-sand-ink hover:bg-sand disabled:opacity-50"
       >
         {busy ? "Đang lưu…" : "Lưu"}
       </button>
-      {msg && <span className="text-xs text-slate-500">{msg}</span>}
+      {msg && <span className="text-xs text-sand-muted">{msg}</span>}
     </div>
   );
 }

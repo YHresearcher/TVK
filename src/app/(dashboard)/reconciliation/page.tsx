@@ -35,13 +35,13 @@ export default async function ReconciliationPage({ searchParams }: PageProps) {
           <p className="mt-2 text-xs text-rose-700 leading-relaxed">
             Phân hệ <strong>Đối Chiếu Kế Toán 2 Tầng & Chốt Kỳ</strong> thuộc vùng bảo mật cao, chỉ dành riêng cho <strong>Chủ cửa hàng (OWNER)</strong>, <strong>Kế toán (ACCOUNTING)</strong> và <strong>Ban điều hành (CEO)</strong>.
           </p>
-          <p className="mt-2 text-[11px] text-stone-500">
-            Vai trò hiện tại của bạn là: <span className="font-mono font-bold text-stone-700">{rawRole}</span>.
+          <p className="mt-2 text-[11px] text-sand-muted">
+            Vai trò hiện tại của bạn là: <span className="font-mono font-bold text-sand-ink">{rawRole}</span>.
           </p>
           <div className="mt-5">
             <a
               href="/dashboard"
-              className="inline-block px-4 py-2 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition"
+              className="inline-block px-4 py-2 rounded-lg bg-sand-brand text-white text-xs font-semibold hover:bg-sand-brandHover transition"
             >
               Quay lại Bàn làm việc
             </a>

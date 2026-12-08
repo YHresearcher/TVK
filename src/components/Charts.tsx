@@ -149,7 +149,7 @@ export function GroupedBarChart({
 
   return (
     <div>
-      <div className="mb-2 flex gap-4 text-xs text-slate-500">
+      <div className="mb-2 flex gap-4 text-xs text-sand-muted">
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: colorA }} />
           {labelA}
@@ -322,9 +322,9 @@ export function DonutChart({
                 className="h-3 w-3 shrink-0 rounded-sm"
                 style={{ backgroundColor: s.color }}
               />
-              <span className="flex-1 text-slate-600">{s.label}</span>
-              <span className="font-medium text-slate-900">{format(s.value)}</span>
-              <span className="w-12 text-right text-xs text-slate-400">
+              <span className="flex-1 text-sand-muted">{s.label}</span>
+              <span className="font-medium text-sand-ink">{format(s.value)}</span>
+              <span className="w-12 text-right text-xs text-sand-muted">
                 {pct.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
               </span>
             </li>
@@ -344,18 +344,18 @@ export function HBarList({
 }) {
   const max = Math.max(0, ...data.map((d) => d.value));
   if (data.length === 0) {
-    return <p className="py-4 text-center text-sm text-slate-400">Chưa có dữ liệu</p>;
+    return <p className="py-4 text-center text-sm text-sand-muted">Chưa có dữ liệu</p>;
   }
   return (
     <ul className="space-y-3">
       {data.map((d, i) => {
         const row = (
           <>
-            <span className="min-w-0 text-xs text-slate-600 sm:w-44 sm:shrink-0 sm:truncate" title={d.label}>
+            <span className="min-w-0 text-xs text-sand-muted sm:w-44 sm:shrink-0 sm:truncate" title={d.label}>
               {d.label}
             </span>
             <span className="flex flex-1 items-center gap-3">
-              <span className="h-4 flex-1 overflow-hidden rounded bg-slate-100">
+              <span className="h-4 flex-1 overflow-hidden rounded bg-sand-soft">
                 <span
                   className="block h-full rounded"
                   style={{
@@ -364,7 +364,7 @@ export function HBarList({
                   }}
                 />
               </span>
-              <span className="w-24 shrink-0 text-right text-sm font-medium text-slate-900">
+              <span className="w-24 shrink-0 text-right text-sm font-medium text-sand-ink">
                 {format(d.value)}
               </span>
             </span>
@@ -476,7 +476,7 @@ export function StackedBarList({
   }[];
 }) {
   if (rows.length === 0) {
-    return <p className="py-4 text-center text-sm text-slate-400">Chưa có hàng ký gửi ở đối tác</p>;
+    return <p className="py-4 text-center text-sm text-sand-muted">Chưa có hàng ký gửi ở đối tác</p>;
   }
   const max = Math.max(0, ...rows.map((r) => r.consumed + r.remaining + r.pending));
   const seg = (value: number, color: string, title: string) =>
@@ -488,19 +488,19 @@ export function StackedBarList({
       {rows.map((r) => (
         <li key={r.name} className="flex flex-col gap-1">
           <span className="flex flex-wrap items-baseline justify-between gap-2">
-            <a href={r.href} className="touch-control min-w-0 text-sm font-medium text-slate-900 hover:text-blue-700">
+            <a href={r.href} className="touch-control min-w-0 text-sm font-medium text-sand-ink hover:text-blue-700">
               {r.name}
             </a>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-sand-muted">
               Giá trị chuyển giao còn giữ (ước tính): {r.formatMoney(r.transferValue)}
             </span>
           </span>
-          <span className="flex h-5 w-full overflow-hidden rounded bg-slate-100">
+          <span className="flex h-5 w-full overflow-hidden rounded bg-sand-soft">
             {seg(r.consumed, "#10b981", `Đã tiêu thụ ${r.formatQty(r.consumed)}`)}
             {seg(r.remaining, "#2563eb", `Còn tại đối tác ${r.formatQty(r.remaining)}`)}
             {seg(r.pending, "#f59e0b", `Đang chờ xác nhận đã bán ${r.formatQty(r.pending)}`)}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-sand-muted">
             Đã bán {r.formatQty(r.consumed)} · Còn tại đối tác {r.formatQty(r.remaining)} · Đang chờ xác nhận đã bán{" "}
             {r.formatQty(r.pending)}
           </span>

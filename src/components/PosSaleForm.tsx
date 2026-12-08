@@ -253,15 +253,15 @@ export default function PosSaleForm({
               }}
             />
             {partnerOpen && (
-              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-sand-border bg-sand-card shadow-lg">
                 <button
                   type="button"
                   onMouseDown={(e) => {
                     e.preventDefault();
                     pickPartner(null);
                   }}
-                  className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                    partnerHi === 0 ? "bg-slate-100" : ""
+                  className={`block w-full px-3 py-2 text-left text-sm hover:bg-sand ${
+                    partnerHi === 0 ? "bg-sand-soft" : ""
                   }`}
                 >
                   Khách lẻ
@@ -274,15 +274,15 @@ export default function PosSaleForm({
                       e.preventDefault();
                       pickPartner(p);
                     }}
-                    className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                      partnerHi === i + 1 ? "bg-slate-100" : ""
+                    className={`block w-full px-3 py-2 text-left text-sm hover:bg-sand ${
+                      partnerHi === i + 1 ? "bg-sand-soft" : ""
                     }`}
                   >
                     {p.name}
                   </button>
                 ))}
                 {partnerResults.length === 0 && (
-                  <p className="px-3 py-2 text-sm text-slate-500">Không có đối tác nào khớp.</p>
+                  <p className="px-3 py-2 text-sm text-sand-muted">Không có đối tác nào khớp.</p>
                 )}
               </div>
             )}
@@ -299,7 +299,7 @@ export default function PosSaleForm({
             />
           </div>
           <div className="flex items-end pb-2">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-sand-ink">
               <input
                 type="checkbox"
                 name="is_credit"
@@ -311,8 +311,8 @@ export default function PosSaleForm({
             </label>
           </div>
         </div>
-        <p className="text-sm text-slate-500">
-          Giá áp dụng: <span className="font-medium text-slate-800">{PRICE_TIER_LABELS[tier]}</span>
+        <p className="text-sm text-sand-muted">
+          Giá áp dụng: <span className="font-medium text-sand-ink">{PRICE_TIER_LABELS[tier]}</span>
           {partner ? ` — ${partner.name}` : " — khách lẻ"}. Giảm giá chỉ trừ trên phần hàng của
           mình (BH).
         </p>
@@ -352,7 +352,7 @@ export default function PosSaleForm({
               onBlur={() => setSearchOpen(false)}
             />
             {searchOpen && results.length > 0 && (
-              <div className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+              <div className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-sand-border bg-sand-card shadow-lg">
                 {results.map((p, i) => {
                   const stock = stockOf(p.id);
                   const price = priceOf(p, tier);
@@ -364,18 +364,18 @@ export default function PosSaleForm({
                         e.preventDefault();
                         addProduct(p.id);
                       }}
-                      className={`flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                        searchHi === i ? "bg-slate-100" : ""
+                      className={`flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-sand ${
+                        searchHi === i ? "bg-sand-soft" : ""
                       }`}
                     >
                       <span>
                         <span className="font-medium">{p.name}</span>{" "}
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-sand-muted">
                           {p.sku}
                           {p.fitments.length > 0 ? ` · ${p.fitments.join(", ")}` : ""}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs text-slate-500">
+                      <span className="shrink-0 text-xs text-sand-muted">
                         {stock > 0 ? (
                           <>
                             {price > 0 ? formatVND(price) : <span className="text-amber-600">Chưa có giá</span>}
@@ -398,7 +398,7 @@ export default function PosSaleForm({
         {searchMsg && <p className="text-sm text-amber-700">{searchMsg}</p>}
 
         {lines.length === 0 ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-sand-muted">
             Chưa có dòng hàng nào — quét hoặc tìm mã rồi Enter để thêm.
           </p>
         ) : (
@@ -421,10 +421,10 @@ export default function PosSaleForm({
                 const maxQty = batch?.mainOwnQty ?? 1;
                 if (!p) return null;
                 return (
-                  <tr key={l.key} className="border-t border-slate-100">
+                  <tr key={l.key} className="border-t border-sand-soft">
                     <td className={tdCls}>
                       <div className="font-medium">{p.name}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-sand-muted">
                         {p.sku}
                         {p.fitments.length > 0 ? ` · ${p.fitments.join(", ")}` : ""}
                       </div>
@@ -495,7 +495,7 @@ export default function PosSaleForm({
                       <button
                         type="button"
                         aria-label="Xoá dòng"
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-sand-muted hover:text-red-600"
                         onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
                       >
                         ×

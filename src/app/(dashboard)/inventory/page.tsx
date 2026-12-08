@@ -80,9 +80,9 @@ export default async function InventoryPage({
         <button className={btnCls} type="submit">Lọc</button>
       </form>
 
-      <p className="mb-3 text-sm text-slate-600">
+      <p className="mb-3 text-sm text-sand-muted">
         Đang hiển thị <strong>{formatNumber(totalQty)}</strong> đơn vị{!isSales && (<> · giá trị tồn <strong>{formatVND(totalValue)}</strong></>)}
-        {!isSales && (<span className="text-slate-400"> (hàng được ký gửi không phải vốn của mình)</span>)}
+        {!isSales && (<span className="text-sand-muted"> (hàng được ký gửi không phải vốn của mình)</span>)}
       </p>
 
       {rows.length === 0 ? <EmptyState message="Không có dòng tồn kho nào khớp." /> : (
@@ -90,7 +90,7 @@ export default async function InventoryPage({
           <thead><tr><th className={thCls}>Lô</th><th className={thCls}>Sản phẩm</th><th className={thCls}>Ngành</th><th className={thCls}>Sở hữu</th><th className={thCls}>Nhập từ</th><th className={thCls}>Vị trí</th><th className={thCls}>Số lượng</th>{!isSales && (<th className={thCls}>Giá vốn</th>)}<th className={thCls}>Ngày nhập</th><th className={thCls}>Hạn dùng</th><th className={thCls}>Trạng thái</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-t border-slate-100">
+              <tr key={i} className="border-t border-sand-soft">
                 <td className={`${tdCls} font-mono text-xs`}>{r.batch_code}</td>
                 <td className={tdCls}>{r.product_name}</td>
                 <td className={tdCls}>{BUSINESS_LINE_LABELS[(r as AnyRow).business_line_code as BusinessLineCode] ?? "—"}</td>

@@ -288,7 +288,7 @@ export default function ImportConsignmentOut({
             type="file"
             accept=".xlsx,.csv"
             onChange={(e) => handleFile(e.target.files?.[0])}
-            className={`${inputCls} max-w-md flex-1 bg-white`}
+            className={`${inputCls} max-w-md flex-1 bg-sand-card`}
           />
           <a
             href="/mau-import-gui-ky-gui.xlsx"
@@ -359,7 +359,7 @@ export default function ImportConsignmentOut({
           )
         ) : null}
       </div>
-      <label className="flex items-center gap-2 text-sm text-slate-700">
+      <label className="flex items-center gap-2 text-sm text-sand-ink">
         <input type="checkbox" checked={confirmNow} onChange={(e) => setConfirmNow(e.target.checked)} />
         Xác nhận ngay → chuyển hàng tới đối tác sau khi tạo phiếu
       </label>
@@ -372,7 +372,7 @@ export default function ImportConsignmentOut({
               <li key={i}>{p}</li>
             ))}
           </ul>
-          <div className="rounded-md bg-white/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
+          <div className="rounded-md bg-sand-card/70 px-3 py-2 text-xs leading-relaxed text-sand-ink">
             <p className="font-semibold">Định dạng chuẩn của file gửi ký gửi:</p>
             <p className="mt-1 font-mono text-[11px]">STT · Mã hàng · Dòng xe · Tên phụ tùng* · Số lượng* · Giá chuyển giao VND</p>
             <p className="mt-1">
@@ -401,7 +401,7 @@ export default function ImportConsignmentOut({
         </p>
       )}
       {fileName && !parseError && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-sand-muted">
           Đã đọc file <span className="font-medium">{fileName}</span>: {preview.length} dòng,{" "}
           {okRows.length} dòng sẵn sàng gửi, {preview.length - okRows.length} dòng lỗi.
         </p>
@@ -438,7 +438,7 @@ export default function ImportConsignmentOut({
             {preview.map((r) => {
               const lines = r.allocs.length > 0 ? r.allocs : [null];
               return lines.map((l, j) => (
-                <tr key={`${r.stt}-${j}`} className="border-t border-slate-100">
+                <tr key={`${r.stt}-${j}`} className="border-t border-sand-soft">
                   <td className={tdCls}>{j === 0 ? r.stt : ""}</td>
                   <td className={`${tdCls} font-mono text-xs`}>{j === 0 ? r.code || "—" : ""}</td>
                   <td className={tdCls}>{j === 0 ? r.vehicle || "—" : ""}</td>
@@ -468,7 +468,7 @@ export default function ImportConsignmentOut({
             })}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-200 bg-slate-50 font-bold">
+            <tr className="border-t border-sand-border bg-sand font-bold">
               <td className={tdCls} colSpan={9}>Tổng</td>
               <td className={tdCls}>{formatNumber(totalQty)}</td>
               <td className={tdCls}></td>
@@ -483,7 +483,7 @@ export default function ImportConsignmentOut({
         {confirmNow ? "Xác nhận → chuyển hàng tới đối tác" : "Tạo phiếu gửi nháp"}
       </SubmitButton>
       {!canSubmit && rawRows !== null && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-sand-muted">
           {errorCount > 0
             ? "Hãy sửa hết các dòng lỗi trong file Excel rồi tải lại."
             : "Cần chọn đối tác và có ít nhất một dòng hợp lệ để tạo phiếu."}

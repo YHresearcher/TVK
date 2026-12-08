@@ -342,7 +342,7 @@ export default function ImportExcel({
             type="file"
             accept=".xlsx,.csv"
             onChange={(e) => handleFile(e.target.files?.[0])}
-            className={`${inputCls} max-w-md flex-1 bg-white`}
+            className={`${inputCls} max-w-md flex-1 bg-sand-card`}
           />
           <a
             href="/mau-import-nhap-hang.xlsx"
@@ -497,7 +497,7 @@ export default function ImportExcel({
         ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-sand-ink">
           <input
             type="checkbox"
             checked={autoCreate}
@@ -505,7 +505,7 @@ export default function ImportExcel({
           />
           Tự tạo sản phẩm mới nếu mã chưa có
         </label>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-sand-ink">
           <input
             type="checkbox"
             checked={confirmNow}
@@ -527,7 +527,7 @@ export default function ImportExcel({
               )
             )}
           </ul>
-          <div className="rounded-md bg-white/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
+          <div className="rounded-md bg-sand-card/70 px-3 py-2 text-xs leading-relaxed text-sand-ink">
             <p className="font-semibold">Định dạng chuẩn của file nhập hàng:</p>
             <p className="mt-1 font-mono text-[11px]">
               DongXe · TenHang* · TenTiengAnh · MaHang* · ThuongHieu · DonViTinh ·
@@ -560,7 +560,7 @@ export default function ImportExcel({
         </p>
       )}
       {fileName && !parseError && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-sand-muted">
           Đã đọc file <span className="font-medium">{fileName}</span>: {preview.length} dòng,{" "}
           {importable.length} dòng sẵn sàng nhập, {preview.length - importable.length} dòng lỗi.
         </p>
@@ -594,13 +594,13 @@ export default function ImportExcel({
           </thead>
           <tbody>
             {preview.map((r) => (
-              <tr key={r.stt} className="border-t border-slate-100">
+              <tr key={r.stt} className="border-t border-sand-soft">
                 <td className={tdCls}>{r.stt}</td>
                 <td className={`${tdCls} font-mono text-xs`}>{r.code || "—"}</td>
                 <td className={tdCls}>
                   {r.status === "existing" ? r.matchedName : r.name || "—"}
                   {r.status === "existing" && r.name && r.name !== r.matchedName && (
-                    <span className="block text-xs text-slate-400">{r.name}</span>
+                    <span className="block text-xs text-sand-muted">{r.name}</span>
                   )}
                 </td>
                 <td className={tdCls}>{r.unit || "—"}</td>
@@ -644,7 +644,7 @@ export default function ImportExcel({
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-200 bg-slate-50 font-bold">
+            <tr className="border-t border-sand-border bg-sand font-bold">
               <td className={tdCls} colSpan={4}>
                 Total giá nhập VND
               </td>
@@ -665,7 +665,7 @@ export default function ImportExcel({
         {confirmNow ? "Xác nhận nhập kho" : "Tạo phiếu nháp"}
       </SubmitButton>
       {!canSubmit && rawRows !== null && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-sand-muted">
           {errorCount > 0
             ? "Hãy sửa hết các dòng lỗi trong file Excel rồi tải lại."
             : "Cần chọn nhà cung cấp, kho nhập và có ít nhất một dòng hợp lệ để nhập."}

@@ -52,14 +52,14 @@ export default function CashflowQuickActions({
 
   if (!isOwner) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-500 flex items-center justify-between">
+      <div className="rounded-xl border border-sand-border bg-sand/70 p-4 text-xs text-sand-muted flex items-center justify-between">
         <span className="flex items-center gap-2">
-          <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="h-4 w-4 text-sand-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
           Chế độ xem (Chỉ Chủ cửa hàng mới có quyền ghi nhận thu chi vận hành, chuyển quỹ và cấu hình khoản mục).
         </span>
-        <span className="font-semibold text-slate-600">Quyền: Giám sát & Báo cáo</span>
+        <span className="font-semibold text-sand-muted">Quyền: Giám sát & Báo cáo</span>
       </div>
     );
   }
@@ -137,7 +137,7 @@ export default function CashflowQuickActions({
         <button
           type="button"
           onClick={() => openModal("TRANSFER")}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-sand-brand px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-sand-brandHover transition-colors"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -161,9 +161,9 @@ export default function CashflowQuickActions({
         <button
           type="button"
           onClick={() => openModal("SETTINGS")}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors ml-auto"
+          className="inline-flex items-center gap-2 rounded-lg border border-sand-border bg-sand-card px-3.5 py-2.5 text-xs font-semibold text-sand-ink shadow-sm hover:bg-sand transition-colors ml-auto"
         >
-          <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="h-4 w-4 text-sand-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -176,17 +176,17 @@ export default function CashflowQuickActions({
       ========================================================================= */}
       {activeModal === "IN" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-emerald-100 p-1.5 text-emerald-600">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
                 </span>
-                <h3 className="text-base font-bold text-slate-900">Ghi Nhận Thu Vận Hành</h3>
+                <h3 className="text-base font-bold text-sand-ink">Ghi Nhận Thu Vận Hành</h3>
               </div>
-              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={closeModal} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
@@ -269,7 +269,7 @@ export default function CashflowQuickActions({
                 />
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-6 flex items-center justify-end gap-3 border-t border-sand-soft pt-4">
                 <button type="button" onClick={closeModal} className={btnGhostCls} disabled={isPending}>
                   Huỷ bỏ
                 </button>
@@ -291,17 +291,17 @@ export default function CashflowQuickActions({
       ========================================================================= */}
       {activeModal === "OUT" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-rose-100 p-1.5 text-rose-600">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
                   </svg>
                 </span>
-                <h3 className="text-base font-bold text-slate-900">Ghi Nhận Chi Vận Hành</h3>
+                <h3 className="text-base font-bold text-sand-ink">Ghi Nhận Chi Vận Hành</h3>
               </div>
-              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={closeModal} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
@@ -384,7 +384,7 @@ export default function CashflowQuickActions({
                 />
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-6 flex items-center justify-end gap-3 border-t border-sand-soft pt-4">
                 <button type="button" onClick={closeModal} className={btnGhostCls} disabled={isPending}>
                   Huỷ bỏ
                 </button>
@@ -406,22 +406,22 @@ export default function CashflowQuickActions({
       ========================================================================= */}
       {activeModal === "TRANSFER" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-blue-100 p-1.5 text-blue-600">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                   </svg>
                 </span>
-                <h3 className="text-base font-bold text-slate-900">Chuyển Quỹ Tiền Nội Bộ</h3>
+                <h3 className="text-base font-bold text-sand-ink">Chuyển Quỹ Tiền Nội Bộ</h3>
               </div>
-              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={closeModal} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-sand-muted">
               Tự động sinh 2 bản ghi đối ứng (− Quỹ nguồn, + Quỹ đích) và không tính vào doanh thu hoặc chi phí.
             </p>
 
@@ -521,14 +521,14 @@ export default function CashflowQuickActions({
                 />
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-6 flex items-center justify-end gap-3 border-t border-sand-soft pt-4">
                 <button type="button" onClick={closeModal} className={btnGhostCls} disabled={isPending}>
                   Huỷ bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-lg bg-sand-brand px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-sand-brandHover disabled:opacity-50"
                 >
                   {isPending ? "Đang xử lý..." : "Xác nhận chuyển quỹ"}
                 </button>
@@ -545,17 +545,17 @@ export default function CashflowQuickActions({
       ========================================================================= */}
       {activeModal === "FIXED" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-amber-100 p-1.5 text-amber-600">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </span>
-                <h3 className="text-base font-bold text-slate-900">Ghi Chi Phí Cố Định Tháng</h3>
+                <h3 className="text-base font-bold text-sand-ink">Ghi Chi Phí Cố Định Tháng</h3>
               </div>
-              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={closeModal} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
@@ -588,7 +588,7 @@ export default function CashflowQuickActions({
                   </div>
                 )}
                 {fixedResult.skipped.length > 0 && fixedResult.created.length > 0 && (
-                  <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 border border-slate-200">
+                  <div className="rounded-lg bg-sand p-3 text-xs text-sand-muted border border-sand-border">
                     <p className="font-bold">Đã ghi từ trước nên bỏ qua:</p>
                     <ul className="mt-2 space-y-1">
                       {fixedResult.skipped.map((r) => (
@@ -600,7 +600,7 @@ export default function CashflowQuickActions({
                     </ul>
                   </div>
                 )}
-                <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                <div className="flex justify-end gap-3 border-t border-sand-soft pt-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -628,7 +628,7 @@ export default function CashflowQuickActions({
                 }}
                 className="mt-4 space-y-4"
               >
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-sand-muted">
                   Ghi 1 lần tất cả khoản chi cố định của {fixedMonthLabel}. Khoản nào đã ghi trong tháng
                   thì hệ thống tự bỏ qua, không ghi trùng. Tháng ghi nhận lấy theo ngày ghi nhận bên dưới —
                   muốn ghi cho tháng trước, chọn ngày trong tháng đó.
@@ -640,22 +640,22 @@ export default function CashflowQuickActions({
                     để đặt ngân sách trước.
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-slate-200">
-                    <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                      <thead className="bg-slate-50 text-slate-600 uppercase font-semibold text-[10px]">
+                  <div className="rounded-lg border border-sand-border">
+                    <table className="min-w-full divide-y divide-sand-border text-left text-xs">
+                      <thead className="bg-sand text-sand-muted uppercase font-semibold text-[10px]">
                         <tr>
                           <th className="px-3 py-2">Khoản mục</th>
                           <th className="px-3 py-2 text-right">Ngân sách/tháng</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                      <tbody className="divide-y divide-sand-soft font-medium text-sand-ink">
                         {fixedCategories.map((c) => (
                           <tr key={c.id}>
                             <td className="px-3 py-2">{c.name}</td>
                             <td className="px-3 py-2 text-right">{formatVND(Number(c.monthly_budget))} đ</td>
                           </tr>
                         ))}
-                        <tr className="bg-slate-50 font-bold text-slate-900">
+                        <tr className="bg-sand font-bold text-sand-ink">
                           <td className="px-3 py-2">Tổng cộng</td>
                           <td className="px-3 py-2 text-right">{formatVND(fixedTotal)} đ</td>
                         </tr>
@@ -687,7 +687,7 @@ export default function CashflowQuickActions({
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <div className="mt-6 flex items-center justify-end gap-3 border-t border-sand-soft pt-4">
                   <button type="button" onClick={closeModal} className={btnGhostCls} disabled={isPending}>
                     Huỷ bỏ
                   </button>
@@ -710,15 +710,15 @@ export default function CashflowQuickActions({
       ========================================================================= */}
       {activeModal === "SETTINGS" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl border border-slate-200 my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-3xl rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border my-8">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Cài Đặt Khoản Mục Thu / Chi Vận Hành</h3>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <h3 className="text-base font-bold text-sand-ink">Cài Đặt Khoản Mục Thu / Chi Vận Hành</h3>
+                <p className="mt-0.5 text-xs text-sand-muted">
                   Quản lý danh mục khoản mục gọn phục vụ đối chiếu và dự báo chi phí cố định dòng tiền.
                 </p>
               </div>
-              <button type="button" onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={closeModal} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
@@ -730,9 +730,9 @@ export default function CashflowQuickActions({
             )}
 
             {/* Bảng danh sách khoản mục hiện có */}
-            <div className="mt-4 max-h-72 overflow-y-auto rounded-lg border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 uppercase font-semibold text-[10px]">
+            <div className="mt-4 max-h-72 overflow-y-auto rounded-lg border border-sand-border">
+              <table className="min-w-full divide-y divide-sand-border text-left text-xs">
+                <thead className="bg-sand text-sand-muted uppercase font-semibold text-[10px]">
                   <tr>
                     <th className="px-3 py-2">Mã</th>
                     <th className="px-3 py-2">Tên khoản mục</th>
@@ -743,10 +743,10 @@ export default function CashflowQuickActions({
                     <th className="px-3 py-2 text-center">Bật/Tắt</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                <tbody className="divide-y divide-sand-soft font-medium text-sand-ink">
                   {categories.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-3 py-2 font-mono text-[11px] font-bold text-slate-900">{c.code}</td>
+                    <tr key={c.id} className="hover:bg-sand transition-colors">
+                      <td className="px-3 py-2 font-mono text-[11px] font-bold text-sand-ink">{c.code}</td>
                       <td className="px-3 py-2">{c.name}</td>
                       <td className="px-3 py-2">
                         <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -755,12 +755,12 @@ export default function CashflowQuickActions({
                           {c.kind === "IN" ? "Thu" : "Chi"}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-slate-500 text-[11px]">{c.group_key}</td>
+                      <td className="px-3 py-2 text-sand-muted text-[11px]">{c.group_key}</td>
                       <td className="px-3 py-2">
                         {c.is_fixed ? (
                           <span className="text-amber-600 font-bold">★ Cố định</span>
                         ) : (
-                          <span className="text-slate-400">Biến phí</span>
+                          <span className="text-sand-muted">Biến phí</span>
                         )}
                       </td>
                       <td className="px-3 py-2 text-right font-medium">
@@ -785,7 +785,7 @@ export default function CashflowQuickActions({
                             className={`rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
                               c.is_active
                                 ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                                : "bg-slate-200 text-slate-600 hover:bg-slate-300"
+                                : "bg-sand-soft text-sand-muted hover:bg-sand-border"
                             }`}
                           >
                             {c.is_active ? "Đang bật" : "Đã tắt"}
@@ -799,8 +799,8 @@ export default function CashflowQuickActions({
             </div>
 
             {/* Form Thêm Khoản Mục Mới */}
-            <div className="mt-6 border-t border-slate-200 pt-4">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+            <div className="mt-6 border-t border-sand-border pt-4">
+              <h4 className="text-xs font-bold text-sand-ink uppercase tracking-wider mb-3">
                 Thêm Khoản Mục Thu / Chi Mới
               </h4>
               <form
@@ -876,9 +876,9 @@ export default function CashflowQuickActions({
                     type="checkbox"
                     id="is_fixed"
                     name="is_fixed"
-                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="h-4 w-4 rounded border-sand-border text-blue-600 focus:ring-sand-brand"
                   />
-                  <label htmlFor="is_fixed" className="text-xs font-medium text-slate-700 cursor-pointer">
+                  <label htmlFor="is_fixed" className="text-xs font-medium text-sand-ink cursor-pointer">
                     Chi phí cố định hàng tháng (đưa vào Runway)
                   </label>
                 </div>

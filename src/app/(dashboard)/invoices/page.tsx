@@ -88,10 +88,10 @@ export default async function InvoicesPage({
                     Các dòng dưới đây thuộc sản phẩm chưa phân loại ngành — phân loại sản phẩm trước khi ghi hoá đơn (một hoá đơn GTGT chỉ ghi cho một ngành).
                   </p>
                   {g.lines.map((l) => (
-                    <div key={l.id} className="flex items-center gap-3 rounded-md border border-slate-200 px-3 py-2 text-sm">
+                    <div key={l.id} className="flex items-center gap-3 rounded-md border border-sand-border px-3 py-2 text-sm">
                       <span className="font-mono text-xs">{l.document?.doc_code}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
+                      <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
+                      <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
                       <span>{l.products?.sku} — {l.products?.name}</span>
                       <span className="ml-auto">{formatNumber(l.qty)} × {formatVND(l.unit_price)} = <strong>{formatVND(Number(l.qty) * Number(l.unit_price))}</strong></span>
                     </div>
@@ -119,10 +119,10 @@ export default async function InvoicesPage({
                       ) : (
                         <select name="partner_id" className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
                       )}
-                      <p className="mt-1 text-xs text-slate-500">Đối tác giữ kho trên phiếu bán (vd Apeiron) — không phải người mua.</p></div>
+                      <p className="mt-1 text-xs text-sand-muted">Đối tác giữ kho trên phiếu bán (vd Apeiron) — không phải người mua.</p></div>
                     <div><label className={labelCls}>Người mua (xuất hoá đơn cho) *</label>
                       <select name="buyer_partner_id" required className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-                      <p className="mt-1 text-xs text-slate-500">Khách hàng thật trên hoá đơn (vd Bia Sài Gòn, Âu Châu).</p></div>
+                      <p className="mt-1 text-xs text-sand-muted">Khách hàng thật trên hoá đơn (vd Bia Sài Gòn, Âu Châu).</p></div>
                     <div><label className={labelCls}>Ngày hoá đơn *</label><DateInput name="invoice_date" required className={inputCls} /></div>
                     <div><label className={labelCls}>Số hoá đơn *</label><input name="invoice_no" required className={inputCls} /></div>
                     <div><label className={labelCls}>Ký hiệu *</label><input name="symbol" required className={inputCls} placeholder="1C25T…" /></div>
@@ -130,13 +130,13 @@ export default async function InvoicesPage({
                   </div>
                     );
                   })()}
-                  <label className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-md border border-sand-border px-3 py-2 text-sm hover:bg-sand">
                     <input type="checkbox" name="combine" value="1" defaultChecked={defaultCombine} className="mt-0.5 h-4 w-4" />
                     <span>
                       <strong>Gộp thành 1 hoá đơn GTGT</strong> cho cả phần bán thẳng (BH) và phần ký gửi (KG).
                       Bỏ chọn = <strong>tách thành 2 hoá đơn</strong>: hoá đơn BH dùng Số hoá đơn / Ký hiệu ở trên,
                       hoá đơn KG dùng hai ô phần ký gửi bên dưới.
-                      <span className="block text-xs text-slate-500">Ô này đang đặt theo mặc định ở Cài đặt ({defaultCombine ? "Gộp" : "Tách"}) — đổi tại đây chỉ áp dụng cho lần xuất này.</span>
+                      <span className="block text-xs text-sand-muted">Ô này đang đặt theo mặc định ở Cài đặt ({defaultCombine ? "Gộp" : "Tách"}) — đổi tại đây chỉ áp dụng cho lần xuất này.</span>
                     </span>
                   </label>
                   <div className="grid gap-3 md:grid-cols-2">
@@ -146,11 +146,11 @@ export default async function InvoicesPage({
                   <div className="space-y-2">
                     <p className={labelCls}>Các dòng chứng từ đưa vào hoá đơn (mỗi dòng chỉ xuất được một lần)</p>
                     {g.lines.map((l) => (
-                      <label key={l.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
+                      <label key={l.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-sand-border px-3 py-2 text-sm hover:bg-sand">
                         <input type="checkbox" name="line_id" value={l.id} className="h-4 w-4" />
                         <span className="font-mono text-xs">{l.document?.doc_code}</span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
+                        <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
+                        <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
                         <span>{l.products?.sku} — {l.products?.name}</span>
                         <span className="ml-auto">{formatNumber(l.qty)} × {formatVND(l.unit_price)} = <strong>{formatVND(Number(l.qty) * Number(l.unit_price))}</strong></span>
                       </label>
@@ -166,7 +166,7 @@ export default async function InvoicesPage({
         )}
 
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">Hoá đơn đã xuất</h2>
+          <h2 className="text-sm font-semibold text-sand-ink">Hoá đơn đã xuất</h2>
           {invoices.data.length > 0 && <ExportExcelButton filename="hoa-don-gtgt.xlsx" rows={invoiceRows} />}
         </div>
         {invoices.data.length === 0 ? <EmptyState message="Chưa có hoá đơn GTGT." /> : (
@@ -174,16 +174,16 @@ export default async function InvoicesPage({
             <thead><tr><th className={thCls}>Số hoá đơn</th><th className={thCls}>Ký hiệu</th><th className={thCls}>Đối tác giữ kho</th><th className={thCls}>Người mua</th><th className={thCls}>Ngày</th><th className={thCls}>Ngành</th><th className={`${thCls} text-right`}>Trước thuế</th><th className={`${thCls} text-right`}>VAT</th><th className={`${thCls} text-right`}>Tổng</th><th className={thCls}>Trạng thái</th><th className={thCls}></th></tr></thead>
             <tbody>
               {invoices.data.map((inv) => (
-                <tr key={inv.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                  <td className={`${tdCls} font-mono text-xs font-semibold text-slate-900`}>{inv.invoice_no}</td>
+                <tr key={inv.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
+                  <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{inv.invoice_no}</td>
                   <td className={tdCls}>{inv.symbol}</td>
                   <td className={tdCls}>{inv.partner_id ? partnerName.get(inv.partner_id) ?? "—" : "—"}</td>
                   <td className={tdCls}>{inv.buyer_partner_id ? partnerName.get(inv.buyer_partner_id) ?? "—" : "—"}</td>
                   <td className={tdCls}>{formatDate(inv.invoice_date)}</td>
                   <td className={tdCls}>{lineLabel(inv.business_line_id)}</td>
-                  <td className={`${tdCls} text-right font-mono text-slate-700`}>{formatVND(inv.total_before_tax)}</td>
-                  <td className={`${tdCls} text-right font-mono text-slate-700`}>{formatVND(inv.total_vat)}</td>
-                  <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(inv.total_amount)}</td>
+                  <td className={`${tdCls} text-right font-mono text-sand-ink`}>{formatVND(inv.total_before_tax)}</td>
+                  <td className={`${tdCls} text-right font-mono text-sand-ink`}>{formatVND(inv.total_vat)}</td>
+                  <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(inv.total_amount)}</td>
                   <td className={tdCls}><StatusBadge status={inv.status} /></td>
                   <td className={tdCls}>
                     {inv.status === "ISSUED" && !readOnly && (
@@ -198,7 +198,7 @@ export default async function InvoicesPage({
             </tbody>
           </TableWrap>
         )}
-        <p className="text-xs text-slate-500">Huỷ ghi nhận chỉ mở lại các dòng đã chia thuộc hoá đơn đó — các hoá đơn khác không bị ảnh hưởng.</p>
+        <p className="text-xs text-sand-muted">Huỷ ghi nhận chỉ mở lại các dòng đã chia thuộc hoá đơn đó — các hoá đơn khác không bị ảnh hưởng.</p>
       </div>
       </>
       )}

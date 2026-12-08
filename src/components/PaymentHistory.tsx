@@ -64,7 +64,7 @@ export default function PaymentHistory({
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title={`Ghi nhận ${verb} đợt chốt sổ (DS)`}>
           {openSettlements.length === 0 ? (
-            <p className="text-sm text-slate-500">Chưa có đợt chốt sổ nào còn dư nợ.</p>
+            <p className="text-sm text-sand-muted">Chưa có đợt chốt sổ nào còn dư nợ.</p>
           ) : (
             <form action={recordSettlementPaymentAction} className="space-y-3">
               <input type="hidden" name="party_kind" value={partyKind} />
@@ -108,7 +108,7 @@ export default function PaymentHistory({
                 <DateInput name="payment_date" className={inputCls} />
               </div>
               <SubmitButton className={`${btnCls} w-full`}>Ghi nhận {verb} đợt chốt sổ</SubmitButton>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-sand-muted">
                 Hệ thống tự phân bổ tiền theo từng dòng của đợt chốt sổ (theo thứ tự dòng) và theo ngành hàng.
                 Trả vượt tổng dư của đợt sẽ bị chặn.
               </p>
@@ -118,7 +118,7 @@ export default function PaymentHistory({
 
         <Card title="Đảo bút toán thanh toán">
           {reversible.length === 0 ? (
-            <p className="text-sm text-slate-500">Chưa có phiếu nào đảo được.</p>
+            <p className="text-sm text-sand-muted">Chưa có phiếu nào đảo được.</p>
           ) : (
             <form action={reversePaymentAction} className="space-y-3">
               <input type="hidden" name="return_to" value={returnTo} />
@@ -138,7 +138,7 @@ export default function PaymentHistory({
                 <textarea name="reason" required rows={3} className={inputCls} placeholder="VD: Ghi nhầm số tiền, trùng phiếu…" />
               </div>
               <SubmitButton className={`${btnCls} w-full`}>Đảo bút toán</SubmitButton>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-sand-muted">
                 Phiếu gốc giữ nguyên — hệ thống tạo phiếu đảo ngược chiều, trừ đúng số tiền đã ghi và trả lại
                 công nợ + quỹ. Phiếu đã đảo không đảo lại được. Chủ cửa hàng và Kế toán đều đảo được.
               </p>
@@ -149,7 +149,7 @@ export default function PaymentHistory({
 
       {payments.length > 0 && (
         <div className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">
+          <h2 className="mb-3 text-sm font-semibold text-sand-ink">
             Lịch sử {verb} + phân bổ theo ngành
           </h2>
           <TableWrap>
@@ -168,8 +168,8 @@ export default function PaymentHistory({
                 const label = paymentReversalLabel(p, p.reversedByDocCode);
                 const signed = p.reversal_of_id ? -p.amount : p.amount;
                 return (
-                  <tr key={p.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                    <td className={`${tdCls} font-mono text-xs font-semibold text-slate-900`}>{p.doc_code}</td>
+                  <tr key={p.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
+                    <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{p.doc_code}</td>
                     <td className={tdCls}>{formatDate(p.payment_date)}</td>
                     <td className={tdCls}>{p.obligationLabel}</td>
                     <td className={tdCls}>
@@ -179,7 +179,7 @@ export default function PaymentHistory({
                     </td>
                     <td
                       className={`${tdCls} text-right font-mono font-medium ${
-                        signed < 0 ? "text-rose-700" : p.payment_kind === "IN" ? "text-emerald-700" : "text-slate-900"
+                        signed < 0 ? "text-rose-700" : p.payment_kind === "IN" ? "text-emerald-700" : "text-sand-ink"
                       }`}
                     >
                       {formatVND(signed)}
@@ -190,7 +190,7 @@ export default function PaymentHistory({
               })}
             </tbody>
           </TableWrap>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-sand-muted">
             Phiếu đảo không sửa/xoá phiếu gốc — chỉ trừ đúng số tiền của phiếu bị đảo, công nợ và quỹ được trả lại
             tương ứng.
           </p>
@@ -199,7 +199,7 @@ export default function PaymentHistory({
 
       {reversalLog.length > 0 && (
         <div className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Nhật ký đảo bút toán</h2>
+          <h2 className="mb-3 text-sm font-semibold text-sand-ink">Nhật ký đảo bút toán</h2>
           <TableWrap>
             <thead>
               <tr>
@@ -213,8 +213,8 @@ export default function PaymentHistory({
             </thead>
             <tbody>
               {reversalLog.map((r) => (
-                <tr key={r.reversalId} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                  <td className={`${tdCls} font-mono text-xs font-semibold text-slate-900`}>{r.reversalCode}</td>
+                <tr key={r.reversalId} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
+                  <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{r.reversalCode}</td>
                   <td className={`${tdCls} font-mono text-xs`}>{r.originalCode || "—"}</td>
                   <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(r.amount)}</td>
                   <td className={tdCls}>{r.reason || "—"}</td>
@@ -224,7 +224,7 @@ export default function PaymentHistory({
               ))}
             </tbody>
           </TableWrap>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-sand-muted">
             Mỗi lần đảo đều ghi lại phiếu gốc, phiếu đảo, số tiền, lý do bắt buộc, người đảo và thời gian — Chủ cửa
             hàng và Kế toán đều xem được ở đây.
           </p>

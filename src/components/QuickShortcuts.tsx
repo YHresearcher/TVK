@@ -47,13 +47,13 @@ export default function QuickShortcuts({ role }: { role: string }) {
   if (items.length === 0) return null;
   return (
     <nav aria-label="Lối tắt" className="mb-6 lg:hidden">
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">Lối tắt</p>
+      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-sand-muted">Lối tắt</p>
       <div className="grid grid-cols-2 gap-2">
         {items.map((item) => (
           <Link
             key={item.href + item.label}
             href={item.href}
-            className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 shadow-sm"
+            className="flex items-center justify-between rounded-lg border border-sand-border bg-sand-card px-3 py-2.5 text-sm font-medium text-sand-ink shadow-sm"
           >
             {item.label}
             <span aria-hidden="true">→</span>

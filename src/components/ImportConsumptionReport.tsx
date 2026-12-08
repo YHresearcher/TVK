@@ -157,7 +157,7 @@ export default function ImportConsumptionReport({
             type="file"
             accept=".xlsx,.csv"
             onChange={(e) => handleFile(e.target.files?.[0])}
-            className={`${inputCls} max-w-md flex-1 bg-white`}
+            className={`${inputCls} max-w-md flex-1 bg-sand-card`}
           />
           <a
             href="/mau-import-bao-cao-tieu-thu.xlsx"
@@ -192,7 +192,7 @@ export default function ImportConsumptionReport({
           <DateInput value={periodTo} onChange={setPeriodTo} className={inputCls} />
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm text-slate-700">
+      <label className="flex items-center gap-2 text-sm text-sand-ink">
         <input type="checkbox" checked={confirmNow} onChange={(e) => setConfirmNow(e.target.checked)} />
         Xác nhận báo cáo ngay sau khi tạo
       </label>
@@ -205,7 +205,7 @@ export default function ImportConsumptionReport({
               <li key={i}>{p}</li>
             ))}
           </ul>
-          <div className="rounded-md bg-white/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
+          <div className="rounded-md bg-sand-card/70 px-3 py-2 text-xs leading-relaxed text-sand-ink">
             <p className="font-semibold">Định dạng chuẩn của file báo cáo tiêu thụ:</p>
             <p className="mt-1 font-mono text-[11px]">MaHang* · SoLuongTieuThu*</p>
             <p className="mt-1">
@@ -226,7 +226,7 @@ export default function ImportConsumptionReport({
         </p>
       )}
       {fileName && !parseError && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-sand-muted">
           Đã đọc file <span className="font-medium">{fileName}</span>: {preview.length} dòng,{" "}
           {importable.length} dòng sẵn sàng báo, {preview.length - importable.length} dòng lỗi.
         </p>
@@ -245,7 +245,7 @@ export default function ImportConsumptionReport({
           </thead>
           <tbody>
             {preview.map((r) => (
-              <tr key={r.stt} className="border-t border-slate-100">
+              <tr key={r.stt} className="border-t border-sand-soft">
                 <td className={tdCls}>{r.stt}</td>
                 <td className={`${tdCls} font-mono text-xs`}>{r.code || "—"}</td>
                 <td className={tdCls}>{r.matchedName ?? "—"}</td>
@@ -265,7 +265,7 @@ export default function ImportConsumptionReport({
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-200 bg-slate-50 font-bold">
+            <tr className="border-t border-sand-border bg-sand font-bold">
               <td className={tdCls} colSpan={3}>Tổng</td>
               <td className={tdCls}>{formatNumber(totalQty)}</td>
               <td className={tdCls}></td>
@@ -278,7 +278,7 @@ export default function ImportConsumptionReport({
         Tạo báo cáo tiêu thụ
       </SubmitButton>
       {!canSubmit && rawRows !== null && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-sand-muted">
           {errorCount > 0
             ? "Hãy sửa hết các dòng lỗi trong file Excel rồi tải lại."
             : "Cần chọn đối tác, kỳ báo cáo và có ít nhất một dòng hợp lệ để tạo báo cáo."}

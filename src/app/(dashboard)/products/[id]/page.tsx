@@ -33,17 +33,17 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Thông tin hàng hoá">
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-slate-500">Mã hàng (SKU)</dt><dd className="font-mono font-medium">{p.sku}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Tên</dt><dd className="font-medium">{p.name}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Thương hiệu</dt><dd className="font-medium">{p.brand ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Nhóm hàng</dt><dd className="font-medium">{p.product_group ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Độ nhớt SAE</dt><dd className="font-medium">{(p as AnyRow).sae_viscosity ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Chuẩn API/ACEA</dt><dd className="font-medium">{(p as AnyRow).api_standard ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Đơn vị</dt><dd className="font-medium">{p.unit}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Tồn tối thiểu</dt><dd className="font-medium">{formatNumber(p.min_stock)}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Mã hàng (SKU)</dt><dd className="font-mono font-medium">{p.sku}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Tên</dt><dd className="font-medium">{p.name}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Thương hiệu</dt><dd className="font-medium">{p.brand ?? "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Nhóm hàng</dt><dd className="font-medium">{p.product_group ?? "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Độ nhớt SAE</dt><dd className="font-medium">{(p as AnyRow).sae_viscosity ?? "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Chuẩn API/ACEA</dt><dd className="font-medium">{(p as AnyRow).api_standard ?? "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Đơn vị</dt><dd className="font-medium">{p.unit}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Tồn tối thiểu</dt><dd className="font-medium">{formatNumber(p.min_stock)}</dd></div>
           </dl>
           {!readOnly && (
-          <form action={updateInfo} className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+          <form action={updateInfo} className="mt-4 space-y-2 border-t border-sand-soft pt-3">
             <div>
               <label className={labelCls}>Tên hàng *</label>
               <input name="name" required defaultValue={p.name} className={inputCls} />
@@ -81,7 +81,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                 <input name="min_stock" type="number" min="0" defaultValue={p.min_stock} className={inputCls} />
               </div>
             </div>
-            <p className="text-xs text-slate-500">Mã hàng (SKU) không sửa được — nó là chìa khoá khớp hàng của import, quầy bán và tem mã vạch.</p>
+            <p className="text-xs text-sand-muted">Mã hàng (SKU) không sửa được — nó là chìa khoá khớp hàng của import, quầy bán và tem mã vạch.</p>
             <SubmitButton className={`${btnCls} w-full`}>Lưu thông tin</SubmitButton>
           </form>
           )}
@@ -89,9 +89,9 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
 
         <Card title="Bảng giá">
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-slate-500">Giá lẻ</dt><dd className="font-medium">{formatVND(p.retail_price)}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Cho gara</dt><dd className="font-medium">{formatVND(p.garage_price)}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Giá đại lý</dt><dd className="font-medium">{formatVND(p.wholesale_price)}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Giá lẻ</dt><dd className="font-medium">{formatVND(p.retail_price)}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Cho gara</dt><dd className="font-medium">{formatVND(p.garage_price)}</dd></div>
+            <div className="flex justify-between"><dt className="text-sand-muted">Giá đại lý</dt><dd className="font-medium">{formatVND(p.wholesale_price)}</dd></div>
           </dl>
           {!readOnly && (
             <PriceEditForm
@@ -107,12 +107,12 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
           {detail.codes.length === 0 ? <EmptyState message="Chưa có mã." /> : (
             <ul className="space-y-1 text-sm">
               {detail.codes.map((c) => (
-                <li key={c.id} className="flex justify-between"><span className="font-mono">{c.code}</span><span className="text-slate-500">{CODE_KIND_LABELS[c.code_kind] ?? c.code_kind}</span></li>
+                <li key={c.id} className="flex justify-between"><span className="font-mono">{c.code}</span><span className="text-sand-muted">{CODE_KIND_LABELS[c.code_kind] ?? c.code_kind}</span></li>
               ))}
             </ul>
           )}
           {!readOnly && (
-          <form action={addCode} className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+          <form action={addCode} className="mt-4 space-y-2 border-t border-sand-soft pt-3">
             <div className="flex gap-2">
               <input name="code" required placeholder="Mã" className={inputCls} />
               <select name="code_kind" className={inputCls} defaultValue="OEM">
@@ -135,7 +135,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
             </ul>
           )}
           {!readOnly && (
-          <form action={addFitment} className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+          <form action={addFitment} className="mt-4 space-y-2 border-t border-sand-soft pt-3">
             <div className="grid grid-cols-2 gap-2">
               <input name="make" required placeholder="Hãng (Toyota)" className={inputCls} />
               <input name="model" required placeholder="Dòng xe (Vios)" className={inputCls} />
@@ -156,7 +156,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
               <thead><tr><th className={thCls}>Lô</th><th className={thCls}>Sở hữu</th><th className={thCls}>Nhập từ</th><th className={thCls}>Vị trí</th><th className={thCls}>Số lượng</th><th className={thCls}>Ngày nhập</th><th className={thCls}>Hạn dùng</th><th className={thCls}>Hạn trả</th></tr></thead>
               <tbody>
                 {detail.batches.map((b, i) => (
-                  <tr key={i} className="border-t border-slate-100">
+                  <tr key={i} className="border-t border-sand-soft">
                     <td className={tdCls}>{b.batch_code}</td>
                     <td className={tdCls}>{OWNERSHIP_LABELS[b.ownership] ?? b.ownership}</td>
                     <td className={tdCls}>{b.supplier_name ?? "—"}</td>

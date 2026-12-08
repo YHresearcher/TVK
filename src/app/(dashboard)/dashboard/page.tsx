@@ -49,22 +49,22 @@ function StatCard({ label, value, sub, tone }: { label: string; value: string; s
     <div
       className={
         tone
-          ? `min-w-0 rounded-lg border border-slate-200 border-l-4 bg-white p-4 shadow-sm ${STAT_TONE_BAR[tone]}`
-          : "min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+          ? `min-w-0 rounded-lg border border-sand-border border-l-4 bg-sand-card p-4 shadow-sm ${STAT_TONE_BAR[tone]}`
+          : "min-w-0 rounded-lg border border-sand-border bg-sand-card p-4 shadow-sm"
       }
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
+      <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">{label}</p>
+      <p className="mt-1 text-xl font-bold leading-tight text-sand-ink sm:text-2xl">{value}</p>
+      {sub && <p className="mt-0.5 text-xs text-sand-muted">{sub}</p>}
     </div>
   );
 }
 
 function LayerHeading({ title, desc, accent }: { title: string; desc: string; accent?: string }) {
   return (
-    <div className={`mb-4 border-l-4 pl-3 ${accent ?? "border-slate-300"}`}>
-      <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-      <p className="text-sm text-slate-500">{desc}</p>
+    <div className={`mb-4 border-l-4 pl-3 ${accent ?? "border-sand-border"}`}>
+      <h2 className="text-lg font-bold text-sand-ink">{title}</h2>
+      <p className="text-sm text-sand-muted">{desc}</p>
     </div>
   );
 }
@@ -267,7 +267,7 @@ export default async function DashboardPage({
     <section>
       <LayerHeading title="Tổng quan điều hành" desc="Doanh thu, lãi gộp, tiền mặt, phải thu quá hạn và giá trị hàng sở hữu." accent="border-blue-600" />
       <div className="grid gap-4">
-        <HeroKpi label="Doanh thu" value={formatVND(d.revenueAll)} sub={`Từ trước tới nay · ${formatNumber(d.orderCountAll)} đơn đã xác nhận`} box="border-slate-200 border-l-4 border-l-blue-700 bg-white text-slate-600" num="text-slate-900" big />
+        <HeroKpi label="Doanh thu" value={formatVND(d.revenueAll)} sub={`Từ trước tới nay · ${formatNumber(d.orderCountAll)} đơn đã xác nhận`} box="border-sand-border border-l-4 border-l-blue-700 bg-sand-card text-sand-muted" num="text-sand-ink" big />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {canSeeCost && (
             <HeroKpi label="Lãi gộp" value={formatVND(d.grossProfitAll)} sub={`Lũy kế · Lãi ${grossMargin}% trên doanh thu`} box="border-emerald-200 bg-emerald-50 text-emerald-900" num="text-emerald-700" />
@@ -295,7 +295,7 @@ export default async function DashboardPage({
           <HeroKpi label="Giá trị hàng sở hữu" value={formatVND(d.bookInventoryValue)} sub="Theo giá vốn lô" box="border-violet-200 bg-violet-50 text-violet-900" num="text-violet-800" />
         </div>
       </div>
-      <p className="mt-2 text-xs text-slate-500">Chưa tách thuế GTGT.</p>
+      <p className="mt-2 text-xs text-sand-muted">Chưa tách thuế GTGT.</p>
       {executiveSection}
       {isAll && lineComparison.length > 0 && (
         <div className="mt-4">
@@ -304,7 +304,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>Ngành</th><th className={thCls}>Doanh thu</th><th className={thCls}>Lãi gộp</th><th className={thCls}>Tồn kho (giá vốn)</th><th className={thCls}>Phải thu còn nợ</th><th className={thCls}>Phải trả còn nợ</th></tr></thead>
               <tbody>
                 {lineComparison.map((r) => (
-                  <tr key={r.lineLabel} className={`border-t border-slate-100 ${r.lineCode === "ALL" ? "bg-slate-50 font-bold" : ""}`}>
+                  <tr key={r.lineLabel} className={`border-t border-sand-soft ${r.lineCode === "ALL" ? "bg-sand font-bold" : ""}`}>
                     <td className={tdCls}>{r.lineLabel}</td>
                     <td className={tdCls}>{formatVND(r.revenue)}</td>
                     <td className={tdCls}>{formatVND(r.profit)}</td>
@@ -315,7 +315,7 @@ export default async function DashboardPage({
                 ))}
               </tbody>
             </TableWrap>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-sand-muted">
               {revenueCheck.matches
                 ? "Tổng các ngành = toàn doanh nghiệp (BL-020: khớp, chênh lệch 0đ)."
                 : `Tổng Dầu nhớt + Phụ tùng lệch ${formatVND(Math.abs(revenueCheck.diff))} so với toàn doanh nghiệp — đúng bằng doanh thu chưa phân loại ngành (BL-020).`}
@@ -331,7 +331,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>Ngành</th><th className={thCls}>Phải thu còn nợ</th><th className={thCls}>Phải thu quá hạn</th><th className={thCls}>Phải trả còn nợ</th><th className={thCls}>Phải trả quá hạn</th></tr></thead>
               <tbody>
                 {debtTableRows.map((r) => (
-                  <tr key={r.label} className={`border-t border-slate-100 ${r.bold ? "bg-slate-50 font-bold" : ""}`}>
+                  <tr key={r.label} className={`border-t border-sand-soft ${r.bold ? "bg-sand font-bold" : ""}`}>
                     <td className={tdCls}>{r.label}</td>
                     <td className={tdCls}>{formatVND(r.recv.outstanding)}</td>
                     <td className={tdCls}>{formatVND(r.recv.overdue)}</td>
@@ -341,7 +341,7 @@ export default async function DashboardPage({
                 ))}
               </tbody>
             </TableWrap>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-sand-muted">
               {hasUnclassifiedDebt
                 ? `Còn công nợ chưa phân loại ngành: phải thu ${formatVND(debtUncl.recv.outstanding)}, phải trả ${formatVND(debtUncl.pay.outstanding)} — tổng Dầu nhớt + Phụ tùng lệch đúng bằng số này (BL-020).`
                 : "Tổng các ngành = toàn doanh nghiệp (BL-020: khớp, chênh lệch 0đ)."}
@@ -350,19 +350,19 @@ export default async function DashboardPage({
         </div>
       )}
       {cashBalances.length > 0 && (
-        <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Tiền mặt & ngân hàng</p>
+        <div className="mt-4 rounded-lg border border-sand-border bg-sand-card p-4 shadow-sm">
+          <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tiền mặt & ngân hàng</p>
           <div className="mt-2 space-y-1 text-sm">
             {cashBalances.map((f) => (
               <div key={f.fund_id} className="flex items-baseline justify-between gap-2">
                 <span>
                   {f.fund_name}{" "}
-                  <span className="text-xs text-slate-500">({f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"})</span>
+                  <span className="text-xs text-sand-muted">({f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"})</span>
                 </span>
                 <span className="font-bold">{formatVND(f.balance)}</span>
               </div>
             ))}
-            <div className="flex items-baseline justify-between gap-2 border-t border-slate-100 pt-1 font-bold">
+            <div className="flex items-baseline justify-between gap-2 border-t border-sand-soft pt-1 font-bold">
               <span>Tổng tiền đang có</span>
               <span>{formatVND(totalCash)}</span>
             </div>
@@ -378,7 +378,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>Hoá đơn</th><th className={thCls}>Người mua</th><th className={thCls}>Số tiền</th><th className={thCls}>Ngày thanh toán</th></tr></thead>
               <tbody>
                 {recentlyPaidInvoices.map((inv) => (
-                  <tr key={inv.invoiceId} className="border-t border-slate-100">
+                  <tr key={inv.invoiceId} className="border-t border-sand-soft">
                     <td className={tdCls}>HĐ {inv.invoiceNo} ({inv.symbol})</td>
                     <td className={tdCls}>{inv.buyerName}</td>
                     <td className={tdCls}>{formatVND(inv.totalAmount)}</td>
@@ -410,7 +410,7 @@ export default async function DashboardPage({
       {canSeeCost && (
         <div className="mt-4">
           <Card title="Tính theo giá vốn (tiền nhập hàng)" tone="slate">
-            <p className="mb-3 text-sm leading-relaxed text-slate-600">
+            <p className="mb-3 text-sm leading-relaxed text-sand-muted">
               Theo giá vốn; hàng được ký gửi không phải tài sản, không gộp vào tổng.
             </p>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -437,33 +437,33 @@ export default async function DashboardPage({
         {canSeeMoney && (
           <Card title="Hàng ký gửi bán được bao nhiêu" tone="amber">
             <div className="grid grid-cols-2 gap-3">
-              <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Đang gửi đối tác</p>
-                <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatNumber(sentQty)} đơn vị</p>
+              <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Đang gửi đối tác</p>
+                <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatNumber(sentQty)} đơn vị</p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Giá trị chuyển giao</p>
-                <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatCompactVND(d.flows.sentValue)}</p>
+              <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Giá trị chuyển giao</p>
+                <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatCompactVND(d.flows.sentValue)}</p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Đã bán</p>
-                <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatNumber(consumedQty)} đơn vị</p>
+              <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Đã bán</p>
+                <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatNumber(consumedQty)} đơn vị</p>
               </div>
-              <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Tỷ lệ đã bán</p>
-                <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{consumeRate}%</p>
+              <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tỷ lệ đã bán</p>
+                <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{consumeRate}%</p>
               </div>
             </div>
             <div className="mt-4">
-              <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="h-3 w-full overflow-hidden rounded-full bg-sand-soft">
                 <div className="h-full rounded-full bg-emerald-500" style={{ width: `${consumeRate}%` }} />
               </div>
-              <div className="mt-1.5 flex justify-between gap-3 text-xs text-slate-500">
+              <div className="mt-1.5 flex justify-between gap-3 text-xs text-sand-muted">
                 <span>Đã bán {formatNumber(consumedQty)} đơn vị</span>
                 <span>Còn tại đối tác {formatNumber(d.flows.stillQty)} đơn vị</span>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-sand-muted">
               Chỉ tính GK/BT đã xác nhận; giá chuyển giao mới nhất theo lô.
             </p>
           </Card>
@@ -514,8 +514,8 @@ export default async function DashboardPage({
                   href={`/dashboard?period=${p.key}`}
                   className={
                     period === p.key
-                      ? "touch-control inline-flex items-center rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white"
-                      : "touch-control inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                      ? "touch-control inline-flex items-center rounded-full bg-sand-brand px-3 py-1 text-xs font-medium text-white"
+                      : "touch-control inline-flex items-center rounded-full border border-sand-border px-3 py-1 text-xs text-sand-muted hover:bg-sand"
                   }
                 >
                   {p.label}
@@ -523,15 +523,15 @@ export default async function DashboardPage({
               ))}
               <form action="/dashboard" method="get" className="flex items-center gap-1">
                 <input type="hidden" name="period" value="custom" />
-                <DateInput name="from" defaultValue={from} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
-                <span className="text-xs text-slate-400">–</span>
-                <DateInput name="to" defaultValue={to} className="rounded-md border border-slate-300 px-2 py-1 text-xs" />
-                <button type="submit" className="rounded-md border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50">
+                <DateInput name="from" defaultValue={from} className="rounded-md border border-sand-border px-2 py-1 text-xs" />
+                <span className="text-xs text-sand-muted">–</span>
+                <DateInput name="to" defaultValue={to} className="rounded-md border border-sand-border px-2 py-1 text-xs" />
+                <button type="submit" className="rounded-md border border-sand-border px-2 py-1 text-xs font-medium hover:bg-sand">
                   Xem
                 </button>
               </form>
             </div>
-            <p className="mb-2 text-xs text-slate-500">
+            <p className="mb-2 text-xs text-sand-muted">
               <span className="text-blue-600">■</span> Doanh thu thuần{" "}
               <span className="text-amber-500">■</span> Giá vốn{" "}
               <span className="text-emerald-500">—</span> Lãi
@@ -568,10 +568,10 @@ export default async function DashboardPage({
       {canSeeCost && (
         <div className="mt-4">
           <CollapsibleCard title="Phân tích đơn hàng" tone="emerald" hint="Bấm để xem tóm tắt và biểu đồ từng đơn">
-            <p className="mb-2 text-base leading-relaxed text-slate-600">
-              Doanh thu thuần <strong className="text-slate-900">{formatVND(d.revenueAll)}</strong>
-              {" · "}Giá vốn <strong className="text-slate-900">{formatVND(cogsAll)}</strong>
-              {" · "}Lợi nhuận gộp <strong className="text-slate-900">{formatVND(d.grossProfitAll)}</strong>
+            <p className="mb-2 text-base leading-relaxed text-sand-muted">
+              Doanh thu thuần <strong className="text-sand-ink">{formatVND(d.revenueAll)}</strong>
+              {" · "}Giá vốn <strong className="text-sand-ink">{formatVND(cogsAll)}</strong>
+              {" · "}Lợi nhuận gộp <strong className="text-sand-ink">{formatVND(d.grossProfitAll)}</strong>
               {` (Lãi ${grossMargin}% trên doanh thu · Lãi ${roiAll}% trên giá vốn)`}.
               Giá vốn tính theo lô thực tế đã xuất; giảm giá đã trừ vào doanh thu thuần.
               {" "}30 ngày gần nhất: doanh thu thuần {formatVND(d.revenue30)}, lợi nhuận {formatVND(d.grossProfit30)}, {formatNumber(d.orderCount30)} đơn. Tổng số lượng đã bán (lũy kế): {formatNumber(d.flows.soldQty)} đơn vị.
@@ -660,7 +660,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>SKU</th><th className={thCls}>Sản phẩm</th><th className={thCls}>Tồn</th><th className={thCls}>Xuất gần nhất</th><th className={thCls}>Ngày không xuất</th></tr></thead>
               <tbody>
                 {slow.rows.map((r) => (
-                  <tr key={r.product_id} className="border-t border-slate-100">
+                  <tr key={r.product_id} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.sku}</td>
                     <td className={tdCls}>{r.name}</td>
                     <td className={tdCls}>{formatNumber(r.qty)}</td>
@@ -672,9 +672,9 @@ export default async function DashboardPage({
             </TableWrap>
           )}
           {slow.total > slow.rows.length && (
-            <p className="mt-2 text-xs text-slate-500">Đang hiện {slow.rows.length} trong tổng số {slow.total} sản phẩm chậm.</p>
+            <p className="mt-2 text-xs text-sand-muted">Đang hiện {slow.rows.length} trong tổng số {slow.total} sản phẩm chậm.</p>
           )}
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+          <p className="mt-2 text-xs leading-relaxed text-sand-muted">
             Tồn kho 90 ngày không xuất/bán/trả; hàng mới nhập không tính.
           </p>
         </Card>
@@ -688,7 +688,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>SKU</th><th className={thCls}>Sản phẩm</th><th className={thCls}>Tổng số lượng</th></tr></thead>
               <tbody>
                 {d.lowStock.map((r) => (
-                  <tr key={r.product_id} className="border-t border-slate-100">
+                  <tr key={r.product_id} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.sku}</td>
                     <td className={tdCls}>{r.name}</td>
                     <td className={tdCls}>{formatNumber(r.total_qty)}</td>
@@ -707,7 +707,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>Lô</th><th className={thCls}>Sản phẩm</th><th className={thCls}>Nhập từ</th><th className={thCls}>Số lượng</th><th className={thCls}>Hạn trả</th></tr></thead>
               <tbody>
                 {d.expiring.map((r, i) => (
-                  <tr key={i} className="border-t border-slate-100">
+                  <tr key={i} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.batch_code}</td>
                     <td className={tdCls}>{r.product_name}</td>
                     <td className={tdCls}>{r.supplier_name}</td>
@@ -727,7 +727,7 @@ export default async function DashboardPage({
               <thead><tr><th className={thCls}>Đối tác</th><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th></tr></thead>
               <tbody>
                 {d.discrepancies.map((r) => (
-                  <tr key={r.partner_id} className="border-t border-slate-100">
+                  <tr key={r.partner_id} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.partner_name}</td>
                     <td className={tdCls}>{formatNumber(r.qty_sent)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_consumed)}</td>
@@ -754,21 +754,21 @@ export default async function DashboardPage({
         {recent.data.length === 0 ? (
           <EmptyState message="Chưa có hoạt động nào." />
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm">
+          <ul className="divide-y divide-sand-soft text-sm">
             {recent.data.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 py-2">
-                <span className="whitespace-nowrap text-xs text-slate-500">
+                <span className="whitespace-nowrap text-xs text-sand-muted">
                   {formatDateTime(r.created_at)}
                 </span>
-                <span className="font-medium text-slate-800">{MOVEMENT_KIND_LABELS[r.movement_kind] ?? r.movement_kind}</span>
-                <span className="text-slate-600">
+                <span className="font-medium text-sand-ink">{MOVEMENT_KIND_LABELS[r.movement_kind] ?? r.movement_kind}</span>
+                <span className="text-sand-muted">
                   {formatNumber(r.qty)} × {r.product_name} ({r.batch_code})
                 </span>
-                <span className="text-slate-500">
+                <span className="text-sand-muted">
                   {r.from_name ?? "Ngoài hệ thống"} → {r.to_name ?? "Ra khỏi hệ thống"}
                 </span>
-                {r.doc_code && <span className="text-xs text-slate-500">{r.doc_code}</span>}
-                {r.created_by_name && <span className="text-xs text-slate-500">{r.created_by_name}</span>}
+                {r.doc_code && <span className="text-xs text-sand-muted">{r.doc_code}</span>}
+                {r.created_by_name && <span className="text-xs text-sand-muted">{r.created_by_name}</span>}
               </li>
             ))}
           </ul>

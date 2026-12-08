@@ -46,10 +46,10 @@ export default function StockCompositionCard({
     <Card title="Cơ cấu tồn kho" tone="violet">
       <div className="flex justify-end">
         <details className="relative shrink-0">
-          <summary className="flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-slate-300 text-sm text-slate-500 hover:bg-slate-50" title="Cách tính">
+          <summary className="flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-sand-border text-sm text-sand-muted hover:bg-sand" title="Cách tính">
             ⓘ
           </summary>
-          <div className="absolute right-0 top-8 z-10 w-72 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-600 shadow-lg">
+          <div className="absolute right-0 top-8 z-10 w-72 rounded-lg border border-sand-border bg-sand-card p-3 text-xs leading-relaxed text-sand-muted shadow-lg">
             <p>Ba vòng là ba chiều của cùng một lượng hàng, đều theo giá vốn lô. Hàng được ký gửi không phải tài sản.</p>
             <p className="mt-2">&ldquo;Giữ cho chứng từ nháp&rdquo; là lượng hàng trên chứng từ nháp, tối đa bằng tồn thực tế. Ba mức giá dưới chỉ tính hàng trong kho.</p>
           </div>
@@ -67,7 +67,7 @@ export default function StockCompositionCard({
               : ["Tổng hàng đang quản lý", "kể cả hàng được ký gửi"]
           }
         />
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2 text-xs leading-relaxed text-sand-muted">
           {canSeeMoney
             ? `Trong đó: hàng TVK sở hữu ${formatVND(ownedBookValue)} · hàng được ký gửi ${formatVND(custodyBookValue)} (không phải tài sản).`
             : `Trong đó: hàng TVK ${formatNumber(ownedQty)} đơn vị · được ký gửi ${formatNumber(custodyQty)} đơn vị.`}
@@ -75,26 +75,26 @@ export default function StockCompositionCard({
       </div>
 
       {canSeeCost && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-500">Giá trị hàng TVK tại kho</p>
+        <div className="mt-4 border-t border-sand-soft pt-4">
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-sand-muted">Giá trị hàng TVK tại kho</p>
           <div className="grid grid-cols-3 gap-3">
-            <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Giá vốn</p>
-              <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatCompactVND2(cost)}</p>
-              <p className="mt-0.5 text-xs text-slate-500">Giá trị vốn tồn kho</p>
+            <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Giá vốn</p>
+              <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatCompactVND2(cost)}</p>
+              <p className="mt-0.5 text-xs text-sand-muted">Giá trị vốn tồn kho</p>
             </div>
-            <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Giá sỉ</p>
-              <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatCompactVND2(wholesale)}</p>
-              <p className="mt-0.5 text-xs text-slate-500">+{formatCompactVND2(wholesale - cost)} ({cost > 0 ? pct(((wholesale - cost) / cost) * 100) : "—"})</p>
+            <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Giá sỉ</p>
+              <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatCompactVND2(wholesale)}</p>
+              <p className="mt-0.5 text-xs text-sand-muted">+{formatCompactVND2(wholesale - cost)} ({cost > 0 ? pct(((wholesale - cost) / cost) * 100) : "—"})</p>
             </div>
-            <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Giá lẻ</p>
-              <p className="mt-1 text-lg font-bold leading-tight text-slate-900">{formatCompactVND2(retail)}</p>
-              <p className="mt-0.5 text-xs text-slate-500">+{formatCompactVND2(retail - cost)} ({cost > 0 ? pct(((retail - cost) / cost) * 100) : "—"})</p>
+            <div className="min-w-0 rounded-lg border border-sand-border bg-sand-card p-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Giá lẻ</p>
+              <p className="mt-1 text-lg font-bold leading-tight text-sand-ink">{formatCompactVND2(retail)}</p>
+              <p className="mt-0.5 text-xs text-sand-muted">+{formatCompactVND2(retail - cost)} ({cost > 0 ? pct(((retail - cost) / cost) * 100) : "—"})</p>
             </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+          <p className="mt-2 text-xs leading-relaxed text-sand-muted">
             Biên tiềm năng theo giá lẻ: {pct(marginPct)} (lý thuyết, chưa trừ chi phí).
           </p>
         </div>

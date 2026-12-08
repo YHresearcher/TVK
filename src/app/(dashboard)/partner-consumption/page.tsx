@@ -132,7 +132,7 @@ export default async function PartnerConsumptionPage({
               <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Đối tác</th><th className={thCls}>Ngành</th><th className={thCls}>Kỳ</th><th className={thCls}>Trạng thái</th><th className={thCls}></th></tr></thead>
               <tbody>
                 {reports.data.map((r) => (
-                  <tr key={r.id} className="border-t border-slate-100">
+                  <tr key={r.id} className="border-t border-sand-soft">
                     <td className={`${tdCls} font-mono text-xs`}>{r.doc_code}</td>
                     <td className={tdCls}>{partnerName.get(r.partner_id) ?? "—"}</td>
                     <td className={tdCls}>{lineLabelById.get(r.business_line_id) ?? "—"}</td>
@@ -188,7 +188,7 @@ export default async function PartnerConsumptionPage({
                 { name: "qty", label: "Số lượng", type: "number" },
                 { name: "unit_price", label: "Đơn giá (₫)", type: "number", step: "1000" },
               ]} initialRows={2} />
-              <p className="text-xs text-slate-500">Khi xác nhận, hệ thống kiểm tra 3 điều: không chia quá số đối tác đã báo bán, không vượt số hàng đã giao cho từng loại (mua đứt/ký gửi), và lô phải còn đủ hàng ở đối tác.</p>
+              <p className="text-xs text-sand-muted">Khi xác nhận, hệ thống kiểm tra 3 điều: không chia quá số đối tác đã báo bán, không vượt số hàng đã giao cho từng loại (mua đứt/ký gửi), và lô phải còn đủ hàng ở đối tác.</p>
               <SubmitButton className={btnCls}>Tạo phiếu phân bổ nháp</SubmitButton>
             </form>
           </Card>
@@ -202,7 +202,7 @@ export default async function PartnerConsumptionPage({
               <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Đối tác</th><th className={thCls}>Ngành</th><th className={thCls}>Ngày</th><th className={thCls}>Trạng thái</th><th className={thCls}></th></tr></thead>
               <tbody>
                 {allocations.data.map((a) => (
-                  <tr key={a.id} className="border-t border-slate-100">
+                  <tr key={a.id} className="border-t border-sand-soft">
                     <td className={`${tdCls} font-mono text-xs`}>{a.doc_code}</td>
                     <td className={tdCls}>{partnerName.get(a.partner_id) ?? "—"}</td>
                     <td className={tdCls}>{lineLabelById.get(a.business_line_id) ?? "—"}</td>

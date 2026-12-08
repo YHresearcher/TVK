@@ -109,9 +109,9 @@ export default function LabelPrintButton({
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
-            <h2 className="text-lg font-bold text-slate-900">In tem mã vạch</h2>
-            <p className="mt-1 text-sm text-slate-500">
+          <div className="w-full max-w-lg rounded-xl bg-sand-card p-5 shadow-xl">
+            <h2 className="text-lg font-bold text-sand-ink">In tem mã vạch</h2>
+            <p className="mt-1 text-sm text-sand-muted">
               Danh sách theo bộ lọc hiện tại. Số lượng mặc định bằng tồn kho
               (Tổng) của từng mã — sửa tay được. In qua hộp thoại của hệ điều
               hành: chọn đúng máy in tem đã cài khổ tem.
@@ -150,7 +150,7 @@ export default function LabelPrintButton({
                 </select>
               </div>
             </div>
-            <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+            <label className="mt-3 flex items-center gap-2 text-sm text-sand-ink">
               <input
                 type="checkbox"
                 checked={showPrice}
@@ -161,12 +161,12 @@ export default function LabelPrintButton({
             </label>
             <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
               {products.length === 0 ? (
-                <p className="text-sm text-slate-500">Không có sản phẩm nào.</p>
+                <p className="text-sm text-sand-muted">Không có sản phẩm nào.</p>
               ) : (
                 products.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 rounded-md border border-slate-200 px-3 py-2"
+                    className="flex items-center gap-3 rounded-md border border-sand-border px-3 py-2"
                   >
                     <input
                       type="checkbox"
@@ -177,10 +177,10 @@ export default function LabelPrintButton({
                       className="h-4 w-4 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-800">
+                      <p className="truncate text-sm font-medium text-sand-ink">
                         {p.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-sand-muted">
                         {p.sku} · Tồn: {p.totalQty}
                       </p>
                     </div>

@@ -96,15 +96,15 @@ export default function CashflowLedger({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-sand-border bg-sand-card p-5 shadow-sm">
       {/* Header & Filter Bar */}
-      <div className="border-b border-slate-100 pb-4">
+      <div className="border-b border-sand-soft pb-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-sand-ink">
               Sổ Nhật Ký Giao Dịch Ngân Quỹ Hợp Nhất
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-sand-muted">
               Gộp toàn diện giao dịch: Thu/Chi công nợ, Thu/Chi vận hành, Chuyển quỹ nội bộ và Bút toán đảo huỷ.
             </p>
           </div>
@@ -119,7 +119,7 @@ export default function CashflowLedger({
             </span>
             <span className={`rounded-lg px-2.5 py-1 font-bold border ${
               netFiltered >= 0
-                ? "bg-slate-100 text-slate-900 border-slate-300"
+                ? "bg-sand-soft text-sand-ink border-sand-border"
                 : "bg-rose-100 text-rose-900 border-rose-300"
             }`}>
               Tiền còn lại (thu trừ chi): {netFiltered >= 0 ? "+" : ""}{formatVND(netFiltered)} đ
@@ -200,9 +200,9 @@ export default function CashflowLedger({
 
       {/* Bảng giao dịch */}
       <div className="mt-4 overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+        <table className="min-w-full divide-y divide-sand-border text-left text-xs">
           <thead>
-            <tr className="bg-slate-50/90 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="bg-sand/90 text-sand-muted font-semibold uppercase tracking-wider text-[11px]">
               <th className="px-3.5 py-3">Ngày</th>
               <th className="px-3.5 py-3">Mã phiếu / Phân loại</th>
               <th className="px-3.5 py-3">Quỹ tiền</th>
@@ -214,10 +214,10 @@ export default function CashflowLedger({
               <th className="px-3.5 py-3 text-center">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+          <tbody className="divide-y divide-sand-soft font-medium text-sand-ink">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-8 text-center text-slate-400">
+                <td colSpan={9} className="py-8 text-center text-sand-muted">
                   Không tìm thấy giao dịch nào phù hợp với điều kiện lọc.
                 </td>
               </tr>
@@ -230,22 +230,22 @@ export default function CashflowLedger({
                 return (
                   <tr
                     key={item.id}
-                    className={`hover:bg-slate-50/70 transition-colors ${
+                    className={`hover:bg-sand/70 transition-colors ${
                       item.is_cancelled ? "bg-rose-50/20 opacity-75" : ""
                     }`}
                   >
                     {/* Ngày */}
-                    <td className="px-3.5 py-3 text-slate-600 whitespace-nowrap">
+                    <td className="px-3.5 py-3 text-sand-muted whitespace-nowrap">
                       {item.movement_date ? formatDate(item.movement_date) : "—"}
                     </td>
 
                     {/* Mã phiếu / Phân loại */}
                     <td className="px-3.5 py-3 whitespace-nowrap">
                       <div className="flex flex-col">
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="font-mono font-bold text-sand-ink">
                           {item.payment_doc_code || (isTransfer ? "CQ-NOIBO" : isReversal ? "REV-DAO" : "VH-PHIEU")}
                         </span>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[10px] text-sand-muted">
                           {item.movement_kind === "DEBT_PAYMENT"
                             ? isPositive
                               ? "Thu nợ đối tác"
@@ -265,9 +265,9 @@ export default function CashflowLedger({
 
                     {/* Quỹ tiền */}
                     <td className="px-3.5 py-3 whitespace-nowrap">
-                      <span className="font-semibold text-slate-900">{item.fund_name}</span>
+                      <span className="font-semibold text-sand-ink">{item.fund_name}</span>
                       {isTransfer && item.counter_fund_name && (
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10px] text-sand-muted">
                           {isPositive ? `Từ: ${item.counter_fund_name}` : `Đến: ${item.counter_fund_name}`}
                         </p>
                       )}
@@ -280,7 +280,7 @@ export default function CashflowLedger({
                           {item.category_name}
                         </p>
                       )}
-                      <p className="truncate text-slate-600 text-[11px]" title={item.note || ""}>
+                      <p className="truncate text-sand-muted text-[11px]" title={item.note || ""}>
                         {item.note || "—"}
                       </p>
                     </td>
@@ -288,27 +288,27 @@ export default function CashflowLedger({
                     {/* Tiền vào (+) */}
                     <td className="px-3.5 py-3 text-right whitespace-nowrap">
                       {isPositive ? (
-                        <span className={`font-black ${item.is_cancelled ? "line-through text-slate-400" : "text-emerald-700"}`}>
+                        <span className={`font-black ${item.is_cancelled ? "line-through text-sand-muted" : "text-emerald-700"}`}>
                           +{formatVND(item.amount)} đ
                         </span>
                       ) : (
-                        <span className="text-slate-300">—</span>
+                        <span className="text-sand-muted">—</span>
                       )}
                     </td>
 
                     {/* Tiền ra (−) */}
                     <td className="px-3.5 py-3 text-right whitespace-nowrap">
                       {!isPositive ? (
-                        <span className={`font-black ${item.is_cancelled ? "line-through text-slate-400" : "text-rose-700"}`}>
+                        <span className={`font-black ${item.is_cancelled ? "line-through text-sand-muted" : "text-rose-700"}`}>
                           -{formatVND(Math.abs(item.amount))} đ
                         </span>
                       ) : (
-                        <span className="text-slate-300">—</span>
+                        <span className="text-sand-muted">—</span>
                       )}
                     </td>
 
                     {/* Người lập */}
-                    <td className="px-3.5 py-3 text-slate-500 whitespace-nowrap text-[11px]">
+                    <td className="px-3.5 py-3 text-sand-muted whitespace-nowrap text-[11px]">
                       {item.created_by_name || "Hệ thống"}
                     </td>
 
@@ -344,7 +344,7 @@ export default function CashflowLedger({
                           // (RPC cũng từ chối) — đảo bút toán ở trang
                           // Phải thu / Phải trả.
                           <span
-                            className="text-[11px] text-slate-400"
+                            className="text-[11px] text-sand-muted"
                             title="Dòng tiền này gắn với phiếu thu/chi — đảo bút toán ở trang Phải thu / Phải trả (chỉ Kế toán)."
                           >
                             Đảo ở phiếu thanh toán
@@ -359,7 +359,7 @@ export default function CashflowLedger({
                           </button>
                         )
                       ) : (
-                        <span className="text-slate-300 text-xs">—</span>
+                        <span className="text-sand-muted text-xs">—</span>
                       )}
                     </td>
                   </tr>
@@ -375,17 +375,17 @@ export default function CashflowLedger({
       ========================================================================= */}
       {cancellingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl bg-sand-card p-6 shadow-xl border border-sand-border">
+            <div className="flex items-center justify-between border-b border-sand-soft pb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-rose-100 p-1.5 text-rose-600">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </span>
-                <h3 className="text-base font-bold text-slate-900">Huỷ Phiếu Dòng Tiền & Tạo Bút Toán Đảo</h3>
+                <h3 className="text-base font-bold text-sand-ink">Huỷ Phiếu Dòng Tiền & Tạo Bút Toán Đảo</h3>
               </div>
-              <button type="button" onClick={handleCloseCancel} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={handleCloseCancel} className="text-sand-muted hover:text-sand-muted">
                 ✕
               </button>
             </div>
@@ -395,28 +395,28 @@ export default function CashflowLedger({
             </div>
 
             {/* Thông tin phiếu sắp huỷ */}
-            <div className="mt-3.5 space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+            <div className="mt-3.5 space-y-1.5 rounded-lg border border-sand-border bg-sand p-3 text-xs text-sand-ink">
               <div className="flex justify-between">
-                <span className="text-slate-500">Mã phiếu / Nghiệp vụ:</span>
-                <span className="font-bold text-slate-900">{cancellingItem.payment_doc_code || cancellingItem.movement_kind}</span>
+                <span className="text-sand-muted">Mã phiếu / Nghiệp vụ:</span>
+                <span className="font-bold text-sand-ink">{cancellingItem.payment_doc_code || cancellingItem.movement_kind}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Ngày ghi nhận:</span>
+                <span className="text-sand-muted">Ngày ghi nhận:</span>
                 <span>{formatDate(cancellingItem.movement_date)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Quỹ tiền:</span>
+                <span className="text-sand-muted">Quỹ tiền:</span>
                 <span className="font-semibold">{cancellingItem.fund_name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Số tiền:</span>
+                <span className="text-sand-muted">Số tiền:</span>
                 <span className={`font-black ${cancellingItem.amount > 0 ? "text-emerald-700" : "text-rose-700"}`}>
                   {cancellingItem.amount > 0 ? "+" : ""}{formatVND(cancellingItem.amount)} đ
                 </span>
               </div>
               {cancellingItem.note && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Diễn giải:</span>
+                  <span className="text-sand-muted">Diễn giải:</span>
                   <span className="text-right">{cancellingItem.note}</span>
                 </div>
               )}
@@ -462,7 +462,7 @@ export default function CashflowLedger({
                 />
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-6 flex items-center justify-end gap-3 border-t border-sand-soft pt-4">
                 <button type="button" onClick={handleCloseCancel} className={btnGhostCls} disabled={isPending}>
                   Đóng
                 </button>

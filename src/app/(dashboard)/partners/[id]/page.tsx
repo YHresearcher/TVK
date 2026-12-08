@@ -18,7 +18,7 @@ const CONSIGNMENT_STATUS_COLORS: Record<ConsignmentGoodStatus, string> = {
   UNSOLD: "bg-amber-100 text-amber-700",
   PARTIAL: "bg-sky-100 text-sky-700",
   SOLD_OUT: "bg-green-100 text-green-700",
-  RETURNED: "bg-slate-100 text-slate-600",
+  RETURNED: "bg-sand-soft text-sand-muted",
 };
 
 function ConsignmentStatusBadge({ status }: { status: ConsignmentGoodStatus }) {
@@ -31,10 +31,10 @@ function ConsignmentStatusBadge({ status }: { status: ConsignmentGoodStatus }) {
 
 function StatBox({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-bold text-slate-900">{value}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{sub}</p>
+    <div className="rounded-xl border border-sand-border bg-sand-card p-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">{label}</p>
+      <p className="mt-1 text-xl font-bold text-sand-ink">{value}</p>
+      <p className="mt-0.5 text-xs text-sand-muted">{sub}</p>
     </div>
   );
 }
@@ -111,13 +111,13 @@ export default async function PartnerDetailPage({
       <p className="mb-4 text-sm"><Link href="/partners" className="font-medium text-blue-700 hover:underline">← Quay lại danh sách đối tác</Link></p>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Ngành hàng:</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-sand-muted">Ngành hàng:</span>
         <Link
           href={`/partners/${params.id}`}
           className={
             !selectedLine
-              ? "touch-control inline-flex items-center rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white"
-              : "touch-control inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:bg-slate-50"
+              ? "touch-control inline-flex items-center rounded-full bg-sand-brand px-3 py-1 text-xs font-medium text-white"
+              : "touch-control inline-flex items-center rounded-full border border-sand-border px-3 py-1 text-xs text-sand-muted hover:bg-sand"
           }
         >
           Toàn doanh nghiệp
@@ -128,15 +128,15 @@ export default async function PartnerDetailPage({
             href={`/partners/${params.id}?line=${l.code}`}
             className={
               selectedLine?.id === l.id
-                ? "touch-control inline-flex items-center rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white"
-                : "touch-control inline-flex items-center rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                ? "touch-control inline-flex items-center rounded-full bg-sand-brand px-3 py-1 text-xs font-medium text-white"
+                : "touch-control inline-flex items-center rounded-full border border-sand-border px-3 py-1 text-xs text-sand-muted hover:bg-sand"
             }
           >
             {l.name}
           </Link>
         ))}
         {selectedLine && (
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-sand-muted">
             Đang lọc theo ngành {selectedLine.name} — các bảng đối soát, phải thu và hàng ký gửi chỉ hiện số của ngành này.
           </span>
         )}
@@ -153,24 +153,24 @@ export default async function PartnerDetailPage({
       <div className="space-y-6">
         <Card title="Hồ sơ đối tác">
           <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            <div><dt className="text-slate-500">Loại</dt><dd className="font-medium">{PARTNER_KIND_LABELS[partner.partner_kind] ?? partner.partner_kind}</dd></div>
-            <div><dt className="text-slate-500">Người liên hệ</dt><dd className="font-medium">{partner.contact_name ?? "—"}</dd></div>
-            <div><dt className="text-slate-500">Điện thoại</dt><dd className="font-medium">{partner.phone ?? "—"}</dd></div>
-            <div><dt className="text-slate-500">Email</dt><dd className="font-medium">{partner.email ?? "—"}</dd></div>
-            <div><dt className="text-slate-500">Mã số thuế</dt><dd className="font-medium">{partner.tax_code ?? "—"}</dd></div>
-            <div><dt className="text-slate-500">Địa chỉ</dt><dd className="font-medium">{partner.address ?? "—"}</dd></div>
-            <div><dt className="text-slate-500">Số ngày thanh toán</dt><dd className="font-medium">{partner.payment_days}</dd></div>
-            <div><dt className="text-slate-500">Hạn mức tín dụng</dt><dd className="font-medium">{formatVND(partner.credit_limit)}</dd></div>
-            <div><dt className="text-slate-500">Hạn mức ký gửi</dt><dd className="font-medium">{formatVND(partner.consignment_limit)}</dd></div>
+            <div><dt className="text-sand-muted">Loại</dt><dd className="font-medium">{PARTNER_KIND_LABELS[partner.partner_kind] ?? partner.partner_kind}</dd></div>
+            <div><dt className="text-sand-muted">Người liên hệ</dt><dd className="font-medium">{partner.contact_name ?? "—"}</dd></div>
+            <div><dt className="text-sand-muted">Điện thoại</dt><dd className="font-medium">{partner.phone ?? "—"}</dd></div>
+            <div><dt className="text-sand-muted">Email</dt><dd className="font-medium">{partner.email ?? "—"}</dd></div>
+            <div><dt className="text-sand-muted">Mã số thuế</dt><dd className="font-medium">{partner.tax_code ?? "—"}</dd></div>
+            <div><dt className="text-sand-muted">Địa chỉ</dt><dd className="font-medium">{partner.address ?? "—"}</dd></div>
+            <div><dt className="text-sand-muted">Số ngày thanh toán</dt><dd className="font-medium">{partner.payment_days}</dd></div>
+            <div><dt className="text-sand-muted">Hạn mức tín dụng</dt><dd className="font-medium">{formatVND(partner.credit_limit)}</dd></div>
+            <div><dt className="text-sand-muted">Hạn mức ký gửi</dt><dd className="font-medium">{formatVND(partner.consignment_limit)}</dd></div>
           </dl>
-          {partner.notes && <p className="mt-3 text-sm text-slate-600">Ghi chú: {partner.notes}</p>}
+          {partner.notes && <p className="mt-3 text-sm text-sand-muted">Ghi chú: {partner.notes}</p>}
         </Card>
 
         <Card title="Đối chiếu hàng gửi đối tác (số đã gửi phải bằng số đã bán + đã trả lại + còn giữ)">
           <TableWrap>
             <thead><tr><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th><th className={thCls}>Kiểm tra</th></tr></thead>
             <tbody>
-              <tr className="border-t border-slate-100">
+              <tr className="border-t border-sand-soft">
                 <td className={tdCls}>{formatNumber(sent)}</td>
                 <td className={tdCls}>{formatNumber(consumed)}</td>
                 <td className={tdCls}>{formatNumber(returned)}</td>
@@ -184,7 +184,7 @@ export default async function PartnerDetailPage({
         <Card title="Hàng hóa đang ký gửi theo lô">
           {consignmentGoods.length === 0 ? <EmptyState message="Chưa có hàng hóa nào được gửi ký gửi cho đối tác này." /> : (
             <>
-              <p className="mb-3 text-sm text-slate-600">
+              <p className="mb-3 text-sm text-sand-muted">
                 {[
                   `Tổng ${consignmentGoods.length} lô`,
                   ...(["UNSOLD", "PARTIAL", "SOLD_OUT", "RETURNED"] as ConsignmentGoodStatus[])
@@ -197,7 +197,7 @@ export default async function PartnerDetailPage({
                 .
               </p>
               {distinctSlips.length > 0 && (
-                <p className="mb-3 text-sm text-slate-600">
+                <p className="mb-3 text-sm text-sand-muted">
                   Phiếu gửi:{" "}
                   {distinctSlips.map((s, i) => (
                     <span key={s.id}>
@@ -212,7 +212,7 @@ export default async function PartnerDetailPage({
                 <thead><tr><th className={thCls}>Lô</th><th className={thCls}>Mã hàng</th><th className={thCls}>Sản phẩm</th><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th><th className={thCls}>Trạng thái</th></tr></thead>
                 <tbody>
                   {consignmentGoods.map((g) => (
-                    <tr key={g.batch_id} className="border-t border-slate-100">
+                    <tr key={g.batch_id} className="border-t border-sand-soft">
                       <td className={tdCls}>{g.batch_code}</td>
                       <td className={tdCls}>{g.sku}</td>
                       <td className={tdCls}>{g.product_name}</td>
@@ -225,7 +225,7 @@ export default async function PartnerDetailPage({
                   ))}
                 </tbody>
               </TableWrap>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-xs leading-relaxed text-sand-muted">
                 Đã bán là số lượng đối tác đã bán theo báo cáo đã xác nhận. Lô đã bán hết hoặc đã trả hết vẫn hiện để đối chiếu đủ lịch sử ký gửi.
               </p>
             </>
@@ -236,7 +236,7 @@ export default async function PartnerDetailPage({
           {receivables.length === 0 ? <EmptyState message="Chưa có khoản phải thu." /> : (
             <>
             {(distinctDocs.length > 0 || distinctInvoices.length > 0) && (
-              <p className="mb-3 text-sm text-slate-600">
+              <p className="mb-3 text-sm text-sand-muted">
                 {distinctDocs.length > 0 && (
                   <>
                     Chứng từ:{" "}
@@ -269,7 +269,7 @@ export default async function PartnerDetailPage({
               <thead><tr><th className={thCls}>Số tiền</th><th className={thCls}>Đã thu</th><th className={thCls}>Còn phải thu</th><th className={thCls}>Hạn thu</th><th className={thCls}>Trạng thái</th></tr></thead>
               <tbody>
                 {receivables.map((r) => (
-                  <tr key={r.id} className="border-t border-slate-100">
+                  <tr key={r.id} className="border-t border-sand-soft">
                     <td className={tdCls}>{formatVND(r.amount)}</td>
                     <td className={tdCls}>{formatVND(r.amount_paid)}</td>
                     <td className={`${tdCls} font-medium`}>{formatVND(Number(r.amount) - Number(r.amount_paid))}</td>
@@ -290,7 +290,7 @@ export default async function PartnerDetailPage({
                 <thead><tr><th className={thCls}>Số hoá đơn</th><th className={thCls}>Ký hiệu</th><th className={thCls}>Ngày</th><th className={thCls}>Giá trị</th><th className={thCls}>Trạng thái</th></tr></thead>
                 <tbody>
                   {invoices.map((inv) => (
-                    <tr key={inv.id} className="border-t border-slate-100">
+                    <tr key={inv.id} className="border-t border-sand-soft">
                       <td className={tdCls}>
                         <DocDetailDialog kind="INV" id={inv.id} label={inv.invoice_no} />
                       </td>
@@ -302,7 +302,7 @@ export default async function PartnerDetailPage({
                   ))}
                 </tbody>
               </TableWrap>
-              <p className="mt-2 text-xs text-slate-500">Số lượng và giá trị hoá đơn ở phần thống kê chỉ tính hoá đơn đang hiệu lực — hoá đơn đã huỷ không tính.</p>
+              <p className="mt-2 text-xs text-sand-muted">Số lượng và giá trị hoá đơn ở phần thống kê chỉ tính hoá đơn đang hiệu lực — hoá đơn đã huỷ không tính.</p>
             </>
           )}
         </Card>

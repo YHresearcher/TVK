@@ -152,7 +152,7 @@ export default async function SalesPage({
         )}
         {!readOnly && (
           <Card title="Nhập từ Excel (Bán hàng)">
-            <p className="mb-4 text-sm text-slate-500">
+            <p className="mb-4 text-sm text-sand-muted">
               Một file là một đơn bán hàng sỉ hoặc lẻ (chọn đối tác hoặc
               khách lẻ ở form), vào đúng ngày bán đã chọn. Nhập theo tên
               phụ tùng + dòng xe (cột Mã hàng tùy chọn, chỉ cần khi tên
@@ -174,7 +174,7 @@ export default async function SalesPage({
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-800">Đơn hàng gần đây</h2>
+              <h2 className="text-sm font-semibold text-sand-ink">Đơn hàng gần đây</h2>
               {visibleOrders.length > 0 && <ExportExcelButton filename="don-hang.xlsx" rows={orderRows} />}
             </div>
             {visibleOrders.length === 0 ? <EmptyState message="Chưa có đơn hàng." /> : (
@@ -182,10 +182,10 @@ export default async function SalesPage({
                 <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Ngày</th><th className={`${thCls} text-right`}>Tổng</th><th className={thCls}>Trạng thái</th></tr></thead>
                 <tbody>
                   {visibleOrders.slice(0, 20).map((o) => (
-                    <tr key={o.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
+                    <tr key={o.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                       <td className={`${tdCls} font-mono text-xs`}>{o.doc_code}</td>
                       <td className={tdCls}>{formatDate(o.order_date)}</td>
-                      <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(o.total_amount)}</td>
+                      <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(o.total_amount)}</td>
                       <td className={tdCls}><StatusBadge status={o.status} /></td>
                     </tr>
                   ))}
@@ -195,7 +195,7 @@ export default async function SalesPage({
           </div>
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-800">Phiếu bán (BH / KG)</h2>
+              <h2 className="text-sm font-semibold text-sand-ink">Phiếu bán (BH / KG)</h2>
               {documents.data.length > 0 && <ExportExcelButton filename="chung-tu-ban-hang.xlsx" rows={documentRows} />}
             </div>
             {documents.data.length === 0 ? <EmptyState message="Chưa có chứng từ." /> : (
@@ -206,12 +206,12 @@ export default async function SalesPage({
                     const c = docCosts.get(String(d.id));
                     const profit = c ? Number(d.total_amount) - c.cost : null;
                     return (
-                      <tr key={d.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
+                      <tr key={d.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                         <td className={`${tdCls} font-mono text-xs`}>{d.doc_code}</td>
                         <td className={tdCls}>{d.doc_kind}</td>
                         <td className={tdCls}>{lineLabelById.get(d.business_line_id) ?? "—"}</td>
                         <td className={tdCls}>{formatDate(d.doc_date)}</td>
-                        <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(d.total_amount)}</td>
+                        <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(d.total_amount)}</td>
                         {canSeeCost && (
                           <>
                             <td className={`${tdCls} text-right font-mono`}>{c ? formatVND(c.cost) : "—"}</td>
@@ -226,7 +226,7 @@ export default async function SalesPage({
               </TableWrap>
             )}
             {canSeeCost && documents.data.length > 0 && (
-              <p className="mt-2 text-xs text-slate-500">Giá vốn tính theo lô thực tế đã xuất; lãi gộp = tổng chứng từ − giá vốn. Chứng từ nháp chưa xuất kho nên chưa có giá vốn.</p>
+              <p className="mt-2 text-xs text-sand-muted">Giá vốn tính theo lô thực tế đã xuất; lãi gộp = tổng chứng từ − giá vốn. Chứng từ nháp chưa xuất kho nên chưa có giá vốn.</p>
             )}
           </div>
         </div>

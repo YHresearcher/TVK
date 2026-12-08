@@ -65,9 +65,9 @@ export default function DownloadAlertsExcelButton({
     danger:
       "bg-rose-600 text-white hover:bg-rose-700 focus-visible:outline-rose-600 active:bg-rose-800",
     primary:
-      "bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-600 active:bg-blue-800",
+      "bg-sand-brand text-white hover:bg-sand-brandHover focus-visible:outline-sand-brand active:bg-sand-brandHover",
     secondary:
-      "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-slate-500",
+      "border border-sand-border bg-sand-card text-sand-ink hover:bg-sand focus-visible:outline-sand-muted",
     ghost:
       "text-rose-600 hover:bg-rose-50 hover:text-rose-700 border border-rose-200",
   };

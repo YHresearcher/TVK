@@ -156,7 +156,7 @@ export default async function ConsignmentOutPage({
               },
               { name: "transfer_price", label: "Giá chuyển giao / giá thoả thuận (₫)", type: "number", step: "1000" },
             ]} initialRows={2} />
-            <p className="text-xs text-slate-500">Kho nguồn được tự động xác định từ vị trí hiện tại của lô. Giá chuyển giao dùng để kiểm tra hạn mức ký gửi của đối tác khi xác nhận. Muốn bán đứt thì dùng mục Bán hàng — phiếu này chỉ gửi ký gửi.</p>
+            <p className="text-xs text-sand-muted">Kho nguồn được tự động xác định từ vị trí hiện tại của lô. Giá chuyển giao dùng để kiểm tra hạn mức ký gửi của đối tác khi xác nhận. Muốn bán đứt thì dùng mục Bán hàng — phiếu này chỉ gửi ký gửi.</p>
             <SubmitButton className={btnCls}>Tạo phiếu nháp</SubmitButton>
           </form>
         </Card>
@@ -173,7 +173,7 @@ export default async function ConsignmentOutPage({
             <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Đối tác</th><th className={thCls}>Ngành</th><th className={thCls}>Ngày</th><th className={thCls}>Hạn trả hàng</th><th className={thCls}>Trạng thái</th></tr></thead>
             <tbody>
               {confirmedSlips.map((s) => (
-                <tr key={s.id} className="border-t border-slate-100">
+                <tr key={s.id} className="border-t border-sand-soft">
                   <td className={`${tdCls} font-mono text-xs`}>{s.doc_code}</td>
                   <td className={tdCls}>{partnerName.get(s.partner_id) ?? "—"}</td>
                   <td className={tdCls}>{lineLabelById.get(s.business_line_id) ?? "—"}</td>
@@ -212,10 +212,10 @@ function GkDraftsCard({
       </p>
       <div className="mt-3 space-y-2">
         {rows.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-300 bg-white px-3 py-2 shadow-sm">
-            <span className="font-mono text-sm font-bold text-slate-900">{r.doc_code}</span>
-            <span className="text-sm font-medium text-slate-700">{partnerName.get(r.partner_id) ?? "—"}</span>
-            <span className="text-sm text-slate-500">{formatDate(r.slip_date)}</span>
+          <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-300 bg-sand-card px-3 py-2 shadow-sm">
+            <span className="font-mono text-sm font-bold text-sand-ink">{r.doc_code}</span>
+            <span className="text-sm font-medium text-sand-ink">{partnerName.get(r.partner_id) ?? "—"}</span>
+            <span className="text-sm text-sand-muted">{formatDate(r.slip_date)}</span>
             <span className="ml-auto">
               {!readOnly && (
                 <form action={confirmConsignmentOutAction}>

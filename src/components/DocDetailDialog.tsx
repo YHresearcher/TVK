@@ -73,7 +73,7 @@ export default function DocDetailDialog({
         title="Bấm để xem chi tiết hàng hoá"
       >
         {label}
-        {sub && <span className="block text-xs font-normal text-slate-500">{sub}</span>}
+        {sub && <span className="block text-xs font-normal text-sand-muted">{sub}</span>}
       </button>
       {open && (
         <div
@@ -83,13 +83,13 @@ export default function DocDetailDialog({
           <div
             role="dialog"
             aria-modal="true"
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-sand-card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">{detail ? detail.kindLabel : "Chi tiết hàng hoá"}</h2>
-                <p className="text-sm text-slate-500">
+                <h2 className="text-lg font-semibold text-sand-ink">{detail ? detail.kindLabel : "Chi tiết hàng hoá"}</h2>
+                <p className="text-sm text-sand-muted">
                   {label}
                   {detail && ` · ${formatDate(detail.date)}`}
                 </p>
@@ -98,19 +98,19 @@ export default function DocDetailDialog({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-slate-500 hover:bg-slate-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-sand-muted hover:bg-sand-soft"
               >
                 ×
               </button>
             </div>
-            {loading && <p className="py-6 text-center text-sm text-slate-500">Đang tải chi tiết…</p>}
+            {loading && <p className="py-6 text-center text-sm text-sand-muted">Đang tải chi tiết…</p>}
             {failed && !loading && (
               <p className="py-6 text-center text-sm text-red-600">Không tải được chi tiết. Đóng cửa sổ rồi thử lại.</p>
             )}
             {detail && !loading && (
               <>
                 {detail.lines.length === 0 ? (
-                  <p className="py-4 text-sm text-slate-500">Chứng từ này không có dòng hàng hoá nào.</p>
+                  <p className="py-4 text-sm text-sand-muted">Chứng từ này không có dòng hàng hoá nào.</p>
                 ) : isSlip ? (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[640px] text-sm">
@@ -130,10 +130,10 @@ export default function DocDetailDialog({
                       </thead>
                       <tbody>
                         {detail.lines.map((l, i) => (
-                          <tr key={i} className="border-t border-slate-100">
+                          <tr key={i} className="border-t border-sand-soft">
                             <td className={tdCls}>
                               {l.productName}
-                              <span className="block text-xs text-slate-500">{l.sku}</span>
+                              <span className="block text-xs text-sand-muted">{l.sku}</span>
                             </td>
                             <td className={tdCls}>{l.batchCode}</td>
                             <td className={tdCls}>{formatNumber(l.qty)}</td>
@@ -167,7 +167,7 @@ export default function DocDetailDialog({
                         {(grouped ? groups : [{ code: "", date: "", lines: detail.lines }]).map((g) => (
                           <Fragment key={g.code || "all"}>
                             {grouped && (
-                              <tr key={`g-${g.code}`} className="border-t border-slate-100 bg-slate-50">
+                              <tr key={`g-${g.code}`} className="border-t border-sand-soft bg-sand">
                                 <td colSpan={canSeeCost ? 7 : 5} className={`${tdCls} font-medium`}>
                                   Chứng từ {g.code}
                                   {g.date && ` · ${formatDate(g.date)}`}
@@ -175,10 +175,10 @@ export default function DocDetailDialog({
                               </tr>
                             )}
                             {g.lines.map((l, i) => (
-                              <tr key={`${g.code}-${i}`} className="border-t border-slate-100">
+                              <tr key={`${g.code}-${i}`} className="border-t border-sand-soft">
                                 <td className={tdCls}>
                                   {l.productName}
-                                  <span className="block text-xs text-slate-500">{l.sku}</span>
+                                  <span className="block text-xs text-sand-muted">{l.sku}</span>
                                 </td>
                                 <td className={tdCls}>{l.batchCode}</td>
                                 <td className={tdCls}>{formatNumber(l.qty)}</td>
@@ -198,29 +198,29 @@ export default function DocDetailDialog({
                   {isSlip ? (
                     <>
                       <div className="flex justify-between gap-3">
-                        <dt className="text-slate-500">Tiền đã bán (đã tiêu thụ)</dt>
+                        <dt className="text-sand-muted">Tiền đã bán (đã tiêu thụ)</dt>
                         <dd className="font-medium">{formatVND(detail.consumedAmount ?? 0)}</dd>
                       </div>
                       <div className="flex justify-between gap-3">
-                        <dt className="text-slate-500">Tiền dự kiến (còn giữ tại đối tác)</dt>
+                        <dt className="text-sand-muted">Tiền dự kiến (còn giữ tại đối tác)</dt>
                         <dd className="font-medium">{formatVND(detail.remainingEstimate ?? 0)}</dd>
                       </div>
-                      <div className="flex justify-between gap-3 border-t border-slate-100 pt-1">
-                        <dt className="text-slate-500">Tổng dự kiến (đã bán + còn giữ)</dt>
+                      <div className="flex justify-between gap-3 border-t border-sand-soft pt-1">
+                        <dt className="text-sand-muted">Tổng dự kiến (đã bán + còn giữ)</dt>
                         <dd className="font-semibold">{formatVND(detail.totalAmount)}</dd>
                       </div>
                       {canSeeCost && (
                         <>
                           <div className="flex justify-between gap-3">
-                            <dt className="text-slate-500">Lãi đã bán</dt>
+                            <dt className="text-sand-muted">Lãi đã bán</dt>
                             <dd className="font-medium">{formatVND(detail.consumedProfit ?? 0)}</dd>
                           </div>
                           <div className="flex justify-between gap-3">
-                            <dt className="text-slate-500">Lãi dự kiến (còn giữ)</dt>
+                            <dt className="text-sand-muted">Lãi dự kiến (còn giữ)</dt>
                             <dd className="font-medium">{formatVND(detail.remainingProfitEstimate ?? 0)}</dd>
                           </div>
-                          <div className="flex justify-between gap-3 border-t border-slate-100 pt-1">
-                            <dt className="text-slate-500">Tổng lãi dự kiến</dt>
+                          <div className="flex justify-between gap-3 border-t border-sand-soft pt-1">
+                            <dt className="text-sand-muted">Tổng lãi dự kiến</dt>
                             <dd className="font-semibold">{formatVND(detail.totalProfit)}</dd>
                           </div>
                         </>
@@ -229,17 +229,17 @@ export default function DocDetailDialog({
                   ) : (
                     <>
                       <div className="flex justify-between gap-3">
-                        <dt className="text-slate-500">Tổng tiền bán</dt>
+                        <dt className="text-sand-muted">Tổng tiền bán</dt>
                         <dd className="font-semibold">{formatVND(detail.totalAmount)}</dd>
                       </div>
                       {canSeeCost && (
                         <>
                           <div className="flex justify-between gap-3">
-                            <dt className="text-slate-500">Tổng giá vốn</dt>
+                            <dt className="text-sand-muted">Tổng giá vốn</dt>
                             <dd className="font-medium">{formatVND(detail.totalCost)}</dd>
                           </div>
-                          <div className="flex justify-between gap-3 border-t border-slate-100 pt-1">
-                            <dt className="text-slate-500">Tổng lợi nhuận gộp</dt>
+                          <div className="flex justify-between gap-3 border-t border-sand-soft pt-1">
+                            <dt className="text-sand-muted">Tổng lợi nhuận gộp</dt>
                             <dd className="font-semibold">{formatVND(detail.totalProfit)}</dd>
                           </div>
                         </>
@@ -247,7 +247,7 @@ export default function DocDetailDialog({
                     </>
                   )}
                 </dl>
-                {detail.note && <p className="mt-3 text-xs leading-relaxed text-slate-500">{detail.note}</p>}
+                {detail.note && <p className="mt-3 text-xs leading-relaxed text-sand-muted">{detail.note}</p>}
               </>
             )}
           </div>

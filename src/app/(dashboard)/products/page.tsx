@@ -77,7 +77,7 @@ export default async function ProductsPage({
               ))}
               <option value="__none">Chưa xếp nhóm</option>
             </select>
-            <label className="flex items-center gap-1.5 text-sm text-slate-700">
+            <label className="flex items-center gap-1.5 text-sm text-sand-ink">
               <input type="checkbox" name="noRetail" value="1" defaultChecked={onlyNoRetail} />
               Chỉ hiện hàng chưa có giá lẻ
             </label>
@@ -110,8 +110,8 @@ export default async function ProductsPage({
                   const s = stockMap.get(p.id);
                   const totalQty = Number(s?.total_qty ?? 0);
                   return (
-                    <tr key={p.id} className="border-t border-slate-100 hover:bg-slate-50">
-                      <td className={`${tdCls} text-right text-slate-400`}>{i + 1}</td>
+                    <tr key={p.id} className="border-t border-sand-soft hover:bg-sand">
+                      <td className={`${tdCls} text-right text-sand-muted`}>{i + 1}</td>
                       <td className={tdCls}>
                         <Link href={`/products/${p.id}`} className="font-medium text-blue-600 hover:underline">{p.sku}</Link>
                       </td>

@@ -65,7 +65,7 @@ export default async function SettingsPage({
       {!locations.configured && <NotConfigured />}
       {isReadOnlyRole(me?.role) ? (
         <Card title="Vai trò chỉ xem">
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-sand-muted">
             Tài khoản của bạn mang vai trò <strong>CEO (chỉ xem)</strong>: bạn
             xem được toàn bộ số liệu kho và tài chính ở Tổng quan, Báo cáo và
             các danh sách, nhưng không thay đổi được dữ liệu. Các mục cài đặt
@@ -85,7 +85,7 @@ export default async function SettingsPage({
                 <option value="SEPARATE">SEPARATE — hai hoá đơn GTGT, mỗi tính chất một hoá đơn</option>
               </select>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-sand-muted">
               Đây là chế độ MẶC ĐỊNH khi mở form ghi nhận hoá đơn — người ghi vẫn chọn lại Gộp/Tách ngay trên form cho từng lần ghi nhận, nên đối tác nào cần cách riêng vẫn xử lý được. Dù chọn cách nào, các phiếu bán nội bộ (BH / KG) luôn tách riêng và mỗi
               dòng hoá đơn luôn gắn với đúng một phiếu bán. Cài đặt này chỉ quyết định cách
               nhóm các dòng khi ghi nhận hoá đơn.
@@ -101,7 +101,7 @@ export default async function SettingsPage({
                 <li key={l.id} className="flex items-baseline justify-between gap-2">
                   <span>{l.name}</span>
                   <span className="flex shrink-0 items-baseline gap-2">
-                    <span className="text-slate-500">{l.detail ?? ""}</span>
+                    <span className="text-sand-muted">{l.detail ?? ""}</span>
                     {canEditWarehouse && (
                       <Link href={`/settings?edit=${l.id}`} className="font-medium text-blue-700 hover:underline">
                         Sửa
@@ -116,7 +116,7 @@ export default async function SettingsPage({
             <form
               key={editingWarehouse?.id ?? "new"}
               action={editingWarehouse ? updateWarehouseAction : createWarehouseAction}
-              className="mt-4 space-y-2 border-t border-slate-100 pt-3"
+              className="mt-4 space-y-2 border-t border-sand-soft pt-3"
             >
               {editingWarehouse && <input type="hidden" name="id" value={editingWarehouse.id} />}
               <div className="flex gap-2">
@@ -126,7 +126,7 @@ export default async function SettingsPage({
               <div className="flex items-center gap-3">
                 <SubmitButton className={btnCls}>{editingWarehouse ? "Lưu thay đổi" : "Thêm kho"}</SubmitButton>
                 {editingWarehouse && (
-                  <Link href="/settings" className="text-sm text-slate-500 hover:underline">
+                  <Link href="/settings" className="text-sm text-sand-muted hover:underline">
                     Huỷ
                   </Link>
                 )}
@@ -134,7 +134,7 @@ export default async function SettingsPage({
             </form>
           )}
           {partnerWarehouses.length > 0 && (
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-sand-muted">
               Kho của đối tác trên hệ thống ({partnerWarehouses.length}) được tạo tự động khi phiếu gửi ký gửi đầu tiên cho một đối tác được xác nhận.
             </p>
           )}
@@ -142,7 +142,7 @@ export default async function SettingsPage({
 
         {canEditFunds && (
         <Card title="Quỹ tiền">
-          <p className="mb-3 text-xs leading-relaxed text-slate-500">
+          <p className="mb-3 text-xs leading-relaxed text-sand-muted">
             Két tiền mặt và tài khoản ngân hàng của TVK. Số dư đầu kỳ là số
             tiền thực tế trong quỹ tại thời điểm nhập — đã bao gồm ảnh hưởng
             của các phiếu thu/chi cũ (chưa gắn quỹ). Từ nay mỗi lần ghi thu
@@ -156,7 +156,7 @@ export default async function SettingsPage({
                   <li key={f.id} className="flex items-baseline justify-between gap-2">
                     <span>
                       <span className="font-medium">{f.name}</span>{" "}
-                      <span className="text-xs text-slate-500">({f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"}){!f.is_active ? " · đã tắt" : ""}</span>
+                      <span className="text-xs text-sand-muted">({f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"}){!f.is_active ? " · đã tắt" : ""}</span>
                     </span>
                     <span className="flex shrink-0 items-baseline gap-2">
                       <span className="font-bold">{formatVND(b?.balance ?? f.opening_balance)}</span>
@@ -172,7 +172,7 @@ export default async function SettingsPage({
           <form
             key={editingFund?.id ?? "new-fund"}
             action={editingFund ? updateCashFundAction : createCashFundAction}
-            className="mt-4 space-y-2 border-t border-slate-100 pt-3"
+            className="mt-4 space-y-2 border-t border-sand-soft pt-3"
           >
             {editingFund && <input type="hidden" name="id" value={editingFund.id} />}
             <div><label className={labelCls}>Tên quỹ *</label><input name="name" required placeholder="Két tiền mặt / Vietcombank — 1234" defaultValue={editingFund?.name ?? ""} className={inputCls} /></div>
@@ -189,7 +189,7 @@ export default async function SettingsPage({
               <div><label className={labelCls}>Số dư đầu kỳ *</label><input name="opening_balance" type="number" step="1" required defaultValue={editingFund?.opening_balance ?? 0} className={inputCls} /></div>
             </div>
             {editingFund && (
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex items-center gap-2 text-sm text-sand-ink">
                 <input type="checkbox" name="is_active" defaultChecked={editingFund.is_active} className="h-4 w-4" />
                 Đang dùng (bỏ tick để tắt quỹ, giữ nguyên lịch sử)
               </label>
@@ -197,7 +197,7 @@ export default async function SettingsPage({
             <div className="flex items-center gap-3">
               <SubmitButton className={btnCls}>{editingFund ? "Lưu thay đổi" : "Thêm quỹ"}</SubmitButton>
               {editingFund && (
-                <Link href="/settings" className="text-sm text-slate-500 hover:underline">
+                <Link href="/settings" className="text-sm text-sand-muted hover:underline">
                   Huỷ
                 </Link>
               )}
@@ -208,7 +208,7 @@ export default async function SettingsPage({
 
         {me?.role === "OWNER" && (
           <Card title="Quản lý tài khoản" className="lg:col-span-2">
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-sand-muted">
               Chỉ Chủ cửa hàng thấy mục này. Tạo tài khoản cho nhân viên, sửa
               họ tên và tên đăng nhập, đổi vai trò, khoá/mở khoá, gửi email
               đặt lại mật khẩu hoặc xoá tài khoản.
@@ -226,7 +226,7 @@ export default async function SettingsPage({
         {/* P2: phân quyền ngành hàng + hàng chờ phân loại (chỉ OWNER). */}
         {me?.role === "OWNER" && (
           <Card title="Ngành hàng của tài khoản" className="lg:col-span-2">
-            <p className="mb-4 text-xs leading-relaxed text-slate-500">
+            <p className="mb-4 text-xs leading-relaxed text-sand-muted">
               Ai được làm việc với ngành nào. Tài khoản chưa gán ngành thì
               không xem được dữ liệu (fail-closed); Chủ cửa hàng và CEO luôn
               xem được toàn doanh nghiệp, kể cả khi chưa gán. Gán mặc định:
@@ -238,10 +238,10 @@ export default async function SettingsPage({
                 const assignedIds = new Set(assigned.map((a) => a.lineId));
                 const isAllSeeing = ["OWNER", "CEO"].includes(u.role);
                 return (
-                  <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-slate-200 px-3 py-2">
+                  <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-sand-border px-3 py-2">
                     <span className="min-w-0">
                       <span className="font-medium">{u.full_name ?? u.username ?? "—"}</span>{" "}
-                      <span className="text-xs text-slate-500">({ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role}{isAllSeeing ? " · xem toàn doanh nghiệp" : ""})</span>
+                      <span className="text-xs text-sand-muted">({ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role}{isAllSeeing ? " · xem toàn doanh nghiệp" : ""})</span>
                     </span>
                     <span className="ml-auto flex flex-wrap items-center gap-2">
                       {assigned.map((a) => (
@@ -256,7 +256,7 @@ export default async function SettingsPage({
                       ))}
                       {lines.filter((l) => !assignedIds.has(l.id)).map((l) => (
                         <form key={l.id} action={assignUserBusinessLineAction.bind(null, u.id, l.id)}>
-                          <SubmitButton className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
+                          <SubmitButton className="rounded-md border border-sand-border bg-sand-card px-2 py-1 text-xs text-sand-ink hover:bg-sand">
                             + Gán {BUSINESS_LINE_LABELS[l.code]}
                           </SubmitButton>
                         </form>
@@ -274,7 +274,7 @@ export default async function SettingsPage({
 
         {me?.role === "OWNER" && (
           <Card title="Sản phẩm chưa phân loại ngành" className="lg:col-span-2">
-            <p className="mb-4 text-xs leading-relaxed text-slate-500">
+            <p className="mb-4 text-xs leading-relaxed text-sand-muted">
               Sản phẩm chưa xếp ngành thì chưa bán, chưa gửi ký gửi được —
               chứng từ có ngành chỉ nhận dòng cùng ngành. Phân loại ở đây
               trước khi tạo chứng từ cho chúng. Sản phẩm đã có giao dịch thì
@@ -285,16 +285,16 @@ export default async function SettingsPage({
             ) : (
               <ul className="space-y-2 text-sm">
                 {unclassified.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-slate-200 px-3 py-2">
+                  <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-sand-border px-3 py-2">
                     <span className="min-w-0">
                       <span className="font-mono text-xs">{p.sku}</span>{" "}
                       <span className="font-medium">{p.name}</span>
-                      <span className="text-xs text-slate-500"> · {p.product_group ?? "chưa xếp nhóm"}</span>
+                      <span className="text-xs text-sand-muted"> · {p.product_group ?? "chưa xếp nhóm"}</span>
                     </span>
                     <span className="ml-auto flex flex-wrap items-center gap-2">
                       {lines.map((l) => (
                         <form key={l.id} action={updateProductBusinessLineAction.bind(null, p.id, l.id)}>
-                          <SubmitButton className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
+                          <SubmitButton className="rounded-md border border-sand-border bg-sand-card px-2 py-1 text-xs text-sand-ink hover:bg-sand">
                             Gán {BUSINESS_LINE_LABELS[l.code]}
                           </SubmitButton>
                         </form>

@@ -32,7 +32,7 @@ export default async function PartnersPage({
               <thead><tr><th className={thCls}>Tên</th><th className={thCls}>Loại</th><th className={thCls}>Điện thoại</th><th className={thCls}>Mã số thuế</th><th className={thCls}>Số ngày thanh toán</th><th className={thCls}>Hạn mức tín dụng</th><th className={thCls}>Hạn mức ký gửi</th>{canEdit && <th className={thCls}>Thao tác</th>}</tr></thead>
               <tbody>
                 {partners.data.map((p) => (
-                  <tr key={p.id} className="border-t border-slate-100">
+                  <tr key={p.id} className="border-t border-sand-soft">
                     <td className={`${tdCls} font-medium`}><Link href={`/partners/${p.id}`} className="text-blue-700 hover:underline">{p.name}</Link></td>
                     <td className={tdCls}>{PARTNER_KIND_LABELS[p.partner_kind] ?? p.partner_kind}</td>
                     <td className={tdCls}>{p.phone ?? "—"}</td>
@@ -79,7 +79,7 @@ export default async function PartnersPage({
             <div><label className={labelCls}>Ghi chú</label><textarea name="notes" rows={2} defaultValue={editing?.notes ?? ""} className={inputCls} /></div>
             <SubmitButton className={`${btnCls} w-full`}>{editing ? "Lưu thay đổi" : "Tạo đối tác"}</SubmitButton>
             {editing && (
-              <Link href="/partners" className="block text-center text-sm font-medium text-slate-600 hover:underline">
+              <Link href="/partners" className="block text-center text-sm font-medium text-sand-muted hover:underline">
                 Huỷ — quay lại tạo mới
               </Link>
             )}

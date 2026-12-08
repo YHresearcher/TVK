@@ -28,7 +28,7 @@ export default function ExecutiveControlSection({
   return (
     <section className="mt-8">
       {/* Header khối Executive Control */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sand-border pb-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 relative">
@@ -41,14 +41,14 @@ export default function ExecutiveControlSection({
                 }`}
               />
             </span>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-sand-ink">
               Tiền vào – tiền ra & những việc cần xem
             </h2>
-            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+            <span className="rounded bg-sand-soft px-2 py-0.5 text-xs font-semibold text-sand-muted">
               Ban điều hành
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-sand-muted">
             Dự báo dòng tiền 14–30 ngày tới và tổng hợp các cảnh báo rủi ro vận hành cần giải trình.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function ExecutiveControlSection({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/audit-center"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:text-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sand-border bg-sand-card px-3 py-1.5 text-xs font-semibold text-sand-ink shadow-sm hover:bg-sand hover:text-blue-700"
           >
             <span>Mở trang kiểm tra chéo (kho – bán hàng – hoá đơn)</span>
             <span aria-hidden="true">→</span>
@@ -69,13 +69,13 @@ export default function ExecutiveControlSection({
         {/* =========================================================================
             WIDGET 1: DỰ BÁO DÒNG TIỀN 14-30 NGÀY TỚI (CASH FLOW RUNWAY) - 7 cột
         ========================================================================= */}
-        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-6 xl:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-soft pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-sand-ink">
                 Tiền vào – tiền ra 14–30 ngày tới
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-sand-muted">
                 So sánh Dòng tiền vào dự kiến vs Dòng tiền ra trả NCC ký gửi
               </p>
             </div>
@@ -89,19 +89,19 @@ export default function ExecutiveControlSection({
           </div>
 
           {/* Khuyến nghị điều hành */}
-          <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700 border border-slate-200 leading-relaxed">
+          <div className="mt-3 rounded-lg bg-sand p-3 text-xs text-sand-ink border border-sand-border leading-relaxed">
             {cashflow.recommendation}
           </div>
 
           {/* Hai cột so sánh 14 ngày vs 30 ngày */}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {/* Kỳ 14 ngày */}
-            <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5">
+            <div className="rounded-lg border border-sand-border bg-sand/50 p-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-sand-muted">
                   Kỳ 14 ngày tới
                 </span>
-                <span className="text-[11px] font-medium text-slate-500">Gần hạn</span>
+                <span className="text-[11px] font-medium text-sand-muted">Gần hạn</span>
               </div>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
@@ -113,8 +113,8 @@ export default function ExecutiveControlSection({
                   <span className="font-medium">Tiền ra dự kiến (Trả NCC):</span>
                   <span className="font-bold">-{formatVND(cashflow.outflow14)} đ</span>
                 </div>
-                <div className="border-t border-slate-200 pt-1.5 flex items-center justify-between font-bold">
-                  <span className="text-slate-800">Tiền còn lại (thu trừ chi):</span>
+                <div className="border-t border-sand-border pt-1.5 flex items-center justify-between font-bold">
+                  <span className="text-sand-ink">Tiền còn lại (thu trừ chi):</span>
                   <span
                     className={
                       cashflow.net14 >= 0 ? "text-emerald-700 text-sm" : "text-rose-700 text-sm"
@@ -127,7 +127,7 @@ export default function ExecutiveControlSection({
               </div>
 
               {/* Phân rã nhanh */}
-              <div className="mt-3 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500 space-y-1">
+              <div className="mt-3 border-t border-sand-border/80 pt-2 text-[11px] text-sand-muted space-y-1">
                 <div className="flex justify-between">
                   <span>Khoản thu quá hạn cần đôn đốc:</span>
                   <span className="font-semibold text-rose-600">{formatVND(cashflow.overdueReceivables)} đ</span>
@@ -140,12 +140,12 @@ export default function ExecutiveControlSection({
             </div>
 
             {/* Kỳ 30 ngày */}
-            <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5">
+            <div className="rounded-lg border border-sand-border bg-sand/50 p-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-sand-muted">
                   Kỳ 30 ngày tới
                 </span>
-                <span className="text-[11px] font-medium text-slate-500">Toàn tháng</span>
+                <span className="text-[11px] font-medium text-sand-muted">Toàn tháng</span>
               </div>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
@@ -157,8 +157,8 @@ export default function ExecutiveControlSection({
                   <span className="font-medium">Tiền ra dự kiến (Trả NCC):</span>
                   <span className="font-bold">-{formatVND(cashflow.outflow30)} đ</span>
                 </div>
-                <div className="border-t border-slate-200 pt-1.5 flex items-center justify-between font-bold">
-                  <span className="text-slate-800">Tiền còn lại (thu trừ chi):</span>
+                <div className="border-t border-sand-border pt-1.5 flex items-center justify-between font-bold">
+                  <span className="text-sand-ink">Tiền còn lại (thu trừ chi):</span>
                   <span
                     className={
                       cashflow.net30 >= 0 ? "text-emerald-700 text-sm" : "text-rose-700 text-sm"
@@ -171,14 +171,14 @@ export default function ExecutiveControlSection({
               </div>
 
               {/* Độ phủ ngân quỹ 30d */}
-              <div className="mt-3 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500">
+              <div className="mt-3 border-t border-sand-border/80 pt-2 text-[11px] text-sand-muted">
                 <div className="flex justify-between items-center mb-1">
                   <span>Mức đủ tiền:</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="font-bold text-sand-ink">
                     {cashflow.outflow30 > 0 ? `${Math.round(cashflow.safetyRatio30 * 100)}%` : "100%"}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-sand-soft">
                   <div
                     className={`h-full rounded-full ${
                       cashflow.net30 >= 0 ? "bg-emerald-500" : "bg-rose-500"
@@ -195,7 +195,7 @@ export default function ExecutiveControlSection({
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-3 flex items-center justify-between text-xs text-sand-muted">
             <span>Dòng tiền thu chỉ tính các khoản phải thu đã xác nhận từ bán hàng và tiêu thụ đối tác.</span>
             <Link href="/receivables" className="font-medium text-blue-600 hover:underline">
               Chi tiết công nợ →
@@ -206,13 +206,13 @@ export default function ExecutiveControlSection({
         {/* =========================================================================
             WIDGET 2: TRUNG TÂM BÁO ĐỘNG ĐÈN TÍN HIỆU (RED & AMBER FLAGS) - 5 cột
         ========================================================================= */}
-        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-6 xl:col-span-5 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-5 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-soft pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-sand-ink">
                 Những cảnh báo cần xử lý
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-sand-muted">
                 Hàng gửi đối tác bị lệch số, tiền nợ quá hạn, và hàng ký gửi sắp tới hạn trả
               </p>
             </div>
@@ -229,7 +229,7 @@ export default function ExecutiveControlSection({
           {/* Danh sách các cảnh báo nổi bật */}
           <div className="mt-3 flex-1 overflow-y-auto max-h-[290px] pr-1 space-y-2.5">
             {alerts.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500">
+              <div className="py-8 text-center text-xs text-sand-muted">
                 Không có cảnh báo sai lệch hay quá hạn nghiêm trọng nào.
               </div>
             ) : (
@@ -243,7 +243,7 @@ export default function ExecutiveControlSection({
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                    <div className="font-semibold text-sand-ink flex items-center gap-1.5">
                       <span className={`h-2 w-2 rounded-full shrink-0 ${a.level === "RED" ? "bg-rose-500" : "bg-amber-500"}`} />
                       <span>{a.partnerOrSupplier}</span>
                     </div>
@@ -252,9 +252,9 @@ export default function ExecutiveControlSection({
                     </span>
                   </div>
 
-                  <p className="mt-1 text-slate-600 leading-relaxed">{a.reason}</p>
+                  <p className="mt-1 text-sand-muted leading-relaxed">{a.reason}</p>
 
-                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-sand-muted">
                     <span>Mã: {a.docOrBatch}</span>
                     <span>{a.time}</span>
                   </div>
@@ -262,15 +262,15 @@ export default function ExecutiveControlSection({
               ))
             )}
             {alerts.length > 5 && (
-              <p className="text-center text-xs text-slate-500 pt-1">
+              <p className="text-center text-xs text-sand-muted pt-1">
                 và {alerts.length - 5} cảnh báo khác trong danh sách...
               </p>
             )}
           </div>
 
           {/* Footer widget kèm nút xuất Excel */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-slate-500">
+          <div className="mt-4 pt-3 border-t border-sand-soft flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-sand-muted">
               Tải danh sách để gửi Zalo cho người phụ trách giải thích:
             </span>
             <DownloadAlertsExcelButton

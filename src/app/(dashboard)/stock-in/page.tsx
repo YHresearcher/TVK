@@ -73,7 +73,7 @@ export default async function StockInPage({
   const expenseCategories = categories.filter((c) => c.kind === "OUT");
 
   const tabCls = (active: boolean, activeCls: string) =>
-    `rounded-md px-4 py-2 text-sm font-medium ${active ? activeCls : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"}`;
+    `rounded-md px-4 py-2 text-sm font-medium ${active ? activeCls : "bg-sand-card border border-sand-border text-sand-ink hover:bg-sand"}`;
 
   return (
     <>
@@ -85,7 +85,7 @@ export default async function StockInPage({
       {ctx.mode === "NONE" ? null : (
       <>
       <div className="mb-6 flex flex-wrap gap-2">
-        <Link href="/stock-in?tab=purchase" className={tabCls(tab === "purchase", "bg-blue-600 text-white")}>Phiếu nhập mua (PN)</Link>
+        <Link href="/stock-in?tab=purchase" className={tabCls(tab === "purchase", "bg-sand-brand text-white")}>Phiếu nhập mua (PN)</Link>
         <Link href="/stock-in?tab=consignment" className={tabCls(tab === "consignment", "bg-amber-500 text-white")}>Phiếu nhận ký gửi (NK)</Link>
         <Link href="/stock-in?tab=service" className={tabCls(tab === "service", "bg-violet-600 text-white")}>Mua dịch vụ (DV)</Link>
         <Link href="/stock-in?tab=import" className={tabCls(tab === "import", "bg-emerald-600 text-white")}>Nhập từ Excel</Link>
@@ -95,7 +95,7 @@ export default async function StockInPage({
         <div className="space-y-6">
           {readOnly ? (
             <Card title="Nhập từ Excel">
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-sand-muted">
                 Vai trò của bạn chỉ có quyền xem, không nhập dữ liệu. Khi cần
                 nhập hàng từ Excel, hãy nhờ vai trò Kho hoặc Chủ cửa hàng
                 thực hiện tại mục này bằng tài khoản của họ.
@@ -172,7 +172,7 @@ export default async function StockInPage({
               <PurchaseVatSummary />
               <div><label className={labelCls}>Ghi chú</label><input name="note" placeholder="vd: gồm 3 lô nhập 13/10/25, 22/01/26, 16/06/26" className={inputCls} /></div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-sand-ink">
                   <input type="checkbox" name="confirm_now" />
                   Xác nhận ngay → tạo lô (không qua phiếu nháp)
                 </label>
@@ -237,7 +237,7 @@ export default async function StockInPage({
               <ServiceVatSummary />
               <div><label className={labelCls}>Ghi chú</label><input name="note" className={inputCls} /></div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-sand-ink">
                   <input type="checkbox" name="confirm_now" />
                   Xác nhận ngay → tạo công nợ (không qua phiếu nháp)
                 </label>
@@ -295,7 +295,7 @@ export default async function StockInPage({
                 { name: "expiry_date", label: "Hạn dùng (chỉ nhớt)", type: "date" },
               ]} />
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-sand-ink">
                   <input type="checkbox" name="confirm_now" />
                   Xác nhận ngay → tạo lô (không qua phiếu nháp)
                 </label>
@@ -344,15 +344,15 @@ function DraftsCard({
   if (rows.length === 0) return null;
   return (
     <Card title={`Phiếu nháp chờ xác nhận (${rows.length})`}>
-      <p className="mb-4 text-sm leading-relaxed text-slate-600">
+      <p className="mb-4 text-sm leading-relaxed text-sand-muted">
         {draftHint}
       </p>
       <div className="space-y-3">
         {rows.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
             <span className="font-mono text-xs font-medium">{r.doc_code}</span>
-            <span className="text-sm text-slate-700">{supplierName.get(r.supplier_id) ?? "—"}</span>
-            <span className="text-sm text-slate-500">{formatDate(r.receipt_date)}</span>
+            <span className="text-sm text-sand-ink">{supplierName.get(r.supplier_id) ?? "—"}</span>
+            <span className="text-sm text-sand-muted">{formatDate(r.receipt_date)}</span>
             <span className="ml-auto flex items-center gap-2">
               {!readOnly && (
                 <form action={confirmAction}>
@@ -392,7 +392,7 @@ function ReceiptTable({
       <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Ngày</th><th className={thCls}>Trạng thái</th></tr></thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id} className="border-t border-slate-100">
+          <tr key={r.id} className="border-t border-sand-soft">
             <td className={`${tdCls} font-mono text-xs`}>{r.doc_code}</td>
             <td className={tdCls}>{supplierName.get(r.supplier_id) ?? "—"}</td>
             <td className={tdCls}>{formatDate(r.receipt_date)}</td>

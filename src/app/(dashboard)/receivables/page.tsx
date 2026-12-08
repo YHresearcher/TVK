@@ -60,9 +60,9 @@ export default async function ReceivablesPage({
       {ctx.mode === "NONE" ? null : (
       <>
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
-      <p className="mb-4 text-sm text-slate-600">Tổng còn phải thu: <strong>{formatVND(totalOutstanding)}</strong></p>
+      <p className="mb-4 text-sm text-sand-muted">Tổng còn phải thu: <strong>{formatVND(totalOutstanding)}</strong></p>
       {outstandingByLine.size > 1 && (
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm text-sand-muted">
           Theo ngành:{" "}
           {Array.from(outstandingByLine.entries()).map(([lineId, amount], i) => (
             <span key={lineId ?? "unclassified"}>
@@ -92,10 +92,10 @@ export default async function ReceivablesPage({
             {receivables.data.map((r) => {
               const overdue = r.due_date && r.due_date < today && (r.status === "UNPAID" || r.status === "PARTIAL");
               return (
-                <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
+                <tr key={r.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                   <td className={tdCls}><Link href={`/partners/${r.partner_id}`} className="font-medium text-blue-700 hover:underline">{partnerName.get(r.partner_id) ?? "—"}</Link></td>
                   <td className={tdCls}>{lineLabel(r.business_line_id)}</td>
-                  <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(r.amount)}</td>
+                  <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(r.amount)}</td>
                   <td className={`${tdCls} text-right font-mono text-emerald-700`}>{formatVND(r.amount_paid)}</td>
                   <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(Number(r.amount) - Number(r.amount_paid))}</td>
                   <td className={`${tdCls} ${overdue ? "font-semibold text-rose-600" : ""}`}>{formatDate(r.due_date)}{overdue ? " (quá hạn)" : ""}</td>
@@ -132,7 +132,7 @@ export default async function ReceivablesPage({
                   <option key={f.id} value={f.id}>{f.name} — {f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"}</option>
                 ))}
               </select>
-              {!hasBankFund && <p className="mt-1 text-xs text-slate-500">Chưa có tài khoản ngân hàng — thêm ở Cài đặt → Quỹ tiền.</p>}
+              {!hasBankFund && <p className="mt-1 text-xs text-sand-muted">Chưa có tài khoản ngân hàng — thêm ở Cài đặt → Quỹ tiền.</p>}
             </div>
             <div><label className={labelCls}>Ngày thu</label><DateInput name="payment_date" className={inputCls} /></div>
             <SubmitButton className={`${btnCls} w-full`}>Ghi nhận thu tiền</SubmitButton>
@@ -168,16 +168,16 @@ export default async function ReceivablesPage({
 
       {partnerSettlements.length > 0 && (
         <div className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Các đợt chốt sổ</h2>
+          <h2 className="mb-3 text-sm font-semibold text-sand-ink">Các đợt chốt sổ</h2>
           <TableWrap>
             <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Đối tác</th><th className={thCls}>Kỳ</th><th className={`${thCls} text-right`}>Tổng</th><th className={thCls}>Trạng thái</th></tr></thead>
             <tbody>
               {partnerSettlements.map((s) => (
-                <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                  <td className={`${tdCls} font-mono text-xs font-semibold text-slate-900`}>{s.doc_code}</td>
+                <tr key={s.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
+                  <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{s.doc_code}</td>
                   <td className={tdCls}>{partnerName.get(s.partner_id) ?? "—"}</td>
                   <td className={tdCls}>{formatDate(s.period_from)} → {formatDate(s.period_to)}</td>
-                  <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(s.total_amount)}</td>
+                  <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(s.total_amount)}</td>
                   <td className={tdCls}><StatusBadge status={s.status} /></td>
                 </tr>
               ))}

@@ -42,13 +42,13 @@ export default function CashflowMonthlyReport({
   );
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="rounded-xl border border-sand-border bg-sand-card p-5 shadow-sm">
+      <div className="flex flex-col gap-2 border-b border-sand-soft pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-sand-ink">
             Tổng Hợp Thực Thu – Thực Chi & Lãi Ròng Quản Trị Theo Tháng
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-sand-muted">
             Đối chiếu giữa Dòng tiền thực thu - thực chi (Cash Flow) và Kết quả kinh doanh dồn tích (Lãi ròng quản trị = Lãi gộp − Chi phí vận hành).
           </p>
         </div>
@@ -56,22 +56,22 @@ export default function CashflowMonthlyReport({
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-emerald-500" />
-            <span className="text-slate-600 font-medium">Thực thu</span>
+            <span className="text-sand-muted font-medium">Thực thu</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-rose-500" />
-            <span className="text-slate-600 font-medium">Thực chi</span>
+            <span className="text-sand-muted font-medium">Thực chi</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-blue-600" />
-            <span className="text-slate-600 font-medium">Lãi ròng quản trị</span>
+            <span className="h-3 w-3 rounded bg-sand-brand" />
+            <span className="text-sand-muted font-medium">Lãi ròng quản trị</span>
           </div>
         </div>
       </div>
 
       {/* Biểu đồ so sánh trực quan tháng */}
       <div className="mt-6">
-        <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">
+        <h3 className="text-xs font-bold text-sand-ink uppercase tracking-wider mb-4">
           Biểu Đồ Xu Hướng 6 Tháng Gần Nhất
         </h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -83,10 +83,10 @@ export default function CashflowMonthlyReport({
             return (
               <div
                 key={row.monthKey}
-                className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 flex flex-col justify-between"
+                className="rounded-lg border border-sand-border bg-sand/60 p-3 flex flex-col justify-between"
               >
-                <div className="text-center border-b border-slate-200 pb-2">
-                  <span className="text-xs font-bold text-slate-900">{row.monthLabel}</span>
+                <div className="text-center border-b border-sand-border pb-2">
+                  <span className="text-xs font-bold text-sand-ink">{row.monthLabel}</span>
                   <p className={`text-[11px] font-bold mt-0.5 ${row.netCashflow >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
                     Net: {row.netCashflow >= 0 ? "+" : ""}{formatVND(row.netCashflow)} đ
                   </p>
@@ -118,7 +118,7 @@ export default function CashflowMonthlyReport({
                   <div className="flex flex-col items-center gap-1 w-5 h-full justify-end">
                     <div
                       className={`w-full rounded-t transition-all ${
-                        row.netManagementProfit >= 0 ? "bg-blue-600 hover:bg-blue-700" : "bg-purple-500 hover:bg-purple-600"
+                        row.netManagementProfit >= 0 ? "bg-sand-brand hover:bg-sand-brandHover" : "bg-purple-500 hover:bg-purple-600"
                       }`}
                       style={{ height: `${Math.max(4, profitPct)}%` }}
                       title={`Lãi ròng QT: ${formatVND(row.netManagementProfit)} đ`}
@@ -127,10 +127,10 @@ export default function CashflowMonthlyReport({
                   </div>
                 </div>
 
-                <div className="border-t border-slate-200 pt-2 text-[10px] space-y-1 text-slate-600">
+                <div className="border-t border-sand-border pt-2 text-[10px] space-y-1 text-sand-muted">
                   <div className="flex justify-between">
                     <span>Doanh thu:</span>
-                    <span className="font-semibold text-slate-900">{formatVND(row.revenue)} đ</span>
+                    <span className="font-semibold text-sand-ink">{formatVND(row.revenue)} đ</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Lãi ròng QT:</span>
@@ -147,24 +147,24 @@ export default function CashflowMonthlyReport({
 
       {/* Bảng số liệu chi tiết đối chiếu */}
       <div className="mt-6 overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+        <table className="min-w-full divide-y divide-sand-border text-left text-xs">
           <thead>
-            <tr className="bg-slate-50/90 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="bg-sand/90 text-sand-muted font-semibold uppercase tracking-wider text-[11px]">
               <th className="px-3.5 py-3">Tháng</th>
               <th className="px-3.5 py-3 text-right text-emerald-800 bg-emerald-50/50">Thực thu (1)</th>
               <th className="px-3.5 py-3 text-right text-rose-800 bg-rose-50/50">Thực chi (2)</th>
               <th className="px-3.5 py-3 text-right font-bold">Tiền còn lại (1-2)</th>
-              <th className="px-3.5 py-3 text-right text-slate-700">Doanh thu bán</th>
-              <th className="px-3.5 py-3 text-right text-slate-700">Giá vốn (COGS)</th>
-              <th className="px-3.5 py-3 text-right text-slate-800 font-semibold">Lãi gộp</th>
+              <th className="px-3.5 py-3 text-right text-sand-ink">Doanh thu bán</th>
+              <th className="px-3.5 py-3 text-right text-sand-ink">Giá vốn (COGS)</th>
+              <th className="px-3.5 py-3 text-right text-sand-ink font-semibold">Lãi gộp</th>
               <th className="px-3.5 py-3 text-right text-amber-800 bg-amber-50/30">Chi phí vận hành</th>
               <th className="px-3.5 py-3 text-right text-blue-900 bg-blue-50/50 font-bold">Lãi ròng quản trị</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+          <tbody className="divide-y divide-sand-soft font-medium text-sand-ink">
             {summary.map((row) => (
-              <tr key={row.monthKey} className="hover:bg-slate-50/70 transition-colors">
-                <td className="px-3.5 py-3 font-bold text-slate-900 whitespace-nowrap">
+              <tr key={row.monthKey} className="hover:bg-sand/70 transition-colors">
+                <td className="px-3.5 py-3 font-bold text-sand-ink whitespace-nowrap">
                   {row.monthLabel}
                 </td>
                 <td className="px-3.5 py-3 text-right font-semibold text-emerald-700 bg-emerald-50/30 whitespace-nowrap">
@@ -178,13 +178,13 @@ export default function CashflowMonthlyReport({
                     {row.netCashflow >= 0 ? "+" : ""}{formatVND(row.netCashflow)} đ
                   </span>
                 </td>
-                <td className="px-3.5 py-3 text-right text-slate-800 whitespace-nowrap">
+                <td className="px-3.5 py-3 text-right text-sand-ink whitespace-nowrap">
                   {formatVND(row.revenue)} đ
                 </td>
-                <td className="px-3.5 py-3 text-right text-slate-600 whitespace-nowrap">
+                <td className="px-3.5 py-3 text-right text-sand-muted whitespace-nowrap">
                   {formatVND(row.cogs)} đ
                 </td>
-                <td className="px-3.5 py-3 text-right font-semibold text-slate-900 whitespace-nowrap">
+                <td className="px-3.5 py-3 text-right font-semibold text-sand-ink whitespace-nowrap">
                   {formatVND(row.grossProfit)} đ
                 </td>
                 <td className="px-3.5 py-3 text-right text-amber-700 bg-amber-50/20 whitespace-nowrap">
@@ -199,7 +199,7 @@ export default function CashflowMonthlyReport({
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
+            <tr className="bg-sand-soft font-black text-sand-ink border-t-2 border-sand-border">
               <td className="px-3.5 py-3.5 uppercase tracking-wider text-xs">
                 Tổng cộng ({summary.length} tháng)
               </td>

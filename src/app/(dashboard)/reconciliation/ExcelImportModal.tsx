@@ -156,20 +156,20 @@ export default function ExcelImportModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-3xl rounded-xl bg-white shadow-2xl overflow-hidden border border-stone-200 my-8">
+      <div className="w-full max-w-3xl rounded-xl bg-sand-card shadow-2xl overflow-hidden border border-sand-border my-8">
         {/* Header */}
-        <div className="bg-stone-50 px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+        <div className="bg-sand-card px-6 py-4 border-b border-sand-border flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-stone-900">
+            <h3 className="text-lg font-bold text-sand-ink">
               Nhập Số Liệu Kế Toán Từ File Excel
             </h3>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-sand-muted mt-0.5">
               Hỗ trợ mẫu chuẩn TVK hoặc tự động nhận diện cấu hình cột linh hoạt
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition"
+            className="text-sand-muted hover:text-sand-ink p-1.5 rounded-lg hover:bg-sand-border/60 transition"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -193,7 +193,7 @@ export default function ExcelImportModal({
           {/* Upload zone */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-stone-300 rounded-xl p-6 text-center hover:border-blue-500 hover:bg-blue-50/30 cursor-pointer transition"
+            className="border-2 border-dashed border-sand-border rounded-xl p-6 text-center hover:border-blue-500 hover:bg-blue-50/30 cursor-pointer transition"
           >
             <input
               ref={fileInputRef}
@@ -204,10 +204,10 @@ export default function ExcelImportModal({
             />
             <div className="flex flex-col items-center justify-center gap-2">
               <span className="text-3xl">📥</span>
-              <p className="text-sm font-semibold text-stone-800">
+              <p className="text-sm font-semibold text-sand-ink">
                 {fileName ? `Đã chọn file: ${fileName}` : "Bấm vào đây để chọn file Excel (.xlsx, .xls)"}
               </p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-sand-muted">
                 Kéo thả file bảng tính kế toán gửi để tự động khớp dữ liệu
               </p>
             </div>
@@ -215,21 +215,21 @@ export default function ExcelImportModal({
 
           {/* Column mapping configuration */}
           {rawRows.length > 0 && (
-            <div className="bg-stone-50 rounded-xl p-4 border border-stone-200 space-y-3">
+            <div className="bg-sand-card rounded-xl p-4 border border-sand-border space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-sand-muted">
                   Cấu hình ánh xạ cột {autoDetected && <span className="text-emerald-600 font-normal">(Đã tự động nhận diện)</span>}
                 </span>
-                <span className="text-xs text-stone-400 font-mono">
+                <span className="text-xs text-sand-muted font-mono">
                   {rawRows.length} dòng được đọc
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Cột Mã khoản mục:</label>
+                  <label className="block text-sand-muted mb-1 font-medium">Cột Mã khoản mục:</label>
                   <select
-                    className="w-full rounded border border-stone-300 p-1.5 bg-white text-xs"
+                    className="w-full rounded border border-sand-border p-1.5 bg-sand-card text-xs"
                     value={mapping.keyCol}
                     onChange={(e) => handleMappingChange("keyCol", Number(e.target.value))}
                   >
@@ -243,9 +243,9 @@ export default function ExcelImportModal({
                 </div>
 
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Cột Tên khoản mục:</label>
+                  <label className="block text-sand-muted mb-1 font-medium">Cột Tên khoản mục:</label>
                   <select
-                    className="w-full rounded border border-stone-300 p-1.5 bg-white text-xs"
+                    className="w-full rounded border border-sand-border p-1.5 bg-sand-card text-xs"
                     value={mapping.nameCol}
                     onChange={(e) => handleMappingChange("nameCol", Number(e.target.value))}
                   >
@@ -258,9 +258,9 @@ export default function ExcelImportModal({
                 </div>
 
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Cột Số tiền Kế toán:</label>
+                  <label className="block text-sand-muted mb-1 font-medium">Cột Số tiền Kế toán:</label>
                   <select
-                    className="w-full rounded border border-stone-300 p-1.5 bg-white text-xs"
+                    className="w-full rounded border border-sand-border p-1.5 bg-sand-card text-xs"
                     value={mapping.amountCol}
                     onChange={(e) => handleMappingChange("amountCol", Number(e.target.value))}
                   >
@@ -273,9 +273,9 @@ export default function ExcelImportModal({
                 </div>
 
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Cột Ghi chú giải trình:</label>
+                  <label className="block text-sand-muted mb-1 font-medium">Cột Ghi chú giải trình:</label>
                   <select
-                    className="w-full rounded border border-stone-300 p-1.5 bg-white text-xs"
+                    className="w-full rounded border border-sand-border p-1.5 bg-sand-card text-xs"
                     value={mapping.noteCol}
                     onChange={(e) => handleMappingChange("noteCol", Number(e.target.value))}
                   >
@@ -295,17 +295,17 @@ export default function ExcelImportModal({
           {parsedItems.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-stone-800">
+                <span className="font-semibold text-sand-ink">
                   Xem trước dữ liệu import ({parsedItems.length} khoản mục):
                 </span>
-                <span className="text-stone-500">
+                <span className="text-sand-muted">
                   Khớp với danh sách hiện tại ({entries.length} mục)
                 </span>
               </div>
 
-              <div className="max-h-56 overflow-y-auto border border-stone-200 rounded-lg">
+              <div className="max-h-56 overflow-y-auto border border-sand-border rounded-lg">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-stone-100 text-stone-600 font-semibold sticky top-0 border-b">
+                  <thead className="bg-sand-soft text-sand-muted font-semibold sticky top-0 border-b">
                     <tr>
                       <th className="p-2 w-12 text-center">Dòng</th>
                       <th className="p-2">Mã / Tên trong file</th>
@@ -314,7 +314,7 @@ export default function ExcelImportModal({
                       <th className="p-2 text-center">Trạng thái khớp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-sand-soft">
                     {parsedItems.slice(0, 15).map((item, idx) => {
                       const isMatched = entries.some(
                         (e) =>
@@ -323,20 +323,20 @@ export default function ExcelImportModal({
                       );
 
                       return (
-                        <tr key={idx} className="hover:bg-stone-50">
-                          <td className="p-2 text-center text-stone-400 font-mono">{item.rowIdx}</td>
+                        <tr key={idx} className="hover:bg-sand-card">
+                          <td className="p-2 text-center text-sand-muted font-mono">{item.rowIdx}</td>
                           <td className="p-2">
-                            <span className="font-semibold text-stone-900 block">{item.itemName}</span>
+                            <span className="font-semibold text-sand-ink block">{item.itemName}</span>
                             {item.itemKey && (
-                              <span className="text-[10px] font-mono text-stone-400">
+                              <span className="text-[10px] font-mono text-sand-muted">
                                 {item.itemKey}
                               </span>
                             )}
                           </td>
-                          <td className="p-2 text-right font-mono font-medium text-stone-800">
+                          <td className="p-2 text-right font-mono font-medium text-sand-ink">
                             {item.accountingAmount.toLocaleString("vi-VN")} đ
                           </td>
-                          <td className="p-2 text-stone-500 text-[11px] truncate max-w-xs">
+                          <td className="p-2 text-sand-muted text-[11px] truncate max-w-xs">
                             {item.explanationNote || "-"}
                           </td>
                           <td className="p-2 text-center">
@@ -357,7 +357,7 @@ export default function ExcelImportModal({
                 </table>
               </div>
               {parsedItems.length > 15 && (
-                <p className="text-[11px] text-stone-400 text-center">
+                <p className="text-[11px] text-sand-muted text-center">
                   ... và {parsedItems.length - 15} dòng khác sẽ được nạp
                 </p>
               )}
@@ -366,11 +366,11 @@ export default function ExcelImportModal({
         </div>
 
         {/* Footer */}
-        <div className="bg-stone-50 px-6 py-4 border-t border-stone-200 flex items-center justify-between">
+        <div className="bg-sand-card px-6 py-4 border-t border-sand-border flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+            className="px-4 py-2 rounded-lg border border-sand-border text-xs font-semibold text-sand-ink hover:bg-sand-soft transition"
           >
             Huỷ bỏ
           </button>
@@ -378,7 +378,7 @@ export default function ExcelImportModal({
             type="button"
             disabled={loading || parsedItems.length === 0}
             onClick={handleConfirmImport}
-            className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow disabled:opacity-50 transition flex items-center gap-2"
+            className="px-5 py-2 rounded-lg bg-sand-brand hover:bg-sand-brandHover text-white text-xs font-semibold shadow disabled:opacity-50 transition flex items-center gap-2"
           >
             {loading ? (
               <>

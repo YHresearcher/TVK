@@ -73,9 +73,9 @@ export default async function PayablesPage({
       {ctx.mode === "NONE" ? null : (
       <>
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
-      <p className="mb-4 text-sm text-slate-600">Tổng còn nợ: <strong>{formatVND(totalOutstanding)}</strong></p>
+      <p className="mb-4 text-sm text-sand-muted">Tổng còn nợ: <strong>{formatVND(totalOutstanding)}</strong></p>
       {outstandingByLine.size > 1 && (
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm text-sand-muted">
           Theo ngành:{" "}
           {Array.from(outstandingByLine.entries()).map(([lineId, amount], i) => (
             <span key={lineId ?? "unclassified"}>
@@ -103,13 +103,13 @@ export default async function PayablesPage({
           <thead><tr><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Chứng từ</th><th className={thCls}>Ngành</th><th className={`${thCls} text-right`}>Số lượng</th><th className={`${thCls} text-right`}>Giá ký gửi</th><th className={`${thCls} text-right`}>Số tiền</th><th className={`${thCls} text-right`}>Đã trả</th><th className={`${thCls} text-right`}>Còn nợ</th><th className={thCls}>Hạn trả</th><th className={thCls}>Trạng thái</th></tr></thead>
           <tbody>
             {payables.data.map((p) => (
-              <tr key={p.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
+              <tr key={p.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                 <td className={tdCls}>{supplierName.get(p.supplier_id) ?? "—"}</td>
                 <td className={`${tdCls} font-mono text-xs`}>{sourceLabel(p)}</td>
                 <td className={tdCls}>{lineLabel(p.business_line_id)}</td>
                 <td className={`${tdCls} text-right font-mono`}>{p.qty == null ? "—" : formatNumber(p.qty)}</td>
                 <td className={`${tdCls} text-right font-mono`}>{p.unit_price == null ? "—" : formatVND(p.unit_price)}</td>
-                <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(p.amount)}</td>
+                <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(p.amount)}</td>
                 <td className={`${tdCls} text-right font-mono text-emerald-700`}>{formatVND(p.amount_paid)}</td>
                 <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(Number(p.amount) - Number(p.amount_paid))}</td>
                 <td className={tdCls}>{formatDate(p.due_date)}</td>
@@ -145,7 +145,7 @@ export default async function PayablesPage({
                   <option key={f.id} value={f.id}>{f.name} — {f.kind === "CASH" ? "Tiền mặt" : "Ngân hàng"}</option>
                 ))}
               </select>
-              {!hasBankFund && <p className="mt-1 text-xs text-slate-500">Chưa có tài khoản ngân hàng — thêm ở Cài đặt → Quỹ tiền.</p>}
+              {!hasBankFund && <p className="mt-1 text-xs text-sand-muted">Chưa có tài khoản ngân hàng — thêm ở Cài đặt → Quỹ tiền.</p>}
             </div>
             <div><label className={labelCls}>Ngày thanh toán</label><DateInput name="payment_date" className={inputCls} /></div>
             <SubmitButton className={`${btnCls} w-full`}>Ghi nhận thanh toán</SubmitButton>
@@ -181,16 +181,16 @@ export default async function PayablesPage({
 
       {supplierSettlements.length > 0 && (
         <div className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Các đợt chốt sổ</h2>
+          <h2 className="mb-3 text-sm font-semibold text-sand-ink">Các đợt chốt sổ</h2>
           <TableWrap>
             <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Kỳ</th><th className={`${thCls} text-right`}>Tổng</th><th className={thCls}>Trạng thái</th></tr></thead>
             <tbody>
               {supplierSettlements.map((s) => (
-                <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                  <td className={`${tdCls} font-mono text-xs font-semibold text-slate-900`}>{s.doc_code}</td>
+                <tr key={s.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
+                  <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{s.doc_code}</td>
                   <td className={tdCls}>{supplierName.get(s.supplier_id) ?? "—"}</td>
                   <td className={tdCls}>{formatDate(s.period_from)} → {formatDate(s.period_to)}</td>
-                  <td className={`${tdCls} text-right font-mono font-medium text-slate-900`}>{formatVND(s.total_amount)}</td>
+                  <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(s.total_amount)}</td>
                   <td className={tdCls}><StatusBadge status={s.status} /></td>
                 </tr>
               ))}

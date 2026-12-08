@@ -84,21 +84,21 @@ export default async function AuditCenterPage({
   return (
     <div className="space-y-6">
       {/* Tiêu đề & Action bar */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sand-border pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">
               Ban điều hành
             </span>
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs text-sand-muted">·</span>
+            <span className="text-xs font-medium text-sand-muted">
               Chỉ xem, không sửa số liệu
             </span>
           </div>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-sand-ink">
             Đối chiếu kho – bán hàng – hoá đơn
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-4xl leading-relaxed">
+          <p className="mt-1 text-sm text-sand-muted max-w-4xl leading-relaxed">
             So 3 thứ với nhau: <strong>hàng trong kho</strong>, <strong>số bán hàng trong hệ thống</strong>, và <strong>hoá đơn + tiền nợ</strong>. Phát hiện ngay hoá đơn xuất chậm quá 5 ngày, tiền nợ quá hạn và bán lỗ dưới giá vốn.
           </p>
         </div>
@@ -135,25 +135,25 @@ export default async function AuditCenterPage({
           <p className="mt-1 text-[11px] text-emerald-700">Đã xuất HĐ & đã thu đủ</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold text-slate-700">Chậm xuất HĐ (&gt; 5 ngày)</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{formatNumber(overdueInvoiceCount)} <span className="text-xs font-normal text-rose-600">dòng trễ</span></p>
-          <p className="mt-1 text-[11px] text-slate-500">Chưa HĐ: {formatVND(totalUninvoicedAmount)} đ</p>
+        <div className="rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm">
+          <p className="text-xs font-semibold text-sand-ink">Chậm xuất HĐ (&gt; 5 ngày)</p>
+          <p className="mt-2 text-2xl font-bold text-sand-ink">{formatNumber(overdueInvoiceCount)} <span className="text-xs font-normal text-rose-600">dòng trễ</span></p>
+          <p className="mt-1 text-[11px] text-sand-muted">Chưa HĐ: {formatVND(totalUninvoicedAmount)} đ</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold text-slate-700">Công nợ quá hạn</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{formatNumber(overdueDebtCount)} <span className="text-xs font-normal text-rose-600">khoản</span></p>
-          <p className="mt-1 text-[11px] text-slate-500">Nợ quá hạn: {formatVND(totalOverdueDebtAmount)} đ</p>
+        <div className="rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm">
+          <p className="text-xs font-semibold text-sand-ink">Công nợ quá hạn</p>
+          <p className="mt-2 text-2xl font-bold text-sand-ink">{formatNumber(overdueDebtCount)} <span className="text-xs font-normal text-rose-600">khoản</span></p>
+          <p className="mt-1 text-[11px] text-sand-muted">Nợ quá hạn: {formatVND(totalOverdueDebtAmount)} đ</p>
         </div>
       </div>
 
       {/* THANH BỘ LỌC ĐIỀU HÀNH */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm">
         <form method="GET" className="grid gap-4 md:grid-cols-12 items-end">
           {/* Lọc theo Tín hiệu Đèn */}
           <div className="md:col-span-5">
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <span className="block text-xs font-semibold text-sand-ink mb-1.5">
               Tín hiệu kiểm soát
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -171,11 +171,11 @@ export default async function AuditCenterPage({
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                       isActive
                         ? (tab.activeCls ?? "bg-slate-900 text-white border-slate-900 shadow-sm")
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border-sand-border bg-sand-card text-sand-ink hover:bg-sand"
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className={`text-[10px] font-semibold px-1 rounded ${isActive ? "bg-white/20" : "bg-slate-100 text-slate-600"}`}>
+                    <span className={`text-[10px] font-semibold px-1 rounded ${isActive ? "bg-sand-card/20" : "bg-sand-soft text-sand-muted"}`}>
                       {tab.count}
                     </span>
                   </Link>
@@ -186,14 +186,14 @@ export default async function AuditCenterPage({
 
           {/* Lọc theo Đối tác */}
           <div className="md:col-span-4">
-            <label htmlFor="partner-select" className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label htmlFor="partner-select" className="block text-xs font-semibold text-sand-ink mb-1.5">
               Đối tác / Gara
             </label>
             <select
               id="partner-select"
               name="partner"
               defaultValue={partnerId}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-sand-border bg-sand-card px-3 py-2 text-xs focus:border-sand-brand focus:outline-none"
             >
               <option value="">— Tất cả đối tác ({partners.length}) —</option>
               {partners.map((p) => (
@@ -206,14 +206,14 @@ export default async function AuditCenterPage({
 
           {/* Lọc theo Thời gian */}
           <div className="md:col-span-3">
-            <label htmlFor="period-select" className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label htmlFor="period-select" className="block text-xs font-semibold text-sand-ink mb-1.5">
               3. Khung thời gian
             </label>
             <select
               id="period-select"
               name="period"
               defaultValue={period}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-md border border-sand-border bg-sand-card px-3 py-2 text-xs focus:border-sand-brand focus:outline-none"
             >
               <option value="7d">7 ngày gần nhất</option>
               <option value="30d">30 ngày gần nhất (Khuyên dùng)</option>
@@ -237,17 +237,17 @@ export default async function AuditCenterPage({
       </div>
 
       {/* MA TRẬN ĐỐI SOÁT 3 BÊN */}
-      <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-lg border border-sand-border bg-sand-card shadow-sm overflow-hidden">
+        <div className="border-b border-sand-soft bg-sand/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-sand-ink">
               Bảng So Khớp 3 Chiều Chi Tiết
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-sand-muted">
               Đang hiển thị {formatNumber(rows.length)} dòng giao dịch
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-3 text-xs text-sand-muted">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-rose-500" />
               Đỏ: Lệch/Trễ HĐ &gt; 5 ngày/Quá hạn nợ
@@ -265,7 +265,7 @@ export default async function AuditCenterPage({
 
         <TableWrap>
           <thead>
-            <tr className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+            <tr className="bg-sand text-[11px] font-bold text-sand-muted uppercase tracking-wider border-b border-sand-border">
               <th className={`${thCls} w-24`}>Tín hiệu</th>
               <th className={`${thCls} min-w-[180px]`}>1. Kho & Thực tế Giao</th>
               <th className={`${thCls} min-w-[220px]`}>2. Doanh số & Giá trị</th>
@@ -275,10 +275,10 @@ export default async function AuditCenterPage({
               <th className={`${thCls} min-w-[220px]`}>Kết luận kiểm soát</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-xs">
+          <tbody className="divide-y divide-sand-soft text-xs">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-400">
+                <td colSpan={7} className="py-12 text-center text-sand-muted">
                   Không tìm thấy giao dịch nào phù hợp với bộ lọc hiện tại.
                 </td>
               </tr>
@@ -295,7 +295,7 @@ export default async function AuditCenterPage({
                         ? "bg-rose-50/40 hover:bg-rose-50/70"
                         : isAmber
                         ? "bg-amber-50/30 hover:bg-amber-50/60"
-                        : "hover:bg-slate-50/80"
+                        : "hover:bg-sand/80"
                     }`}
                   >
                     {/* Tín hiệu */}
@@ -315,47 +315,47 @@ export default async function AuditCenterPage({
 
                     {/* Bên 1: Kho & Giao nhận */}
                     <td className={`${tdCls} align-top`}>
-                      <div className="font-semibold text-slate-800">
+                      <div className="font-semibold text-sand-ink">
                         {r.physicalDocCode}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-sand-muted">
                         Ngày: {formatDate(r.physicalDate)}
                       </div>
-                      <div className="mt-1 font-mono font-medium text-slate-700">
+                      <div className="mt-1 font-mono font-medium text-sand-ink">
                         SL thực xuất: {formatNumber(r.physicalQty)} cái
                       </div>
-                      <span className="mt-0.5 inline-block text-[10px] text-slate-400">
+                      <span className="mt-0.5 inline-block text-[10px] text-sand-muted">
                         {r.physicalKind}
                       </span>
                     </td>
 
                     {/* Bên 2: Doanh số & Hàng hoá */}
                     <td className={`${tdCls} align-top`}>
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                      <div className="flex items-center gap-1.5 font-semibold text-sand-ink">
                         <span className="font-mono">{r.salesDocCode}</span>
-                        <span className="rounded bg-slate-100 px-1 py-0.5 text-[10px] text-slate-600">
+                        <span className="rounded bg-sand-soft px-1 py-0.5 text-[10px] text-sand-muted">
                           {r.salesDocKind}
                         </span>
                       </div>
-                      <div className="text-slate-700 font-medium">{r.partnerName}</div>
-                      <div className="mt-1 text-slate-600">
-                        <span className="font-mono text-slate-900 font-semibold">{r.productSku}</span> — {r.productName}
+                      <div className="text-sand-ink font-medium">{r.partnerName}</div>
+                      <div className="mt-1 text-sand-muted">
+                        <span className="font-mono text-sand-ink font-semibold">{r.productSku}</span> — {r.productName}
                       </div>
-                      <div className="text-[11px] text-slate-400">Lô: {r.batchCode}</div>
-                      <div className="mt-1 font-semibold text-slate-900">
+                      <div className="text-[11px] text-sand-muted">Lô: {r.batchCode}</div>
+                      <div className="mt-1 font-semibold text-sand-ink">
                         {formatNumber(r.qty)} × {formatVND(r.unitPrice)} = {formatVND(r.lineTotal)} đ
                       </div>
                     </td>
 
                     {/* Giá bán vs Giá vốn */}
                     <td className={`${tdCls} align-top`}>
-                      <div className="text-slate-600">
+                      <div className="text-sand-muted">
                         Vốn: <span className="font-mono font-medium">{formatVND(r.unitCost)} đ</span>
                       </div>
-                      <div className="text-slate-600">
+                      <div className="text-sand-muted">
                         Bán: <span className="font-mono font-medium">{formatVND(r.unitPrice)} đ</span>
                       </div>
-                      <div className="mt-1 border-t border-slate-200/80 pt-1">
+                      <div className="mt-1 border-t border-sand-border/80 pt-1">
                         <span
                           className={`font-semibold ${
                             r.grossProfit >= 0 ? "text-emerald-700" : "text-rose-700"
@@ -363,7 +363,7 @@ export default async function AuditCenterPage({
                         >
                           Lãi: {formatVND(r.grossProfit)} đ
                         </span>
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-[10px] text-sand-muted">
                           Margin: {r.marginPercent}%
                         </span>
                       </div>
@@ -386,12 +386,12 @@ export default async function AuditCenterPage({
                       </div>
                       {r.invoiceStatus === "ISSUED" ? (
                         <div className="space-y-0.5 text-[11px]">
-                          <div>Số HĐ: <span className="font-mono font-bold text-slate-800">{r.invoiceNo}</span></div>
+                          <div>Số HĐ: <span className="font-mono font-bold text-sand-ink">{r.invoiceNo}</span></div>
                           <div>Ký hiệu: <span className="font-mono">{r.invoiceSymbol}</span></div>
-                          <div className="text-slate-400">{r.invoiceDate}</div>
+                          <div className="text-sand-muted">{r.invoiceDate}</div>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-sand-muted">
                           Chưa có hoá đơn GTGT cho dòng này.
                         </div>
                       )}
@@ -408,7 +408,7 @@ export default async function AuditCenterPage({
                               ? "bg-rose-100 text-rose-800"
                               : r.debtStatus === "PENDING_PAYMENT"
                               ? "bg-amber-100 text-amber-800"
-                              : "bg-slate-100 text-slate-700"
+                              : "bg-sand-soft text-sand-ink"
                           }`}
                         >
                           {r.debtStatusLabel}
@@ -418,7 +418,7 @@ export default async function AuditCenterPage({
                         <div className="space-y-0.5 text-[11px]">
                           <div>Còn nợ: <span className="font-bold text-rose-600">{formatVND(r.remainingAmount)} đ</span></div>
                           {r.debtDueDate && (
-                            <div className="text-slate-500">Hạn: {formatDate(r.debtDueDate)}</div>
+                            <div className="text-sand-muted">Hạn: {formatDate(r.debtDueDate)}</div>
                           )}
                         </div>
                       )}

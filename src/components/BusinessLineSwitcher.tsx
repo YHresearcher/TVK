@@ -27,8 +27,8 @@ export default function BusinessLineSwitcher({
 }) {
   if (context.mode === "NONE") {
     return (
-      <div className="border-b border-slate-200 px-5 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+      <div className="border-b border-sand-border px-5 py-3">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-sand-muted">
           Ngành hàng
         </p>
         <p className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs font-medium text-amber-800">
@@ -42,11 +42,11 @@ export default function BusinessLineSwitcher({
     const label =
       context.code ? BUSINESS_LINE_LABELS[context.code] : "—";
     return (
-      <div className="border-b border-slate-200 px-5 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+      <div className="border-b border-sand-border px-5 py-3">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-sand-muted">
           Ngành hàng
         </p>
-        <p className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-medium text-slate-900">
+        <p className="mt-1 rounded-md border border-sand-border bg-sand px-2 py-1.5 text-xs font-medium text-sand-ink">
           {label}
         </p>
       </div>
@@ -54,10 +54,10 @@ export default function BusinessLineSwitcher({
   }
 
   return (
-    <div className="border-b border-slate-200 px-5 py-3">
+    <div className="border-b border-sand-border px-5 py-3">
       <label
         htmlFor="business-line-switcher"
-        className="text-[11px] font-bold uppercase tracking-wider text-slate-600"
+        className="text-[11px] font-bold uppercase tracking-wider text-sand-muted"
       >
         Ngành hàng
       </label>
@@ -67,7 +67,7 @@ export default function BusinessLineSwitcher({
           name="business_line"
           defaultValue={context.mode === "ALL" ? "ALL" : context.code ?? "ALL"}
           onChange={(e) => e.currentTarget.form?.requestSubmit()}
-          className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-slate-900"
+          className="w-full rounded-md border border-sand-border bg-sand px-2 py-2 text-sm text-sand-ink"
         >
           <option value="ALL">Toàn doanh nghiệp</option>
           {context.lines.map((line) => (

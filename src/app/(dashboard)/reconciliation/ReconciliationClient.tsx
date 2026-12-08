@@ -360,7 +360,7 @@ export default function ReconciliationClient({
           <span>{actionMessage.text}</span>
           <button
             onClick={() => setActionMessage(null)}
-            className="text-stone-400 hover:text-stone-700 ml-2"
+            className="text-sand-muted hover:text-sand-ink ml-2"
           >
             ✕
           </button>
@@ -368,10 +368,10 @@ export default function ReconciliationClient({
       )}
 
       {/* TOP HEADER & CONTROLS */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-sand-card p-5 rounded-xl border border-sand-border shadow-sm">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold text-stone-900 tracking-tight">
+            <h1 className="text-xl font-bold text-sand-ink tracking-tight">
               Trung Tâm Đối Chiếu Kế Toán 2 Tầng & Chốt Kỳ
             </h1>
             {period && (
@@ -380,7 +380,7 @@ export default function ReconciliationClient({
                   period.status === "RECONCILED"
                     ? "bg-purple-100 text-purple-800 border border-purple-200"
                     : period.status === "LOCKED"
-                    ? "bg-stone-200 text-stone-800"
+                    ? "bg-sand-border text-sand-ink"
                     : "bg-blue-100 text-blue-800 border border-blue-200"
                 }`}
               >
@@ -388,7 +388,7 @@ export default function ReconciliationClient({
               </span>
             )}
           </div>
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-sand-muted mt-1">
             Đối soát độc lập 2 tầng: Số liệu thực tế vận hành TVK ↔ Số liệu Kế toán thuế / Bảng cân đối ngoài
           </p>
         </div>
@@ -398,7 +398,7 @@ export default function ReconciliationClient({
           {canEdit && (
             <button
               onClick={() => setIsImportModalOpen(true)}
-              className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg border border-sand-border text-xs font-semibold text-sand-ink hover:bg-sand-card transition flex items-center gap-1.5"
             >
               <span>📥</span> Import Excel
             </button>
@@ -406,14 +406,14 @@ export default function ReconciliationClient({
 
           <button
             onClick={handleDownloadTemplate}
-            className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg border border-sand-border text-xs font-semibold text-sand-ink hover:bg-sand-card transition flex items-center gap-1.5"
           >
             <span>📄</span> File mẫu
           </button>
 
           <button
             onClick={handleExportExcel}
-            className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg border border-sand-border text-xs font-semibold text-sand-ink hover:bg-sand-card transition flex items-center gap-1.5"
           >
             <span>📊</span> Xuất biên bản .xlsx
           </button>
@@ -442,16 +442,16 @@ export default function ReconciliationClient({
       </div>
 
       {/* PERIOD SELECTOR & SYNC BAR */}
-      <div className="bg-stone-50 p-4 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-sand-card p-4 rounded-xl border border-sand-border flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-bold text-stone-700">Chọn kỳ đối chiếu:</span>
+          <span className="font-bold text-sand-ink">Chọn kỳ đối chiếu:</span>
 
           {/* Type selector */}
-          <div className="inline-flex rounded-lg border border-stone-300 bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-sand-border bg-sand-card p-0.5">
             <button
               onClick={() => handleSelectPeriod("MONTH")}
               className={`px-3 py-1 rounded-md font-medium transition ${
-                periodType === "MONTH" ? "bg-stone-900 text-white shadow-sm" : "text-stone-600 hover:text-stone-900"
+                periodType === "MONTH" ? "bg-sand-brand text-white shadow-sm" : "text-sand-muted hover:text-sand-ink"
               }`}
             >
               Theo Tháng
@@ -459,7 +459,7 @@ export default function ReconciliationClient({
             <button
               onClick={() => handleSelectPeriod("WEEK")}
               className={`px-3 py-1 rounded-md font-medium transition ${
-                periodType === "WEEK" ? "bg-stone-900 text-white shadow-sm" : "text-stone-600 hover:text-stone-900"
+                periodType === "WEEK" ? "bg-sand-brand text-white shadow-sm" : "text-sand-muted hover:text-sand-ink"
               }`}
             >
               Theo Tuần
@@ -467,7 +467,7 @@ export default function ReconciliationClient({
             <button
               onClick={() => handleSelectPeriod("CUSTOM")}
               className={`px-3 py-1 rounded-md font-medium transition ${
-                periodType === "CUSTOM" ? "bg-stone-900 text-white shadow-sm" : "text-stone-600 hover:text-stone-900"
+                periodType === "CUSTOM" ? "bg-sand-brand text-white shadow-sm" : "text-sand-muted hover:text-sand-ink"
               }`}
             >
               Tuỳ chọn ngày
@@ -479,7 +479,7 @@ export default function ReconciliationClient({
             <select
               value={selectedMonth}
               onChange={(e) => handleSelectPeriod("MONTH", e.target.value)}
-              className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold text-stone-800 shadow-sm"
+              className="rounded-lg border border-sand-border bg-sand-card px-3 py-1.5 font-semibold text-sand-ink shadow-sm"
             >
               <option value="2026-09">Tháng 09/2026 (Khối mẫu Q3)</option>
               <option value="2026-10">Tháng 10/2026 (Kỳ kiểm chứng chính)</option>
@@ -504,21 +504,21 @@ export default function ReconciliationClient({
 
           {/* Date Range picker */}
           {(periodType === "CUSTOM" || periodType === "WEEK") && (
-            <div className="flex items-center gap-1.5 bg-white border border-stone-300 px-2 py-1 rounded-lg">
+            <div className="flex items-center gap-1.5 bg-sand-card border border-sand-border px-2 py-1 rounded-lg">
               <DateInput
                 value={customFrom}
                 onChange={setCustomFrom}
-                className="text-stone-800 text-xs border-none focus:outline-none"
+                className="text-sand-ink text-xs border-none focus:outline-none"
               />
-              <span className="text-stone-400">→</span>
+              <span className="text-sand-muted">→</span>
               <DateInput
                 value={customTo}
                 onChange={setCustomTo}
-                className="text-stone-800 text-xs border-none focus:outline-none"
+                className="text-sand-ink text-xs border-none focus:outline-none"
               />
               <button
                 onClick={() => handleSelectPeriod(periodType, undefined, customFrom, customTo)}
-                className="ml-1 px-2 py-0.5 bg-blue-600 text-white rounded text-[11px] font-semibold hover:bg-blue-700"
+                className="ml-1 px-2 py-0.5 bg-sand-brand text-white rounded text-[11px] font-semibold hover:bg-sand-brandHover"
               >
                 Áp dụng
               </button>
@@ -532,7 +532,7 @@ export default function ReconciliationClient({
             <button
               disabled={syncing || isPending}
               onClick={handleSyncTVK}
-              className="px-3 py-1.5 rounded-lg bg-white border border-stone-300 hover:border-blue-500 text-stone-700 hover:text-blue-600 font-semibold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg bg-sand-card border border-sand-border hover:border-blue-500 text-sand-ink hover:text-blue-600 font-semibold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
             >
               <svg
                 className={`w-3.5 h-3.5 ${syncing || isPending ? "animate-spin text-blue-600" : ""}`}
@@ -556,21 +556,21 @@ export default function ReconciliationClient({
       {/* KPI SUMMARY CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         {/* Tổng TVK */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Tổng số TVK</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Tổng số TVK</span>
           <span className="text-sm font-bold text-blue-700 font-mono mt-1 block">
             {fmt(totalTvk)} đ
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Tự động tính từ sổ TVK</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Tự động tính từ sổ TVK</span>
         </div>
 
         {/* Tổng Kế toán */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Tổng Kế toán</span>
-          <span className="text-sm font-bold text-stone-900 font-mono mt-1 block">
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Tổng Kế toán</span>
+          <span className="text-sm font-bold text-sand-ink font-mono mt-1 block">
             {fmt(totalAcc)} đ
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Kế toán nhập / import</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Kế toán nhập / import</span>
         </div>
 
         {/* Chênh lệch ròng */}
@@ -581,7 +581,7 @@ export default function ReconciliationClient({
               : "bg-rose-50/60 border-rose-200"
           }`}
         >
-          <span className="text-[11px] font-medium text-stone-600 block">Chênh lệch ròng</span>
+          <span className="text-[11px] font-medium text-sand-muted block">Chênh lệch ròng</span>
           <span
             className={`text-sm font-bold font-mono mt-1 block ${
               Math.abs(netDiff) < 0.01 ? "text-emerald-700" : "text-rose-700"
@@ -600,52 +600,52 @@ export default function ReconciliationClient({
         </div>
 
         {/* Đã khớp */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Đã khớp (MATCHED)</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Đã khớp (MATCHED)</span>
           <span className="text-lg font-bold text-emerald-600 mt-1 block font-mono">
             {matchedCount}
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Khoản mục = 0đ</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Khoản mục = 0đ</span>
         </div>
 
         {/* Chờ giải trình */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Chờ giải trình</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Chờ giải trình</span>
           <span
             className={`text-lg font-bold mt-1 block font-mono ${
-              pendingCount > 0 ? "text-rose-600" : "text-stone-400"
+              pendingCount > 0 ? "text-rose-600" : "text-sand-muted"
             }`}
           >
             {pendingCount}
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Chưa phân loại lệch</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Chưa phân loại lệch</span>
         </div>
 
         {/* Lệch hợp lệ */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Lệch hợp lệ</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Lệch hợp lệ</span>
           <span className="text-lg font-bold text-amber-600 mt-1 block font-mono">
             {validTaxCount}
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Thuế vs Ký gửi nội bộ</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Thuế vs Ký gửi nội bộ</span>
         </div>
 
         {/* Lỗi bên KT */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Lỗi Kế toán</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Lỗi Kế toán</span>
           <span className="text-lg font-bold text-purple-600 mt-1 block font-mono">
             {accErrorCount}
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Sót phiếu/nhầm nợ</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Sót phiếu/nhầm nợ</span>
         </div>
 
         {/* Lỗi bên TVK */}
-        <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
-          <span className="text-[11px] font-medium text-stone-500 block">Lỗi bên TVK</span>
+        <div className="bg-sand-card p-3.5 rounded-xl border border-sand-border shadow-sm">
+          <span className="text-[11px] font-medium text-sand-muted block">Lỗi bên TVK</span>
           <span className="text-lg font-bold text-orange-600 mt-1 block font-mono">
             {tvkErrorCount}
           </span>
-          <span className="text-[10px] text-stone-400 block mt-0.5">Kho nhập trùng/quên</span>
+          <span className="text-[10px] text-sand-muted block mt-0.5">Kho nhập trùng/quên</span>
         </div>
       </div>
 
@@ -666,27 +666,27 @@ export default function ReconciliationClient({
           return (
             <div
               key={group.key}
-              className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden"
+              className="bg-sand-card rounded-xl border border-sand-border shadow-sm overflow-hidden"
             >
               {/* Group Header */}
-              <div className="bg-stone-50/80 px-5 py-3.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-sand-card/80 px-5 py-3.5 border-b border-sand-border flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span className={`w-2.5 h-2.5 rounded-full ${group.dotColor}`} />
-                  <h3 className="font-bold text-sm text-stone-900">{group.title}</h3>
-                  <span className="text-xs text-stone-400 font-mono">({groupEntries.length} mục)</span>
+                  <h3 className="font-bold text-sm text-sand-ink">{group.title}</h3>
+                  <span className="text-xs text-sand-muted font-mono">({groupEntries.length} mục)</span>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs font-mono">
                   <div>
-                    <span className="text-stone-400 mr-1.5 font-sans">TVK:</span>
+                    <span className="text-sand-muted mr-1.5 font-sans">TVK:</span>
                     <span className="font-semibold text-blue-700">{fmt(groupTvk)} đ</span>
                   </div>
                   <div>
-                    <span className="text-stone-400 mr-1.5 font-sans">Kế toán:</span>
-                    <span className="font-semibold text-stone-800">{fmt(groupAcc)} đ</span>
+                    <span className="text-sand-muted mr-1.5 font-sans">Kế toán:</span>
+                    <span className="font-semibold text-sand-ink">{fmt(groupAcc)} đ</span>
                   </div>
                   <div>
-                    <span className="text-stone-400 mr-1.5 font-sans">Lệch:</span>
+                    <span className="text-sand-muted mr-1.5 font-sans">Lệch:</span>
                     <span
                       className={`font-bold ${
                         Math.abs(groupDiff) < 0.01 ? "text-emerald-600" : "text-rose-600"
@@ -702,7 +702,7 @@ export default function ReconciliationClient({
               {/* Group Table */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-stone-100/60 text-stone-600 font-semibold border-b border-stone-200">
+                  <thead className="bg-sand-soft/60 text-sand-muted font-semibold border-b border-sand-border">
                     <tr>
                       <th className="py-2.5 px-4 w-52">Khoản mục / Đối tượng</th>
                       <th className="py-2.5 px-4 text-right w-40">Số TVK (đ)</th>
@@ -713,10 +713,10 @@ export default function ReconciliationClient({
                       <th className="py-2.5 px-4 text-center w-28">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-sand-soft">
                     {groupEntries.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="text-center py-6 text-stone-400 text-xs">
+                        <td colSpan={7} className="text-center py-6 text-sand-muted text-xs">
                           Chưa có khoản mục phát sinh trong kỳ đối chiếu này.
                         </td>
                       </tr>
@@ -732,23 +732,23 @@ export default function ReconciliationClient({
                             key={entry.id}
                             className={`hover:bg-blue-50/30 transition ${
                               isConsignedRef
-                                ? "bg-stone-50/70 text-stone-600 italic"
+                                ? "bg-sand-card/70 text-sand-muted italic"
                                 : isRevTotal
-                                ? "bg-stone-50 font-bold"
+                                ? "bg-sand-card font-bold"
                                 : ""
                             }`}
                           >
                             {/* Tên khoản mục */}
                             <td className="py-3 px-4">
-                              <span className="font-semibold text-stone-900 block">
+                              <span className="font-semibold text-sand-ink block">
                                 {entry.item_name}
                               </span>
                               {entry.item_subtext && (
-                                <span className="text-[11px] text-stone-500 block mt-0.5">
+                                <span className="text-[11px] text-sand-muted block mt-0.5">
                                   {entry.item_subtext}
                                 </span>
                               )}
-                              <span className="text-[10px] font-mono text-stone-400">
+                              <span className="text-[10px] font-mono text-sand-muted">
                                 {entry.item_key}
                               </span>
                             </td>
@@ -771,11 +771,11 @@ export default function ReconciliationClient({
                                         handleUpdateEntry(entry.id, { accountingAmount: val });
                                       }
                                     }}
-                                    className="w-36 text-right px-2 py-1 rounded border border-stone-300 font-mono font-medium text-stone-900 focus:outline-none focus:ring-1 focus:ring-blue-500 text-xs"
+                                    className="w-36 text-right px-2 py-1 rounded border border-sand-border font-mono font-medium text-sand-ink focus:outline-none focus:ring-1 focus:ring-sand-brand text-xs"
                                   />
                                 </div>
                               ) : (
-                                <span className="font-mono font-medium text-stone-800">
+                                <span className="font-mono font-medium text-sand-ink">
                                   {fmt(entry.accounting_amount)}
                                 </span>
                               )}
@@ -807,7 +807,7 @@ export default function ReconciliationClient({
                                   }
                                   className={`text-[11px] font-semibold px-2 py-1 rounded-md border text-center ${
                                     DISCREPANCY_OPTIONS.find((o) => o.value === entry.discrepancy_status)?.color ||
-                                    "border-stone-300"
+                                    "border-sand-border"
                                   }`}
                                 >
                                   {DISCREPANCY_OPTIONS.map((opt) => (
@@ -820,7 +820,7 @@ export default function ReconciliationClient({
                                 <span
                                   className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${
                                     DISCREPANCY_OPTIONS.find((o) => o.value === entry.discrepancy_status)?.color ||
-                                    "border-stone-300"
+                                    "border-sand-border"
                                   }`}
                                 >
                                   {DISCREPANCY_OPTIONS.find((o) => o.value === entry.discrepancy_status)?.label ||
@@ -842,10 +842,10 @@ export default function ReconciliationClient({
                                       handleUpdateEntry(entry.id, { explanationNote: text || null });
                                     }
                                   }}
-                                  className="w-full px-2 py-1 rounded border border-stone-200 text-xs text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  className="w-full px-2 py-1 rounded border border-sand-border text-xs text-sand-ink placeholder-sand-muted focus:outline-none focus:ring-1 focus:ring-sand-brand"
                                 />
                               ) : (
-                                <span className="text-stone-600 text-xs italic">
+                                <span className="text-sand-muted text-xs italic">
                                   {entry.explanation_note || "-"}
                                 </span>
                               )}
@@ -855,7 +855,7 @@ export default function ReconciliationClient({
                             <td className="py-3 px-4 text-center">
                               <button
                                 onClick={() => setActiveDrillDown(entry)}
-                                className="px-2.5 py-1 rounded-md bg-stone-100 hover:bg-blue-100 hover:text-blue-800 text-stone-700 font-semibold text-[11px] transition"
+                                className="px-2.5 py-1 rounded-md bg-sand-soft hover:bg-blue-100 hover:text-blue-800 text-sand-ink font-semibold text-[11px] transition"
                                 title="Xem danh sách chứng từ và giao dịch gốc"
                               >
                                 Chi tiết
@@ -917,18 +917,18 @@ export default function ReconciliationClient({
       {/* CREATE SNAPSHOT CONFIRMATION MODAL (OWNER ONLY) */}
       {isCreateSnapshotOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-xl bg-white shadow-2xl p-6 border border-stone-200 space-y-4">
-            <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+          <div className="w-full max-w-md rounded-xl bg-sand-card shadow-2xl p-6 border border-sand-border space-y-4">
+            <h3 className="text-lg font-bold text-sand-ink flex items-center gap-2">
               <span>💾</span> Xác Nhận Lưu Bản Chốt Kỳ (Snapshot)
             </h3>
-            <p className="text-xs text-stone-600 leading-relaxed">
+            <p className="text-xs text-sand-muted leading-relaxed">
               Hệ thống sẽ đóng băng toàn bộ số liệu 5 nhóm tại thời điểm này thành một bản lưu lịch sử bất biến.
               Các chứng từ vận hành hàng ngày của TVK <strong>không bị khoá cứng</strong>, vẫn có thể bán hàng và xuất kho bình thường.
             </p>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-stone-700 font-medium mb-1">
+                <label className="block text-sand-ink font-medium mb-1">
                   Tên bản chốt kỳ:
                 </label>
                 <input
@@ -936,12 +936,12 @@ export default function ReconciliationClient({
                   value={snapshotName}
                   onChange={(e) => setSnapshotName(e.target.value)}
                   placeholder="Ví dụ: Tháng 10/2026 - Bản chốt số 1"
-                  className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-lg border border-sand-border text-xs focus:outline-none focus:ring-1 focus:ring-sand-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-medium mb-1">
+                <label className="block text-sand-ink font-medium mb-1">
                   Ghi chú chốt kỳ:
                 </label>
                 <textarea
@@ -949,7 +949,7 @@ export default function ReconciliationClient({
                   onChange={(e) => setSnapshotNote(e.target.value)}
                   placeholder="Ghi chú nội dung chốt với kế toán thuế hoặc giải trình chính..."
                   rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-lg border border-sand-border text-xs focus:outline-none focus:ring-1 focus:ring-sand-brand"
                 />
               </div>
             </div>
@@ -958,7 +958,7 @@ export default function ReconciliationClient({
               <button
                 type="button"
                 onClick={() => setIsCreateSnapshotOpen(false)}
-                className="px-4 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                className="px-4 py-2 rounded-lg border border-sand-border text-xs font-semibold text-sand-ink hover:bg-sand-card"
               >
                 Huỷ
               </button>

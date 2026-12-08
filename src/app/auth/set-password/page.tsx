@@ -102,10 +102,10 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-100 px-4">
-      <div className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-8 shadow-xl">
-        <h1 className="text-2xl font-bold text-stone-900">TVK</h1>
-        <p className="mt-1 text-sm text-stone-500">Tân Vạn Khang · Đặt mật khẩu</p>
+    <div className="flex min-h-screen items-center justify-center bg-sand-soft px-4">
+      <div className="w-full max-w-sm rounded-xl border border-sand-border bg-sand-card p-8 shadow-xl">
+        <h1 className="text-2xl font-bold text-sand-ink">TVK</h1>
+        <p className="mt-1 text-sm text-sand-muted">Tân Vạn Khang · Đặt mật khẩu</p>
 
         {!configured || phase === "invalid" ? (
           <div className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
@@ -117,7 +117,7 @@ export default function SetPasswordPage() {
             </Link>
           </div>
         ) : phase === "checking" ? (
-          <p className="mt-6 text-sm text-slate-500">Đang xác minh liên kết…</p>
+          <p className="mt-6 text-sm text-sand-muted">Đang xác minh liên kết…</p>
         ) : (
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div>

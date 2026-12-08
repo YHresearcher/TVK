@@ -30,9 +30,9 @@ export default function HelpButton({ role }: { role: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+        className="inline-flex items-center gap-2 rounded-md border border-sand-border bg-sand-card px-3 py-1.5 text-sm font-medium text-sand-ink shadow-sm hover:bg-sand"
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sand-brand text-xs font-bold text-white">
           ?
         </span>
         Trợ giúp
@@ -44,18 +44,18 @@ export default function HelpButton({ role }: { role: string }) {
           onClick={() => setOpen(false)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-sand-card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-sand-ink">
                 Trợ giúp — hướng dẫn cho vai trò {roleLabel}
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng trợ giúp"
-                className="rounded-md px-2 py-1 text-lg leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md px-2 py-1 text-lg leading-none text-sand-muted hover:bg-sand-soft hover:text-sand-ink"
               >
                 ✕
               </button>
@@ -64,10 +64,10 @@ export default function HelpButton({ role }: { role: string }) {
             <div className="mt-4 space-y-6">
               {sections.map((s) => (
                 <section key={s.id}>
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800">
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-sand-ink">
                     {s.title}
                   </h3>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600">
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-sand-muted">
                     {s.points.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -75,7 +75,7 @@ export default function HelpButton({ role }: { role: string }) {
                 </section>
               ))}
               {sections.length === 0 && (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-sand-muted">
                   Chưa có nội dung trợ giúp cho vai trò này.
                 </p>
               )}

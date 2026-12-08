@@ -35,7 +35,7 @@ export default function PartnerStatsDialog({ partners }: { partners: PartnerStat
     <div>
       <p className={labelCls}>Chọn đối tác</p>
       {partners.length === 0 ? (
-        <p className="text-sm text-slate-500">Chưa có đối tác.</p>
+        <p className="text-sm text-sand-muted">Chưa có đối tác.</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {partners.map((p) => {
@@ -49,7 +49,7 @@ export default function PartnerStatsDialog({ partners }: { partners: PartnerStat
                 className={
                   active
                     ? "rounded-full border border-blue-600 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700"
-                    : "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:border-blue-500 hover:text-blue-700"
+                    : "rounded-full border border-sand-border bg-sand-card px-3 py-1.5 text-sm text-sand-ink hover:border-blue-500 hover:text-blue-700"
                 }
               >
                 {p.name}
@@ -68,33 +68,33 @@ export default function PartnerStatsDialog({ partners }: { partners: PartnerStat
             role="dialog"
             aria-modal="true"
             aria-label={`Thống kê ${selected.name}`}
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl bg-sand-card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">
-              <h2 className="text-base font-semibold text-slate-900">{selected.name}</h2>
+              <h2 className="text-base font-semibold text-sand-ink">{selected.name}</h2>
               <button
                 type="button"
                 aria-label="Đóng"
                 autoFocus
                 onClick={() => setSelectedId("")}
-                className="rounded-md px-2 py-1 text-lg leading-none text-slate-500 hover:bg-slate-100"
+                className="rounded-md px-2 py-1 text-lg leading-none text-sand-muted hover:bg-sand-soft"
               >
                 ×
               </button>
             </div>
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-sand-soft">
               {rows.map((r) => (
                 <div key={r.label} className="flex items-baseline justify-between gap-4 py-2.5">
                   <div>
-                    <dt className="text-sm font-medium text-slate-800">{r.label}</dt>
-                    <dd className="text-xs text-slate-500">{r.sub}</dd>
+                    <dt className="text-sm font-medium text-sand-ink">{r.label}</dt>
+                    <dd className="text-xs text-sand-muted">{r.sub}</dd>
                   </div>
-                  <dd className="text-base font-semibold text-slate-900">{r.value}</dd>
+                  <dd className="text-base font-semibold text-sand-ink">{r.value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 border-t border-slate-100 pt-4 text-sm">
+            <p className="mt-4 border-t border-sand-soft pt-4 text-sm">
               <Link
                 href={`/partners/${selected.id}`}
                 className="font-medium text-blue-700 hover:underline"

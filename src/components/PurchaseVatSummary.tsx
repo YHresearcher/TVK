@@ -44,14 +44,14 @@ export default function PurchaseVatSummary() {
 
   const fmt = (n: number) => n.toLocaleString("vi-VN");
   return (
-    <div data-purchase-vat-summary className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+    <div data-purchase-vat-summary className="rounded-md border border-sand-border bg-sand px-3 py-2 text-sm text-sand-ink">
       <p className="font-medium">Tóm tắt hoá đơn mua (giá vốn chưa VAT)</p>
       <p>
         Trước thuế: <strong>{fmt(totals.beforeTax)}đ</strong>
         {" · "}VAT {totals.rate}%: <strong>{fmt(totals.vat)}đ</strong>
         {" · "}Tổng phải trả: <strong>{fmt(totals.total)}đ</strong>
       </p>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-sand-muted">
         Đơn giá vốn nhập chưa VAT; khoản phải trả khi xác nhận = tổng đã gồm VAT.
       </p>
     </div>

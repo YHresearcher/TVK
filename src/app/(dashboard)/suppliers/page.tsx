@@ -31,7 +31,7 @@ export default async function SuppliersPage({
               <thead><tr><th className={thCls}>Tên</th><th className={thCls}>Điện thoại</th><th className={thCls}>Mã số thuế</th><th className={thCls}>Thanh toán sau bán (ngày)</th><th className={thCls}>Hạn trả tiền mua hàng (ngày)</th><th className={thCls}>Thời hạn trả hàng (ngày)</th><th className={thCls}>Ký gửi tiếp</th>{canEdit && <th className={thCls}>Thao tác</th>}</tr></thead>
               <tbody>
                 {suppliers.data.map((s) => (
-                  <tr key={s.id} className="border-t border-slate-100">
+                  <tr key={s.id} className="border-t border-sand-soft">
                     <td className={`${tdCls} font-medium`}>{s.name}</td>
                     <td className={tdCls}>{s.phone ?? "—"}</td>
                     <td className={tdCls}>{s.tax_code ?? "—"}</td>
@@ -71,14 +71,14 @@ export default async function SuppliersPage({
               <div><label className={labelCls}>Thời hạn trả hàng (ngày)</label><input name="consignment_return_days" type="number" defaultValue={editing?.consignment_return_days ?? 90} className={inputCls} /></div>
             </div>
             <div><label className={labelCls}>Hạn trả tiền mua hàng (ngày)</label><input name="purchase_pay_days" type="number" defaultValue={editing?.purchase_pay_days ?? 30} className={inputCls} /></div>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-sand-ink">
               <input type="checkbox" name="allow_sub_consignment" defaultChecked={editing?.allow_sub_consignment ?? false} className="h-4 w-4" />
               Cho phép gửi tiếp hàng ký gửi của nhà cung cấp này cho đối tác khác
             </label>
             <div><label className={labelCls}>Ghi chú</label><textarea name="notes" rows={2} defaultValue={editing?.notes ?? ""} className={inputCls} /></div>
             <SubmitButton className={`${btnCls} w-full`}>{editing ? "Lưu thay đổi" : "Tạo nhà cung cấp"}</SubmitButton>
             {editing && (
-              <Link href="/suppliers" className="block text-center text-sm font-medium text-slate-600 hover:underline">
+              <Link href="/suppliers" className="block text-center text-sm font-medium text-sand-muted hover:underline">
                 Huỷ — quay lại tạo mới
               </Link>
             )}

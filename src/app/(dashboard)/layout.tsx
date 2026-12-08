@@ -38,17 +38,17 @@ export default async function DashboardLayout({
       // Signed in but no profile row: show a clear dead end instead of
       // redirecting to /login, which would bounce straight back here.
       return (
-        <div className="flex min-h-screen items-center justify-center bg-stone-100 px-4">
-          <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-8 shadow-xl">
-            <h1 className="text-xl font-bold text-stone-900">Tài khoản chưa sẵn sàng</h1>
-            <p className="mt-2 text-sm text-stone-600">
+        <div className="flex min-h-screen items-center justify-center bg-sand-soft px-4">
+          <div className="w-full max-w-md rounded-xl border border-sand-border bg-sand-card p-8 shadow-xl">
+            <h1 className="text-xl font-bold text-sand-ink">Tài khoản chưa sẵn sàng</h1>
+            <p className="mt-2 text-sm text-sand-muted">
               Bạn đã đăng nhập, nhưng chưa có hồ sơ TVK nào gắn với tài khoản
               này. Hãy nhờ chủ cửa hàng tạo hồ sơ cho bạn (Cài đặt → Người dùng
               &amp; vai trò), rồi đăng nhập lại.
             </p>
             <form action={signOutAction} className="mt-5">
               <SubmitButton
-                className="w-full rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
+                className="w-full rounded-md bg-sand-brand px-4 py-2 text-sm font-medium text-white hover:bg-sand-brandHover"
               >
                 Đăng xuất
               </SubmitButton>

@@ -114,10 +114,10 @@ export default function AuditCenterClient({
           type="button"
           onClick={() => exportToExcel(rows, "TVK_Bang_doi_soat_3_ben")}
           disabled={exporting || rows.length === 0}
-          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-40 transition-colors"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-sand-border bg-sand-card px-3.5 py-1.5 text-xs font-semibold text-sand-ink shadow-sm hover:bg-sand disabled:opacity-40 transition-colors"
           title="Xuất các dòng đang hiển thị theo bộ lọc"
         >
-          <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="h-4 w-4 text-sand-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span>Xuất bảng đang xem ({rows.length}) (.xlsx)</span>

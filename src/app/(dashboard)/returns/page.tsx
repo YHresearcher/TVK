@@ -88,14 +88,14 @@ export default async function ReturnsPage({
               { name: "qty", label: "Số lượng", type: "number" },
               { name: "reason", label: "Lý do", type: "select", options: RETURN_REASONS.map((r) => ({ value: r, label: RETURN_REASON_LABELS[r] ?? r })) },
             ]} initialRows={1} />
-            <p className="text-xs text-slate-500">Vị trí được tự động xác định: khách trả vào kho TVK đầu tiên, đối tác trả thì hàng chuyển từ kho của đối tác về Kho TVK, trả nhà cung cấp xuất khỏi hệ thống từ Kho TVK.</p>
+            <p className="text-xs text-sand-muted">Vị trí được tự động xác định: khách trả vào kho TVK đầu tiên, đối tác trả thì hàng chuyển từ kho của đối tác về Kho TVK, trả nhà cung cấp xuất khỏi hệ thống từ Kho TVK.</p>
             <SubmitButton className={btnCls}>Tạo phiếu trả nháp</SubmitButton>
           </form>
         </Card>
         )}
 
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">Phiếu trả hàng</h2>
+          <h2 className="text-sm font-semibold text-sand-ink">Phiếu trả hàng</h2>
           {docs.data.length > 0 && <ExportExcelButton filename="phieu-tra-hang.xlsx" rows={returnRows} />}
         </div>
         {docs.data.length === 0 ? <EmptyState message="Chưa có phiếu trả hàng." /> : (
@@ -103,7 +103,7 @@ export default async function ReturnsPage({
             <thead><tr><th className={thCls}>Mã</th><th className={thCls}>Loại</th><th className={thCls}>Ngành</th><th className={thCls}>Bên liên quan</th><th className={thCls}>Ngày</th><th className={thCls}>Trạng thái</th><th className={thCls}></th></tr></thead>
             <tbody>
               {docs.data.map((d) => (
-                <tr key={d.id} className="border-t border-slate-100">
+                <tr key={d.id} className="border-t border-sand-soft">
                   <td className={`${tdCls} font-mono text-xs`}>{d.doc_code}</td>
                   <td className={tdCls}>{RETURN_KIND_LABELS[d.return_kind] ?? d.return_kind}</td>
                   <td className={tdCls}>{lineLabelById.get(d.business_line_id) ?? "—"}</td>
