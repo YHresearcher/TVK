@@ -25,7 +25,7 @@ export default function DownloadAlertsExcelButton({
         const XLSX = await import("xlsx");
         const rows = alerts.map((a) => ({
           "Thời gian": formatDate(a.time),
-          "Loại cảnh báo": a.level === "RED" ? "ĐỎ (Khẩn cấp)" : "VÀNG (Cảnh báo)",
+          "Loại cảnh báo": a.level === "RED" ? "ĐỎ (Khẩn cấp)" : a.level === "AMBER" ? "VÀNG (Cảnh báo)" : "XANH (Sắp thu)",
           "Đối tác/NCC": a.partnerOrSupplier,
           "Mã chứng từ/Lô hàng": a.docOrBatch,
           "Số lượng/Số tiền chênh lệch": a.discrepancy,

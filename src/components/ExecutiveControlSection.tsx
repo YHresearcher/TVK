@@ -10,7 +10,7 @@ export default function ExecutiveControlSection({
   cashflow: CashFlowRunway;
   alertsResult: ExecutiveAlertsResult;
 }) {
-  const { alerts, redCount, amberCount } = alertsResult;
+  const { alerts, redCount, amberCount, greenCount } = alertsResult;
 
   // Trạng thái an toàn dòng tiền
   const safetyColorMap = {
@@ -213,7 +213,7 @@ export default function ExecutiveControlSection({
                 Những cảnh báo cần xử lý
               </h3>
               <p className="text-xs text-sand-muted">
-                Hàng gửi đối tác bị lệch số, tiền nợ quá hạn, và hàng ký gửi sắp tới hạn trả
+                Hàng gửi đối tác bị lệch số, tiền nợ quá hạn, khoản thu sắp đến hạn (xanh) và khoản chi sắp đến hạn (vàng)
               </p>
             </div>
             <div className="flex items-center gap-1.5">
@@ -222,6 +222,9 @@ export default function ExecutiveControlSection({
               </span>
               <span className="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">
                 {amberCount} Vàng
+              </span>
+              <span className="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">
+                {greenCount} Xanh
               </span>
             </div>
           </div>
@@ -239,15 +242,17 @@ export default function ExecutiveControlSection({
                   className={`rounded-lg border p-2.5 text-xs transition-colors ${
                     a.level === "RED"
                       ? "border-rose-200 bg-rose-50/50 hover:bg-rose-50"
-                      : "border-amber-200 bg-amber-50/40 hover:bg-amber-50"
+                      : a.level === "GREEN"
+                        ? "border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50"
+                        : "border-amber-200 bg-amber-50/40 hover:bg-amber-50"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="font-semibold text-sand-ink flex items-center gap-1.5">
-                      <span className={`h-2 w-2 rounded-full shrink-0 ${a.level === "RED" ? "bg-rose-500" : "bg-amber-500"}`} />
+                      <span className={`h-2 w-2 rounded-full shrink-0 ${a.level === "RED" ? "bg-rose-500" : a.level === "GREEN" ? "bg-emerald-500" : "bg-amber-500"}`} />
                       <span>{a.partnerOrSupplier}</span>
                     </div>
-                    <span className="shrink-0 font-mono font-bold text-rose-700">
+                    <span className={`shrink-0 font-mono font-bold ${a.level === "GREEN" ? "text-emerald-700" : "text-rose-700"}`}>
                       {a.discrepancy}
                     </span>
                   </div>

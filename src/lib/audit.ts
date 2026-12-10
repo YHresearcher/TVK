@@ -37,14 +37,14 @@ export interface CashFlowRunway {
 export interface ExecutiveAlertItem {
   id: string;
   time: string;
-  level: "RED" | "AMBER";
+  level: "RED" | "AMBER" | "GREEN";
   levelLabel: string;
   partnerOrSupplier: string;
   docOrBatch: string;
   discrepancy: string;
   reason: string;
   rawAmount: number;
-  category: "CONSIGNMENT_MISMATCH" | "OVERDUE_RECEIVABLE" | "OVERDUE_PAYABLE" | "EXPIRING_CONSIGNMENT" | "LOW_STOCK";
+  category: "CONSIGNMENT_MISMATCH" | "OVERDUE_RECEIVABLE" | "OVERDUE_PAYABLE" | "EXPIRING_CONSIGNMENT" | "LOW_STOCK" | "DUE_SOON_RECEIVABLE" | "DUE_SOON_PAYABLE";
 }
 
 export interface ExecutiveAlertsResult {
@@ -52,6 +52,7 @@ export interface ExecutiveAlertsResult {
   alerts: ExecutiveAlertItem[];
   redCount: number;
   amberCount: number;
+  greenCount: number;
   totalAlerts: number;
   excelRows: Record<string, string | number>[];
 }
@@ -340,6 +341,7 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
       alerts: [],
       redCount: 0,
       amberCount: 0,
+      greenCount: 0,
       totalAlerts: 0,
       excelRows: [],
     };
@@ -352,6 +354,9 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     batchesRes,
     productStockRes,
     productMinsRes,
+    salesDocsRes,
+    purchaseReceiptsRes,
+    servicePurchasesRes,
   ] = await Promise.all([
     supabase.from("v_partner_consignment").select("*"),
     supabase
@@ -360,7 +365,7 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
       .in("status", ["UNPAID", "PARTIAL"]),
     supabase
       .from("supplier_payables")
-      .select("id, amount, amount_paid, due_date, status, suppliers(name), stock_batches(batch_code)")
+      .select("id, amount, amount_paid, due_date, status, source_kind, source_document_id, purchase_receipt_id, service_purchase_id, suppliers(name)")
       .in("status", ["UNPAID", "PARTIAL"]),
     supabase
       .from("stock_batches")
@@ -369,9 +374,28 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
       .eq("status", "ACTIVE"),
     supabase.from("v_product_stock").select("*"),
     supabase.from("products").select("id, sku, name, min_stock"),
+    supabase.from("sales_documents").select("id, doc_code"),
+    supabase.from("purchase_receipts").select("id, doc_code"),
+    supabase.from("service_purchases").select("id, doc_code"),
   ]);
 
   const alerts: ExecutiveAlertItem[] = [];
+
+  // Mã chứng từ gốc của từng khoản phải trả (theo đúng cách trang /payables hiển thị):
+  // mua hàng -> phiếu nhập (PN-...), mua dịch vụ -> phiếu dịch vụ (DV-...),
+  // ký gửi đã bán -> chứng từ bán (BH/KG-...).
+  const salesDocCode = new Map(((salesDocsRes.data ?? []) as AnyRow[]).map((d) => [d.id, String(d.doc_code)]));
+  const purchaseReceiptCode = new Map(((purchaseReceiptsRes.data ?? []) as AnyRow[]).map((r) => [r.id, String(r.doc_code)]));
+  const servicePurchaseCode = new Map(((servicePurchasesRes.data ?? []) as AnyRow[]).map((r) => [r.id, String(r.doc_code)]));
+  const payableDocCode = (p: AnyRow) =>
+    p.source_kind === "PURCHASE"
+      ? (purchaseReceiptCode.get(p.purchase_receipt_id) ?? "Phiếu nhập")
+      : p.source_kind === "SERVICE"
+        ? (servicePurchaseCode.get(p.service_purchase_id) ?? "Mua dịch vụ")
+        : (salesDocCode.get(p.source_document_id) ?? "—");
+
+  // Hạn "sắp đến" = từ hôm nay đến 14 ngày tới, khớp đúng kỳ 14 ngày của dự báo dòng tiền.
+  const dueSoonUntil = addDaysISO(today, 14);
 
   // 1. Chênh lệch số lượng ký gửi tại đối tác (ĐÈN ĐỎ)
   const partnerCons = (partnerConsRes.data ?? []) as AnyRow[];
@@ -427,6 +451,34 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     });
   }
 
+  // 2b. Phải thu sắp đến hạn trong 14 ngày tới (ĐÈN XANH — tiền sắp về)
+  for (const r of receivables) {
+    const remain = Math.max(Number(r.amount ?? 0) - Number(r.amount_paid ?? 0), 0);
+    if (remain <= 0) continue;
+    const dueDate = r.due_date ? String(r.due_date).slice(0, 10) : "";
+    if (!dueDate || dueDate < today || dueDate > dueSoonUntil) continue;
+
+    const daysLeft = diffDays(today, dueDate);
+    const pName = (r.partners as AnyRow)?.name ?? "Đối tác";
+    const docCode = (r.sales_documents as AnyRow)?.doc_code ?? "—";
+
+    alerts.push({
+      id: `recv-due-soon-${r.id}`,
+      time: dueDate,
+      level: "GREEN",
+      levelLabel: "🟢 XANH (Sắp thu)",
+      partnerOrSupplier: String(pName),
+      docOrBatch: String(docCode),
+      discrepancy: `${formatVND(remain)} đ`,
+      reason:
+        daysLeft === 0
+          ? `Đến hạn thu hôm nay (Hạn: ${formatDate(dueDate)}). Nhắc khách trả tiền.`
+          : `Sắp đến hạn thu sau ${daysLeft} ngày (Hạn: ${formatDate(dueDate)}). Chuẩn bị đôn đốc thu tiền.`,
+      rawAmount: remain,
+      category: "DUE_SOON_RECEIVABLE",
+    });
+  }
+
   // 3. Phải trả NCC quá hạn
   const payables = (payablesRes.data ?? []) as AnyRow[];
   for (const p of payables) {
@@ -438,7 +490,6 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     const daysOverdue = diffDays(dueDate, today);
     const isSevere = daysOverdue > 7 || remain >= 30000000;
     const sName = (p.suppliers as AnyRow)?.name ?? "Nhà cung cấp";
-    const batchCode = (p.stock_batches as AnyRow)?.batch_code ?? "—";
 
     alerts.push({
       id: `pay-overdue-${p.id}`,
@@ -446,11 +497,38 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
       level: isSevere ? "RED" : "AMBER",
       levelLabel: isSevere ? "🔴 ĐỎ (Nguy cấp)" : "🟡 VÀNG (Cảnh báo)",
       partnerOrSupplier: String(sName),
-      docOrBatch: `Lô ${batchCode}`,
+      docOrBatch: payableDocCode(p),
       discrepancy: `${formatVND(remain)} đ`,
       reason: `Hàng ký gửi đã bán nhưng chậm trả tiền NCC ${daysOverdue} ngày (Hạn: ${formatDate(dueDate)}). Rủi ro giữ nguồn cung.`,
       rawAmount: remain,
       category: "OVERDUE_PAYABLE",
+    });
+  }
+
+  // 3b. Phải trả NCC sắp đến hạn trong 14 ngày tới (ĐÈN VÀNG — tiền sắp ra)
+  for (const p of payables) {
+    const remain = Math.max(Number(p.amount ?? 0) - Number(p.amount_paid ?? 0), 0);
+    if (remain <= 0) continue;
+    const dueDate = p.due_date ? String(p.due_date).slice(0, 10) : "";
+    if (!dueDate || dueDate < today || dueDate > dueSoonUntil) continue;
+
+    const daysLeft = diffDays(today, dueDate);
+    const sName = (p.suppliers as AnyRow)?.name ?? "Nhà cung cấp";
+
+    alerts.push({
+      id: `pay-due-soon-${p.id}`,
+      time: dueDate,
+      level: "AMBER",
+      levelLabel: "🟡 VÀNG (Cảnh báo)",
+      partnerOrSupplier: String(sName),
+      docOrBatch: payableDocCode(p),
+      discrepancy: `${formatVND(remain)} đ`,
+      reason:
+        daysLeft === 0
+          ? `Đến hạn trả NCC hôm nay (Hạn: ${formatDate(dueDate)}). Chuẩn bị tiền trả.`
+          : `Sắp đến hạn trả NCC sau ${daysLeft} ngày (Hạn: ${formatDate(dueDate)}). Chuẩn bị tiền trả.`,
+      rawAmount: remain,
+      category: "DUE_SOON_PAYABLE",
     });
   }
 
@@ -531,20 +609,24 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     }
   }
 
-  // Sắp xếp: Đỏ lên trước, Vàng sau; trong cùng cấp ưu tiên giá trị chênh lệch lớn
+  // Sắp xếp: Đỏ lên trước, Vàng sau, Xanh cuối; trong cùng cấp ưu tiên giá trị chênh lệch lớn
+  const levelRank = { RED: 0, AMBER: 1, GREEN: 2 } as const;
   alerts.sort((a, b) => {
-    if (a.level !== b.level) return a.level === "RED" ? -1 : 1;
+    const rankDiff = levelRank[a.level] - levelRank[b.level];
+    if (rankDiff !== 0) return rankDiff;
     return b.rawAmount - a.rawAmount;
   });
 
   const redCount = alerts.filter((a) => a.level === "RED").length;
   const amberCount = alerts.filter((a) => a.level === "AMBER").length;
+  const greenCount = alerts.filter((a) => a.level === "GREEN").length;
 
   // Chuẩn bị dữ liệu bảng Excel chuẩn theo yêu cầu:
-  // Cột: Thời gian, Loại cảnh báo (Đỏ/Vàng), Đối tác/NCC, Mã chứng từ/Lô hàng, Số lượng/Số tiền chênh lệch, Lý do cảnh báo rõ ràng để gửi giải trình
+  // Cột: Thời gian, Loại cảnh báo (Đỏ/Vàng/Xanh), Đối tác/NCC, Mã chứng từ/Lô hàng, Số lượng/Số tiền chênh lệch, Lý do cảnh báo rõ ràng để gửi giải trình
   const excelRows = alerts.map((a) => ({
     "Thời gian": formatDate(a.time),
-    "Loại cảnh báo": a.level === "RED" ? "ĐỎ (Khẩn cấp)" : "VÀNG (Cảnh báo)",
+    "Loại cảnh báo":
+      a.level === "RED" ? "ĐỎ (Khẩn cấp)" : a.level === "AMBER" ? "VÀNG (Cảnh báo)" : "XANH (Sắp thu)",
     "Đối tác/NCC": a.partnerOrSupplier,
     "Mã chứng từ/Lô hàng": a.docOrBatch,
     "Số lượng/Số tiền chênh lệch": a.discrepancy,
@@ -556,6 +638,7 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     alerts,
     redCount,
     amberCount,
+    greenCount,
     totalAlerts: alerts.length,
     excelRows,
   };
