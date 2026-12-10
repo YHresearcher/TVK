@@ -51,11 +51,12 @@ Mỗi loại chứng từ có tiền tố riêng và số chạy liên tục, **
 | **PT** | Phiếu thu | Ghi nhận tiền thu vào (từ đối tác/khách trả nợ) — mỗi lần thu sinh một mã PT riêng, không tái sử dụng |
 | **PC** | Phiếu chi | Ghi nhận tiền chi ra (trả nợ nhà cung cấp) — mỗi lần chi sinh một mã PC riêng, không tái sử dụng |
 
-### A4. Nguyên tắc tiền — ba quy tắc không bao giờ phá
+### A4. Nguyên tắc tiền — bốn quy tắc không bao giờ phá
 
 1. **Giảm giá chỉ áp dụng trên phần tồn kho (BH).** Giảm giá cho khách không bao giờ làm thay đổi số tiền phải trả nhà cung cấp cho hàng ký gửi.
 2. **Khoản phải trả nhà cung cấp sinh ra theo 2 cách:** (a) khi hàng ký gửi BÁN ĐƯỢC, tính theo **giá ký gửi đã thoả thuận của đúng lô đó** — không sinh khi nhận hàng, không sinh khi gửi đi; (b) khi xác nhận phiếu nhập mua hàng (PN), bằng **tổng tiền phiếu**, hạn trả = ngày nhập + số ngày trả khi mua hàng của nhà cung cấp đó.
 3. **Chia hàng trước, hoá đơn sau.** Một lần tiêu thụ có thể gồm cả hàng mình và hàng ký gửi; hệ thống luôn chia rõ từng dòng thuộc lô nào/loại nào trước, rồi mới xuất hoá đơn GTGT từ các dòng đã chia. Một hoá đơn GTGT có thể chứa cả hai loại (mỗi loại một dòng), nhưng phiếu bán nội bộ BH/KG luôn tách riêng và liên kết với hoá đơn ở cấp độ từng dòng — tiền hai phía không bao giờ trộn lẫn.
+4. **Kho của đối tác giữ hàng coi như kho TVK, hàng bán ra là hàng TVK — người mua thật mới là bên nợ.** TVK không có kho chứa hàng cồng kềnh như nhớt nên nhớt để ở kho Apeiron; kho đó chỉ là nơi để hàng, không làm Apeiron thành người mua. Công nợ phải thu ghi theo **người mua thật trên hoá đơn GTGT** (vd Bia Sài Gòn, Âu Châu), không ghi theo đối tác giữ kho. Phiếu bán vẫn giữ đối tác giữ kho làm kho xuất hàng. (Chốt 10/12/2026; migration 0039 chuyển 2 khoản nhớt còn nợ về đúng tên người mua.)
 
 ### A5. Sơ đồ luồng vận hành tổng quát
 
