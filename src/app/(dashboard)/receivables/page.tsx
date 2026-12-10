@@ -121,7 +121,7 @@ export default async function ReceivablesPage({
                 ))}
               </select></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className={labelCls}>Số tiền *</label><input name="amount" type="number" step="1000" required className={inputCls} /></div>
+              <div><label className={labelCls}>Số tiền *</label><input name="amount" type="number" step="1" required className={inputCls} /></div>
               <div><label className={labelCls}>Phương thức</label>
                 <select name="method" className={inputCls}><option value="BANK">Chuyển khoản</option><option value="CASH">Tiền mặt</option></select></div>
             </div>

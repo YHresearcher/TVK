@@ -82,7 +82,7 @@ export default function PaymentHistory({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className={labelCls}>Số tiền *</label>
-                  <input name="amount" type="number" step="1000" required className={inputCls} />
+                  <input name="amount" type="number" step="1" required className={inputCls} />
                 </div>
                 <div>
                   <label className={labelCls}>Phương thức</label>
