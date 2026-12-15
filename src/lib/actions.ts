@@ -53,6 +53,7 @@ async function requireRole(roles: string[], message: string) {
   if (!uid) throw new Error("Chưa đăng nhập.");
   const { data: prof } = await supabase.from("profiles").select("role, is_active").eq("id", uid).maybeSingle();
   if (!prof?.is_active || !roles.includes(prof.role)) throw new Error(message);
+  return prof.role;
 }
 
 function str(formData: FormData, name: string): string {
@@ -885,7 +886,7 @@ interface ImportPayloadRow {
  */
 export async function importStockAction(formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được nhập kho.");
+  const role = await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được nhập kho.");
   let payload: AnyRow;
   try {
     payload = JSON.parse(str(formData, "payload"));
@@ -1072,12 +1073,10 @@ export async function importStockAction(formData: FormData) {
           brand: String(r.brand ?? "").trim() || null,
           product_group: productGroup,
           unit: String(r.unit ?? "").trim() || "Cái",
-          // Giá ban đầu của sản phẩm mới: Giá lẻ = Đơn giá nhập ×
-          // (1 + % giá bán lẻ trên form); Giá đại lý = Đơn giá nhập ×
-          // (1 + % lợi nhuận trên form).
-          retail_price: retailPrice,
+          // Thủ kho vẫn tạo được sản phẩm khi nhập kho. Chủ cửa hàng đặt giá bán.
+          retail_price: role === "OWNER" ? retailPrice : 0,
           garage_price: 0,
-          wholesale_price: salePrice,
+          wholesale_price: role === "OWNER" ? salePrice : 0,
           min_stock: 0,
           // P2: sản phẩm mới thuộc ngành của file import.
           business_line_id: line.id,

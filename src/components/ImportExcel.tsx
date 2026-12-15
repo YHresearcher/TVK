@@ -586,8 +586,8 @@ export default function ImportExcel({
               <th className={thNumCls}>Đơn giá USD</th>
               <th className={thNumCls}>Đơn giá VND + VAT</th>
               <th className={thNumCls}>Thành tiền</th>
-              <th className={thNumCls}>Giá đại lý</th>
-              <th className={thNumCls}>Giá lẻ</th>
+              <th className={thNumCls}>Giá đại lý đề xuất</th>
+              <th className={thNumCls}>Giá lẻ đề xuất</th>
               <th className={thCls}>Hạn dùng</th>
               <th className={thCls}>Trạng thái</th>
             </tr>
