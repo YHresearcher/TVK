@@ -118,7 +118,7 @@ export default function DocDetailDialog({
                         <tr className="text-left">
                           <th className={thCls}>Sản phẩm</th>
                           <th className={thCls}>Lô</th>
-                          <th className={thCls}>Đã gửi</th>
+                          <th className={thCls}>{detail.draftShipment ? "Dự kiến gửi" : "Đã gửi"}</th>
                           <th className={thCls}>Đã tiêu thụ</th>
                           <th className={thCls}>Còn giữ</th>
                           <th className={thCls}>Giá chuyển giao</th>

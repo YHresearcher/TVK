@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { addDaysISO, formatDate, formatNumber, formatVND, todayISO } from "@/lib/format";
+import { chunkIds, fetchAllPages } from "@/lib/pagination";
 import type { AnyRow } from "@/lib/types";
 
 export interface CashFlowRunway {
@@ -24,6 +25,8 @@ export interface CashFlowRunway {
   // Chi tiết phân rã
   overdueReceivables: number;
   overduePayables: number;
+  unscheduledReceivables: number;
+  unscheduledPayables: number;
   inflow0to14: number;
   outflow0to14: number;
   inflow15to30: number;
@@ -121,6 +124,49 @@ function diffDays(d1: string, d2: string): number {
   return Math.floor((t2 - t1) / 86400000);
 }
 
+function splitForecastDebts(rows: AnyRow[], today: string) {
+  const totals = { overdue: 0, unscheduled: 0, first14: 0, next16: 0, later: 0 };
+  for (const row of rows) {
+    const outstanding = Math.max(Number(row.amount) - Number(row.amount_paid), 0);
+    if (!row.due_date) {
+      totals.unscheduled += outstanding;
+      continue;
+    }
+    const days = diffDays(today, row.due_date);
+    if (days < 0) totals.overdue += outstanding;
+    else if (days <= 14) totals.first14 += outstanding;
+    else if (days <= 30) totals.next16 += outstanding;
+    else totals.later += outstanding;
+  }
+  return totals;
+}
+
+function projectedFixedCosts(
+  today: string, days: number, budgets: Map<string, number>, recorded: AnyRow[],
+): number {
+  const monthDays = new Map<string, number>();
+  for (let day = 1; day <= days; day++) {
+    const month = addDaysISO(today, day).slice(0, 7);
+    monthDays.set(month, (monthDays.get(month) ?? 0) + 1);
+  }
+  let forecast = 0;
+  for (const [month, count] of Array.from(monthDays.entries())) {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    const paidByCategory = new Map<string, number>();
+    for (const movement of recorded) {
+      if (String(movement.movement_date).slice(0, 7) !== month) continue;
+      const key = budgets.has("") ? "" : String(movement.category_id);
+      paidByCategory.set(key, (paidByCategory.get(key) ?? 0) - Number(movement.amount));
+    }
+    for (const [key, budget] of Array.from(budgets.entries())) {
+      const remaining = Math.max(budget - (paidByCategory.get(key) ?? 0), 0);
+      forecast += Math.min(remaining, budget * count / daysInMonth);
+    }
+  }
+  return Math.round(forecast);
+}
+
 /**
  * 1. DỰ BÁO DÒNG TIỀN 14-30 NGÀY TỚI (CASH FLOW RUNWAY)
  * So sánh dòng tiền vào dự kiến (phải thu đối tác) vs dòng tiền ra dự kiến (phải trả NCC ký gửi đã bán)
@@ -147,6 +193,8 @@ export async function getCashFlowRunway(): Promise<CashFlowRunway> {
     safetyStatus30: "SAFE",
     overdueReceivables: 0,
     overduePayables: 0,
+    unscheduledReceivables: 0,
+    unscheduledPayables: 0,
     inflow0to14: 0,
     outflow0to14: 0,
     inflow15to30: 0,
@@ -158,103 +206,48 @@ export async function getCashFlowRunway(): Promise<CashFlowRunway> {
 
   if (!supabase) return emptyResult;
 
-  const [receivablesRes, payablesRes, fundBalancesRes, fixedCategoriesRes, appSettingsRes] = await Promise.all([
-    supabase
-      .from("partner_receivables")
-      .select("amount, amount_paid, status, due_date")
-      .in("status", ["UNPAID", "PARTIAL"]),
-    supabase
-      .from("supplier_payables")
-      .select("amount, amount_paid, status, due_date")
-      .in("status", ["UNPAID", "PARTIAL"]),
-    supabase
-      .from("v_cash_fund_balances")
-      .select("fund_id, balance, is_active"),
-    supabase
-      .from("cash_categories")
-      .select("monthly_budget, is_fixed, is_active")
-      .eq("is_fixed", true)
-      .eq("is_active", true),
-    supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", "monthly_fixed_costs")
-      .maybeSingle(),
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const forecastEnd = addDaysISO(today, 30);
+  const [receivables, payables, funds, categories, settings, fixedMovements] = await Promise.all([
+    fetchAllPages((from, to) => supabase.from("partner_receivables").select("amount, amount_paid, due_date")
+      .in("status", ["UNPAID", "PARTIAL"]).order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("supplier_payables").select("amount, amount_paid, due_date")
+      .in("status", ["UNPAID", "PARTIAL"]).order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("v_cash_fund_balances").select("balance")
+      .eq("is_active", true).order("fund_id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("cash_categories").select("id, monthly_budget")
+      .eq("kind", "OUT").eq("is_active", true).eq("is_fixed", true).order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("app_settings").select("value")
+      .eq("key", "monthly_fixed_costs").order("key").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("cash_movements").select("category_id, movement_date, amount, cash_categories!inner(is_fixed)")
+      .eq("cash_categories.is_fixed", true).eq("movement_kind", "OPERATING")
+      .eq("is_cancelled", false).lt("amount", 0).gte("movement_date", monthStart)
+      .lte("movement_date", forecastEnd).order("id").range(from, to)),
   ]);
-
-  const receivables = (receivablesRes.data ?? []) as AnyRow[];
-  const payables = (payablesRes.data ?? []) as AnyRow[];
-  const fundBalances = (fundBalancesRes.data ?? []) as AnyRow[];
-  const fixedCategories = (fixedCategoriesRes.data ?? []) as AnyRow[];
-
-  // 1. Tiền sẵn có hiện tại (Tổng số dư các quỹ đang hoạt động)
-  const currentAvailableCash = fundBalances
-    .filter((f) => f.is_active !== false)
-    .reduce((sum, f) => sum + Number(f.balance ?? 0), 0);
-
-  // 2. Chi phí cố định dự kiến hàng tháng
-  let monthlyFixedCost = fixedCategories.reduce((sum, c) => sum + Number(c.monthly_budget ?? 0), 0);
-  if (monthlyFixedCost <= 0 && appSettingsRes.data?.value) {
-    const val = Number(appSettingsRes.data.value);
-    if (!Number.isNaN(val) && val > 0) {
-      monthlyFixedCost = val;
-    }
+  const currentAvailableCash = funds.reduce((sum, fund) => sum + Number(fund.balance), 0);
+  const budgets = new Map(categories.filter((row) => Number(row.monthly_budget) > 0)
+    .map((row) => [String(row.id), Number(row.monthly_budget)]));
+  // Mức đang dùng ở TVK theo 0037, nếu chưa có ngân sách chi tiết.
+  const configuredBudget = Number(settings[0]?.value);
+  if (budgets.size === 0) {
+    budgets.set("", Number.isFinite(configuredBudget) && configuredBudget > 0 ? configuredBudget : 21_740_000);
   }
-  if (monthlyFixedCost <= 0) {
-    monthlyFixedCost = 30_000_000; // Mặc định 30 triệu VND/tháng cho chi phí cố định vận hành TVK
-  }
+  const fixedCost14 = projectedFixedCosts(today, 14, budgets, fixedMovements);
+  const fixedCost30 = projectedFixedCosts(today, 30, budgets, fixedMovements);
 
-  const fixedCost14 = Math.round((monthlyFixedCost * 14) / 30);
-  const fixedCost30 = monthlyFixedCost;
-
-  let overdueReceivables = 0;
-  let inflow0to14 = 0;
-  let inflow15to30 = 0;
-  let inflowAfter30 = 0;
-
-  for (const r of receivables) {
-    const remain = Math.max(Number(r.amount ?? 0) - Number(r.amount_paid ?? 0), 0);
-    if (remain <= 0) continue;
-    const dueDate = r.due_date ? String(r.due_date).slice(0, 10) : today;
-    const days = diffDays(today, dueDate);
-
-    if (days < 0) {
-      overdueReceivables += remain;
-    } else if (days <= 14) {
-      inflow0to14 += remain;
-    } else if (days <= 30) {
-      inflow15to30 += remain;
-    } else {
-      inflowAfter30 += remain;
-    }
-  }
-
-  let overduePayables = 0;
-  let outflow0to14 = 0;
-  let outflow15to30 = 0;
-  let outflowAfter30 = 0;
-
-  for (const p of payables) {
-    const remain = Math.max(Number(p.amount ?? 0) - Number(p.amount_paid ?? 0), 0);
-    if (remain <= 0) continue;
-    const dueDate = p.due_date ? String(p.due_date).slice(0, 10) : today;
-    const days = diffDays(today, dueDate);
-
-    if (days < 0) {
-      overduePayables += remain;
-    } else if (days <= 14) {
-      outflow0to14 += remain;
-    } else if (days <= 30) {
-      outflow15to30 += remain;
-    } else {
-      outflowAfter30 += remain;
-    }
-  }
+  const {
+    overdue: overdueReceivables, unscheduled: unscheduledReceivables,
+    first14: inflow0to14, next16: inflow15to30, later: inflowAfter30,
+  } = splitForecastDebts(receivables, today);
+  const {
+    overdue: overduePayables, unscheduled: unscheduledPayables,
+    first14: outflow0to14, next16: outflow15to30, later: outflowAfter30,
+  } = splitForecastDebts(payables, today);
 
   // Dòng tiền 14 ngày:
   // Công thức: net14 = currentAvailableCash + inflow14 - outflow14 - fixedCost14
-  const inflow14 = overdueReceivables + inflow0to14;
-  const outflow14 = overduePayables + outflow0to14;
+  const inflow14 = inflow0to14;
+  const outflow14 = outflow0to14;
   const net14 = currentAvailableCash + inflow14 - outflow14 - fixedCost14;
   const totalDemand14 = outflow14 + fixedCost14;
   const totalSupply14 = currentAvailableCash + inflow14;
@@ -269,8 +262,8 @@ export async function getCashFlowRunway(): Promise<CashFlowRunway> {
 
   // Dòng tiền 30 ngày:
   // Công thức: net30 = currentAvailableCash + inflow30 - outflow30 - fixedCost30
-  const inflow30 = overdueReceivables + inflow0to14 + inflow15to30;
-  const outflow30 = overduePayables + outflow0to14 + outflow15to30;
+  const inflow30 = inflow0to14 + inflow15to30;
+  const outflow30 = outflow0to14 + outflow15to30;
   const net30 = currentAvailableCash + inflow30 - outflow30 - fixedCost30;
   const totalDemand30 = outflow30 + fixedCost30;
   const totalSupply30 = currentAvailableCash + inflow30;
@@ -313,6 +306,8 @@ export async function getCashFlowRunway(): Promise<CashFlowRunway> {
     safetyStatus30,
     overdueReceivables,
     overduePayables,
+    unscheduledReceivables,
+    unscheduledPayables,
     inflow0to14,
     outflow0to14,
     inflow15to30,
@@ -331,11 +326,11 @@ export async function getCashFlowRunway(): Promise<CashFlowRunway> {
  * - Lô ký gửi sắp hết hạn hoàn trả
  * - Tồn kho dưới mức an toàn
  */
-export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
+export async function getExecutiveAlerts(lineId?: string | null): Promise<ExecutiveAlertsResult> {
   const supabase = await createClient();
   const today = todayISO();
 
-  if (!supabase) {
+  if (!supabase || lineId === null) {
     return {
       configured: false,
       alerts: [],
@@ -348,35 +343,55 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   }
 
   const [
-    partnerConsRes,
-    receivablesRes,
-    payablesRes,
-    batchesRes,
-    productStockRes,
-    productMinsRes,
-    salesDocsRes,
-    purchaseReceiptsRes,
-    servicePurchasesRes,
+    partnerCons,
+    receivables,
+    payables,
+    batches,
+    productStock,
+    productMins,
+    salesDocs,
+    purchaseReceipts,
+    servicePurchases,
   ] = await Promise.all([
-    supabase.from("v_partner_consignment").select("*"),
-    supabase
-      .from("partner_receivables")
-      .select("id, amount, amount_paid, due_date, status, partners(name), sales_documents(doc_code)")
-      .in("status", ["UNPAID", "PARTIAL"]),
-    supabase
-      .from("supplier_payables")
-      .select("id, amount, amount_paid, due_date, status, source_kind, source_document_id, purchase_receipt_id, service_purchase_id, suppliers(name)")
-      .in("status", ["UNPAID", "PARTIAL"]),
-    supabase
-      .from("stock_batches")
-      .select("id, batch_code, received_date, return_by_date, ownership, status, suppliers(name), products(sku, name), batch_locations(qty, location_id, locations(location_kind))")
-      .eq("ownership", "CONSIGNED")
-      .eq("status", "ACTIVE"),
-    supabase.from("v_product_stock").select("*"),
-    supabase.from("products").select("id, sku, name, min_stock"),
-    supabase.from("sales_documents").select("id, doc_code"),
-    supabase.from("purchase_receipts").select("id, doc_code"),
-    supabase.from("service_purchases").select("id, doc_code"),
+    fetchAllPages((from, to) => {
+      let query = supabase.from(lineId ? "v_partner_consignment_by_line" : "v_partner_consignment").select("*");
+      if (lineId) query = query.eq("business_line_id", lineId);
+      return query.order("partner_id").range(from, to);
+    }),
+    fetchAllPages((from, to) => {
+      let query = supabase.from("partner_receivables")
+        .select("id, amount, amount_paid, due_date, status, partners(name), sales_documents(doc_code)")
+        .in("status", ["UNPAID", "PARTIAL"]);
+      if (lineId) query = query.eq("business_line_id", lineId);
+      return query.order("id").range(from, to);
+    }),
+    fetchAllPages((from, to) => {
+      let query = supabase.from("supplier_payables")
+        .select("id, amount, amount_paid, due_date, status, source_kind, source_document_id, purchase_receipt_id, service_purchase_id, suppliers(name)")
+        .in("status", ["UNPAID", "PARTIAL"]);
+      if (lineId) query = query.eq("business_line_id", lineId);
+      return query.order("id").range(from, to);
+    }),
+    fetchAllPages((from, to) => {
+      let query = supabase.from("stock_batches")
+        .select("id, batch_code, received_date, return_by_date, ownership, status, suppliers(name), products!inner(sku, name, business_line_id), batch_locations(qty, location_id, locations(location_kind))")
+        .eq("ownership", "CONSIGNED").eq("status", "ACTIVE");
+      if (lineId) query = query.eq("products.business_line_id", lineId);
+      return query.order("id").range(from, to);
+    }),
+    fetchAllPages((from, to) => {
+      let query = supabase.from("v_product_stock").select("*");
+      if (lineId) query = query.eq("business_line_id", lineId);
+      return query.order("product_id").range(from, to);
+    }),
+    fetchAllPages((from, to) => {
+      let query = supabase.from("products").select("id, sku, name, min_stock");
+      if (lineId) query = query.eq("business_line_id", lineId);
+      return query.order("id").range(from, to);
+    }),
+    fetchAllPages((from, to) => supabase.from("sales_documents").select("id, doc_code").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("purchase_receipts").select("id, doc_code").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("service_purchases").select("id, doc_code").order("id").range(from, to)),
   ]);
 
   const alerts: ExecutiveAlertItem[] = [];
@@ -384,9 +399,9 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   // Mã chứng từ gốc của từng khoản phải trả (theo đúng cách trang /payables hiển thị):
   // mua hàng -> phiếu nhập (PN-...), mua dịch vụ -> phiếu dịch vụ (DV-...),
   // ký gửi đã bán -> chứng từ bán (BH/KG-...).
-  const salesDocCode = new Map(((salesDocsRes.data ?? []) as AnyRow[]).map((d) => [d.id, String(d.doc_code)]));
-  const purchaseReceiptCode = new Map(((purchaseReceiptsRes.data ?? []) as AnyRow[]).map((r) => [r.id, String(r.doc_code)]));
-  const servicePurchaseCode = new Map(((servicePurchasesRes.data ?? []) as AnyRow[]).map((r) => [r.id, String(r.doc_code)]));
+  const salesDocCode = new Map(salesDocs.map((d) => [d.id, String(d.doc_code)]));
+  const purchaseReceiptCode = new Map(purchaseReceipts.map((r) => [r.id, String(r.doc_code)]));
+  const servicePurchaseCode = new Map(servicePurchases.map((r) => [r.id, String(r.doc_code)]));
   const payableDocCode = (p: AnyRow) =>
     p.source_kind === "PURCHASE"
       ? (purchaseReceiptCode.get(p.purchase_receipt_id) ?? "Phiếu nhập")
@@ -398,7 +413,6 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   const dueSoonUntil = addDaysISO(today, 14);
 
   // 1. Chênh lệch số lượng ký gửi tại đối tác (ĐÈN ĐỎ)
-  const partnerCons = (partnerConsRes.data ?? []) as AnyRow[];
   for (const pc of partnerCons) {
     const sent = Number(pc.qty_sent ?? 0);
     const consumed = Number(pc.qty_consumed ?? 0);
@@ -418,7 +432,7 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
         partnerOrSupplier: String(pc.partner_name ?? "Đối tác"),
         docOrBatch: `Ký gửi tại ${pc.partner_name}`,
         discrepancy: `Lệch ${diff > 0 ? "+" : "-"}${formatNumber(diffAbs)} cái`,
-        reason: `Số lượng không khớp: Đã gửi (${formatNumber(sent)}) ≠ Tiêu thụ (${formatNumber(consumed)}) + Đã trả (${formatNumber(returned)}) + Còn giữ (${formatNumber(still)}). Cần đối chiếu kho gara gấp.`,
+        reason: `Số lượng không khớp: Đã gửi (${formatNumber(sent)}) + điều chỉnh (${formatNumber(adjusted)}) ≠ Tiêu thụ (${formatNumber(consumed)}) + Đã trả (${formatNumber(returned)}) + Còn giữ (${formatNumber(still)}). Cần đối chiếu kho gara gấp.`,
         rawAmount: diffAbs,
         category: "CONSIGNMENT_MISMATCH",
       });
@@ -426,7 +440,6 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   }
 
   // 2. Phải thu đối tác quá hạn
-  const receivables = (receivablesRes.data ?? []) as AnyRow[];
   for (const r of receivables) {
     const remain = Math.max(Number(r.amount ?? 0) - Number(r.amount_paid ?? 0), 0);
     if (remain <= 0) continue;
@@ -481,7 +494,6 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   }
 
   // 3. Phải trả NCC quá hạn
-  const payables = (payablesRes.data ?? []) as AnyRow[];
   for (const p of payables) {
     const remain = Math.max(Number(p.amount ?? 0) - Number(p.amount_paid ?? 0), 0);
     if (remain <= 0) continue;
@@ -534,7 +546,6 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   }
 
   // 4. Lô hàng nhận ký gửi sắp hết hạn hoàn trả (hoặc đã quá hạn)
-  const batches = (batchesRes.data ?? []) as AnyRow[];
   for (const b of batches) {
     if (!b.return_by_date) continue;
     const returnDate = String(b.return_by_date).slice(0, 10);
@@ -588,8 +599,8 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
   }
 
   // 5. Hàng tồn dưới mức an toàn (Low stock)
-  const minMap = new Map(((productMinsRes.data ?? []) as AnyRow[]).map((p) => [p.id, Number(p.min_stock ?? 0)]));
-  const pStock = (productStockRes.data ?? []) as AnyRow[];
+  const minMap = new Map(productMins.map((p) => [p.id, Number(p.min_stock ?? 0)]));
+  const pStock = productStock;
   for (const ps of pStock) {
     const minVal = minMap.get(ps.product_id) ?? 0;
     if (minVal > 0 && Number(ps.total_qty ?? 0) <= minVal) {
@@ -675,66 +686,38 @@ export async function getThreeWayMatchingAudit(filter?: {
 
   if (!supabase) return emptyResult;
 
-  // Lấy các chứng từ bán hàng / phân bổ đã xác nhận
-  let query = supabase
-    .from("sales_documents")
-    .select(`
+  const docs = await fetchAllPages((from, to) => {
+    let query = supabase.from("sales_documents").select(`
       id, doc_code, doc_kind, doc_date, partner_id, customer_name, is_credit, status, discount_amount,
-      allocation_id, sales_order_id,
-      partners(id, name),
-      sales_orders(doc_code, order_date),
+      allocation_id, sales_order_id, partners(id, name), sales_orders(doc_code, order_date),
       allocation_slips(doc_code, report_id, consumption_reports(doc_code, report_date))
-    `)
-    .eq("status", "CONFIRMED")
-    .order("doc_date", { ascending: false });
+    `).eq("status", "CONFIRMED");
+    if (filter?.partnerId) query = query.eq("partner_id", filter.partnerId);
+    if (filter?.days && filter.days > 0) query = query.gte("doc_date", addDaysISO(today, -filter.days));
+    return query.order("doc_date", { ascending: false }).order("id").range(from, to);
+  });
 
-  if (filter?.partnerId) {
-    query = query.eq("partner_id", filter.partnerId);
+  const lines: AnyRow[] = [];
+  const recvList: AnyRow[] = [];
+  for (const ids of chunkIds(docs.map((doc) => String(doc.id)))) {
+    const [docLines, debts] = await Promise.all([
+      fetchAllPages((from, to) => supabase.from("sales_document_lines")
+        .select("id, document_id, product_id, batch_id, allocation_line_id, qty, unit_price, line_total, products(sku, name), stock_batches(batch_code, unit_cost)")
+        .in("document_id", ids).order("id").range(from, to)),
+      fetchAllPages((from, to) => supabase.from("partner_receivables")
+        .select("id, source_document_id, amount, amount_paid, due_date, status")
+        .in("source_document_id", ids).order("id").range(from, to)),
+    ]);
+    lines.push(...docLines);
+    recvList.push(...debts);
   }
-
-  if (filter?.days && filter.days > 0) {
-    const cutoff = addDaysISO(today, -filter.days);
-    query = query.gte("doc_date", cutoff);
-  } else {
-    query = query.limit(1000);
-  }
-
-  const { data: docs, error: docErr } = await query;
-  if (docErr || !docs || docs.length === 0) return { ...emptyResult, configured: true };
-
-  const docIds = docs.map((d: AnyRow) => d.id as string);
-
-  // Lấy chi tiết các dòng chứng từ và công nợ
-  const [linesRes, recvRes] = await Promise.all([
-    supabase
-      .from("sales_document_lines")
-      .select("id, document_id, product_id, batch_id, allocation_line_id, qty, unit_price, line_total, products(sku, name), stock_batches(batch_code, unit_cost)")
-      .in("document_id", docIds),
-    supabase
-      .from("partner_receivables")
-      .select("id, source_document_id, amount, amount_paid, due_date, status")
-      .in("source_document_id", docIds),
-  ]);
-
-  const lines = (linesRes.data ?? []) as AnyRow[];
-  const recvList = (recvRes.data ?? []) as AnyRow[];
-
-  // Truy vấn chính xác các dòng hoá đơn GTGT theo lineIds thực tế để tránh giới hạn 1000 dòng toàn bảng
-  const lineIds = lines.map((l) => l.id as string);
   const vatByLineId = new Map<string, AnyRow>();
-  const CHUNK_SIZE = 200;
-  for (let i = 0; i < lineIds.length; i += CHUNK_SIZE) {
-    const chunk = lineIds.slice(i, i + CHUNK_SIZE);
-    const { data: chunkVatLines } = await supabase
-      .from("vat_invoice_lines")
-      .select("id, sales_document_line_id, is_active, vat_invoices(invoice_no, symbol, invoice_date, status)")
-      .in("sales_document_line_id", chunk)
-      .eq("is_active", true);
-
-    for (const vl of (chunkVatLines ?? []) as AnyRow[]) {
-      if (vl.is_active && vl.vat_invoices) {
-        vatByLineId.set(String(vl.sales_document_line_id), vl.vat_invoices as AnyRow);
-      }
+  for (const ids of chunkIds(lines.map((line) => String(line.id)))) {
+    const vatLines = await fetchAllPages((from, to) => supabase.from("vat_invoice_lines")
+      .select("sales_document_line_id, vat_invoices(invoice_no, symbol, invoice_date, status)")
+      .in("sales_document_line_id", ids).eq("is_active", true).order("id").range(from, to));
+    for (const vl of vatLines) {
+      if (vl.vat_invoices) vatByLineId.set(String(vl.sales_document_line_id), vl.vat_invoices as AnyRow);
     }
   }
 

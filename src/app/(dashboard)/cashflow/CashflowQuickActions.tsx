@@ -374,6 +374,11 @@ export default function CashflowQuickActions({
                 </div>
               </div>
 
+              <label className={labelCls}>
+                Mã phiếu dịch vụ nếu khoản chi đã ghi trên phiếu DV
+                <input name="service_doc_code" type="text" className={inputCls} />
+              </label>
+
               <div>
                 <label className={labelCls}>Diễn giải / Ghi chú</label>
                 <input

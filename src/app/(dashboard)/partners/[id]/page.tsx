@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, tdCls, thCls } from "@/components/ui";
 import DocDetailDialog from "@/components/DocDetailDialog";
-import { listBusinessLines } from "@/lib/business-lines";
+import { getBusinessLineContext } from "@/lib/business-lines";
 import {
   CONSIGNMENT_GOOD_STATUS_LABELS,
   getPartnerConsignmentGoods,
@@ -49,10 +49,13 @@ export default async function PartnerDetailPage({
   // P5: lọc các bảng đối soát / phải thu / hàng ký gửi theo ngành qua
   // ?line= (ALL / mã ngành). Mã lạ -> về ALL. Ngành lấy từ DB qua
   // listBusinessLines() (không tin mã do trình duyệt gửi để tra cứu).
-  const lines = await listBusinessLines();
-  const lineParam = searchParams?.line ?? "ALL";
-  const selectedLine = lineParam === "ALL" ? null : lines.find((l) => l.code === lineParam) ?? null;
-  const lineFilter = selectedLine ? selectedLine.id : undefined;
+  const ctx = await getBusinessLineContext();
+  const lines = ctx.lines;
+  const requestedLine = searchParams?.line;
+  const selectedLine = requestedLine === "ALL" && ctx.canSeeAll
+    ? null
+    : lines.find((line) => line.code === requestedLine) ?? lines.find((line) => line.code === ctx.code) ?? null;
+  const lineFilter = ctx.mode === "NONE" ? null : selectedLine?.id;
   const [detail, consignmentGoods, receivableDocs] = await Promise.all([
     getPartnerDetail(params.id, lineFilter),
     getPartnerConsignmentGoods(params.id, lineFilter),
@@ -113,16 +116,16 @@ export default async function PartnerDetailPage({
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-xs font-medium uppercase tracking-wide text-sand-muted">Ngành hàng:</span>
-        <Link
-          href={`/partners/${params.id}`}
+        {ctx.canSeeAll && <Link
+          href={`/partners/${params.id}?line=ALL`}
           className={
             !selectedLine
               ? "touch-control inline-flex items-center rounded-full bg-sand-brand px-3 py-1 text-xs font-medium text-white"
               : "touch-control inline-flex items-center rounded-full border border-sand-border px-3 py-1 text-xs text-sand-muted hover:bg-sand"
           }
         >
-          Toàn doanh nghiệp
-        </Link>
+          Toàn công ty
+        </Link>}
         {lines.map((l) => (
           <Link
             key={l.id}
@@ -152,6 +155,7 @@ export default async function PartnerDetailPage({
       </div>
 
       <div className="space-y-6">
+        <p className="text-xs text-sand-muted">Công nợ chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
         <Card title="Hồ sơ đối tác">
           <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <div><dt className="text-sand-muted">Loại</dt><dd className="font-medium">{PARTNER_KIND_LABELS[partner.partner_kind] ?? partner.partner_kind}</dd></div>
@@ -167,12 +171,13 @@ export default async function PartnerDetailPage({
           {partner.notes && <p className="mt-3 text-sm text-sand-muted">Ghi chú: {partner.notes}</p>}
         </Card>
 
-        <Card title="Đối chiếu hàng gửi đối tác (số đã gửi phải bằng số đã bán + đã trả lại + còn giữ)">
+        <Card title="Đối chiếu hàng gửi đối tác (số đã gửi + điều chỉnh phải bằng số đã bán + đã trả lại + còn giữ)">
           <TableWrap>
-            <thead><tr><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th><th className={thCls}>Kiểm tra</th></tr></thead>
+            <thead><tr><th className={thCls}>Đã gửi</th><th className={thCls}>Điều chỉnh</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th><th className={thCls}>Kiểm tra</th></tr></thead>
             <tbody>
               <tr className="border-t border-sand-soft">
                 <td className={tdCls}>{formatNumber(sent)}</td>
+                <td className={tdCls}>{formatNumber(adjusted)}</td>
                 <td className={tdCls}>{formatNumber(consumed)}</td>
                 <td className={tdCls}>{formatNumber(returned)}</td>
                 <td className={tdCls}>{formatNumber(still)}</td>

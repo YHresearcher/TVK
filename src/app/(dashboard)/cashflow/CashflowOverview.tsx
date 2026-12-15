@@ -269,6 +269,11 @@ export default function CashflowOverview({
                 </span>
                 <span className="text-[11px] font-semibold text-sand-muted">Khẩn cấp</span>
               </div>
+                <p className="mt-2 text-xs text-sand-muted">
+                  Toàn công ty. Quá hạn: phải thu {formatVND(cashflow.overdueReceivables)}, phải trả {formatVND(cashflow.overduePayables)}.
+                  Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.
+                  Dự báo chỉ tính các khoản có hạn từ hôm nay.
+                </p>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
                 <div className="flex justify-between text-blue-700">
@@ -308,7 +313,7 @@ export default function CashflowOverview({
             <div className="rounded-lg border border-sand-border/70 bg-sand/50 p-3.5">
               <div className="flex items-center justify-between border-b border-sand-border pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-sand-ink">
-                  Kỳ 30 ngày tới (Toàn tháng)
+                  Kỳ 30 ngày tới
                 </span>
                 <span className="text-[11px] font-semibold text-sand-muted">Trung hạn</span>
               </div>

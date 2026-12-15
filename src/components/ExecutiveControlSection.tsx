@@ -7,7 +7,7 @@ export default function ExecutiveControlSection({
   cashflow,
   alertsResult,
 }: {
-  cashflow: CashFlowRunway;
+  cashflow: CashFlowRunway | null;
   alertsResult: ExecutiveAlertsResult;
 }) {
   const { alerts, redCount, amberCount, greenCount } = alertsResult;
@@ -69,14 +69,14 @@ export default function ExecutiveControlSection({
         {/* =========================================================================
             WIDGET 1: DỰ BÁO DÒNG TIỀN 14-30 NGÀY TỚI (CASH FLOW RUNWAY) - 7 cột
         ========================================================================= */}
-        <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-7">
+        {cashflow && <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-soft pb-3">
             <div>
               <h3 className="text-sm font-bold text-sand-ink">
                 Tiền vào – tiền ra 14–30 ngày tới
               </h3>
               <p className="text-xs text-sand-muted">
-                So sánh Dòng tiền vào dự kiến vs Dòng tiền ra trả NCC ký gửi
+                Tiền thu, tiền trả và chi phí cố định của toàn công ty
               </p>
             </div>
             <span
@@ -136,6 +136,8 @@ export default function ExecutiveControlSection({
                   <span>Khoản nợ NCC quá hạn cần trả:</span>
                   <span className="font-semibold text-rose-600">{formatVND(cashflow.overduePayables)} đ</span>
                 </div>
+                <p>Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.</p>
+                <p>Dự báo chỉ tính các khoản có hạn từ hôm nay.</p>
               </div>
             </div>
 
@@ -145,7 +147,7 @@ export default function ExecutiveControlSection({
                 <span className="text-xs font-bold uppercase tracking-wider text-sand-muted">
                   Kỳ 30 ngày tới
                 </span>
-                <span className="text-[11px] font-medium text-sand-muted">Toàn tháng</span>
+                <span className="text-[11px] font-medium text-sand-muted">30 ngày</span>
               </div>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
@@ -201,7 +203,7 @@ export default function ExecutiveControlSection({
               Chi tiết công nợ →
             </Link>
           </div>
-        </div>
+        </div>}
 
         {/* =========================================================================
             WIDGET 2: TRUNG TÂM BÁO ĐỘNG ĐÈN TÍN HIỆU (RED & AMBER FLAGS) - 5 cột

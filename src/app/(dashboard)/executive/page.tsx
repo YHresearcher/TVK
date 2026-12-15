@@ -152,12 +152,12 @@ export default async function ExecutivePage({
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header trang Bàn điều hành CEO */}
+      {/* Header trang Bàn điều hành toàn công ty */}
       <div className="flex flex-col gap-4 border-b border-sand-border/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-sand-ink">
-              Bàn điều hành CEO
+              Bàn điều hành toàn công ty
             </h1>
             <span className="inline-flex items-center rounded-full bg-sand-soft px-2.5 py-0.5 text-xs font-semibold text-sand-ink border border-sand-border">
               Chỉ xem (Strictly Read-Only)
@@ -367,6 +367,12 @@ export default async function ExecutivePage({
           {cashflow.recommendation}
         </div>
 
+        <p className="mt-3 text-sm text-sand-muted">
+          Quá hạn: phải thu {formatVND(cashflow.overdueReceivables)}, phải trả {formatVND(cashflow.overduePayables)}.
+          Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.
+          Dự báo chỉ tính các khoản có hạn từ hôm nay.
+        </p>
+
         {/* So sánh hai kỳ 14 ngày & 30 ngày */}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {/* Kỳ 14 ngày */}
@@ -418,7 +424,7 @@ export default async function ExecutivePage({
               <span className="text-xs font-bold uppercase tracking-wider text-sand-ink">
                 Kỳ 30 ngày tới
               </span>
-              <span className="text-[11px] font-medium text-sand-muted">Toàn tháng</span>
+              <span className="text-[11px] font-medium text-sand-muted">30 ngày</span>
             </div>
 
             <div className="mt-3 space-y-2 text-xs">
@@ -638,7 +644,7 @@ export default async function ExecutivePage({
 
           <div className="mt-6 rounded-lg bg-sand p-3 text-xs text-sand-muted border border-sand-border/70">
             <p>
-              <strong>Lưu ý quản trị:</strong> Các khoản nợ &gt;30 ngày và &gt;60 ngày cần được rà soát và đôn đốc thu hồi ngay trước khi tiếp tục xuất các đơn hàng ký gửi mới.
+              <strong>Lưu ý quản trị:</strong> Khoản nợ quá hạn từ 61 ngày cần được rà soát trước khi tiếp tục gửi hàng.
             </p>
           </div>
         </div>

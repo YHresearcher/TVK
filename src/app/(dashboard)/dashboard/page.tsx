@@ -167,7 +167,7 @@ export default async function DashboardPage({
   const isAll = ctx.mode === "ALL";
   const [d, partnerStats, groupPerf, slow, recent, perf, groupValue, consBars, agingBars, cashflow, alertsResult, cashBalancesRes, debtByLine, lineComparison, recentlyPaidInvoices] = await Promise.all([
     getDashboard(lineFilter),
-    listPartnerStats(),
+    listPartnerStats(lineFilter),
     getGroupPerformance(lineFilter),
     getSlowMoving(90, lineFilter),
     listLedgerMovements(8, lineFilter),
@@ -175,8 +175,8 @@ export default async function DashboardPage({
     canSeeCost ? getInventoryValueByGroup(lineFilter) : Promise.resolve([]),
     canSeeMoney ? getPartnerConsignmentBars(lineFilter) : Promise.resolve([]),
     canSeeMoney ? getReceivableAgingBars(lineFilter) : Promise.resolve([]),
-    canSeeMoney ? getCashFlowRunway() : Promise.resolve(null),
-    canSeeMoney ? getExecutiveAlerts() : Promise.resolve(null),
+    canSeeMoney && isAll ? getCashFlowRunway() : Promise.resolve(null),
+    canSeeMoney ? getExecutiveAlerts(lineFilter) : Promise.resolve(null),
     canSeeMoney ? getCashFundBalances() : Promise.resolve({ configured: true, data: [] }),
     canSeeMoney && isAll ? getDebtByLine() : Promise.resolve([]),
     canSeeMoney && isAll ? getLineComparison() : Promise.resolve([]),
@@ -194,8 +194,7 @@ export default async function DashboardPage({
     d.bookInventoryValue > 0
       ? `${((v / d.bookInventoryValue) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}% tổng hàng sở hữu`
       : "—";
-  // Hiệu suất ký gửi: đã tiêu thụ trên đã gửi (phiếu GK + báo cáo BT đã
-  // xác nhận). "Đã bán" trực tiếp không nằm ở khối này.
+  // Lượng đã gửi và đã tiêu thụ lấy từ sổ kho của đối tác.
   const sentQty = d.flows.sentQty;
   const consumedQty = d.flows.consumedQty;
   const consumeRate = sentQty > 0 ? Math.round((consumedQty / sentQty) * 100) : 0;
@@ -253,8 +252,11 @@ export default async function DashboardPage({
   // Khối Executive Control: Cảnh báo đỏ & Dòng tiền 14-30 ngày cho CEO / Shadow Controller.
   // Nằm trong tầng 1, ngay sau dãy KPI hero để CEO thấy vấn đề sớm.
   const executiveSection =
-    !canSeeMoney || !cashflow || !alertsResult ? null : (
-      <ExecutiveControlSection cashflow={cashflow} alertsResult={alertsResult} />
+    !canSeeMoney || !alertsResult ? null : (
+      <>
+        <ExecutiveControlSection cashflow={cashflow} alertsResult={alertsResult} />
+        <p className="mb-3 text-xs text-sand-muted">Công nợ chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
+      </>
     );
 
   // Tầng 1 — Tổng quan điều hành: 5 giây nắm tình hình. Tiền tổng chỉ

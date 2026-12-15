@@ -1,4 +1,5 @@
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DebtTerms from "@/components/DebtTerms";
 import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import AgingTable from "@/components/AgingTable";
@@ -8,7 +9,7 @@ import { buildAging } from "@/lib/aging";
 import { createSettlementAction, recordPayablePaymentAction } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { listPaymentsWithAllocations } from "@/lib/payment-allocations";
-import { getCurrentProfile, listCashFunds, listPayables, listPurchaseReceipts, listSalesDocuments, listServicePurchases, listSettlements, listSuppliers } from "@/lib/queries";
+import { getCurrentProfile, getDebtByLine, listCashFunds, listPayables, listPurchaseReceipts, listSalesDocuments, listServicePurchases, listSettlements, listSuppliers } from "@/lib/queries";
 import { formatDate, formatNumber, formatVND } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, isReadOnlyRole } from "@/lib/types";
 import type { BusinessLineCode } from "@/lib/types";
@@ -20,11 +21,9 @@ export default async function PayablesPage({
 }: {
   searchParams: { ok?: string; error?: string };
 }) {
-  // P2: phải trả lọc theo ngành qua chứng từ gốc (hàng không quy chiếu
-  // được vẫn hiện — không giấu tiền).
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, servicePurchases, funds, profile, payments] = await Promise.all([
+  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, servicePurchases, funds, profile, payments, debtTotals] = await Promise.all([
     listPayables(lineFilter),
     listSettlements(),
     listSuppliers(),
@@ -34,8 +33,10 @@ export default async function PayablesPage({
     listCashFunds(),
     getCurrentProfile(),
     listPaymentsWithAllocations("OUT", lineFilter),
+    getDebtByLine(lineFilter),
   ]);
   const configured = payables.configured;
+  const canEditTerms = ["OWNER", "ACCOUNTING"].includes(profile.data?.role ?? "");
   const readOnly = isReadOnlyRole(profile.data?.role);
   const supplierName = new Map(suppliers.data.map((s) => [s.id, s.name]));
   const activeFunds = funds.data.filter((f) => f.is_active);
@@ -53,16 +54,13 @@ export default async function PayablesPage({
         ? (servicePurchaseCode.get(p.service_purchase_id) ?? "Mua dịch vụ")
         : (salesDocCode.get(p.source_document_id) ?? "—");
   const open = payables.data.filter((p) => p.status === "UNPAID" || p.status === "PARTIAL");
-  const totalOutstanding = open.reduce((a, p) => a + Number(p.amount) - Number(p.amount_paid), 0);
+  const totals = debtTotals.filter((row) => row.kind === "PAYABLE");
+  const totalOutstanding = totals.reduce((sum, row) => sum + row.outstanding, 0);
   // P4b: dư nợ còn phải trả tách theo ngành (khoản chưa phân loại gom riêng).
   const lineLabelById = new Map(ctx.lines.map((l) => [l.id, BUSINESS_LINE_LABELS[l.code as BusinessLineCode] ?? l.code]));
   const lineLabel = (lineId: string | null | undefined) =>
     lineId ? (lineLabelById.get(lineId) ?? "Ngành khác") : "Chưa phân loại";
-  const outstandingByLine = new Map<string | null, number>();
-  for (const p of open) {
-    const k = (p.business_line_id as string | null) ?? null;
-    outstandingByLine.set(k, (outstandingByLine.get(k) ?? 0) + Number(p.amount) - Number(p.amount_paid));
-  }
+  const outstandingByLine = new Map(totals.map((row) => [row.lineId, row.outstanding]));
   const supplierSettlements = settlements.data.filter((s) => s.party_kind === "SUPPLIER");
 
   return (
@@ -79,6 +77,7 @@ export default async function PayablesPage({
         </p>
       )}
       <p className="mb-4 text-sm text-sand-muted">Tổng còn nợ: <strong>{formatVND(totalOutstanding)}</strong></p>
+      <p className="mb-4 text-xs text-sand-muted">Công nợ chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
       {outstandingByLine.size > 1 && (
         <p className="mb-4 text-sm text-sand-muted">
           Theo ngành:{" "}
@@ -117,7 +116,7 @@ export default async function PayablesPage({
                 <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(p.amount)}</td>
                 <td className={`${tdCls} text-right font-mono text-emerald-700`}>{formatVND(p.amount_paid)}</td>
                 <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(Number(p.amount) - Number(p.amount_paid))}</td>
-                <td className={tdCls}>{formatDate(p.due_date)}</td>
+                <td className={tdCls}>{formatDate(p.due_date)}<DebtTerms debt={p} kind="PAYABLE" editable={canEditTerms} /></td>
                 <td className={tdCls}><StatusBadge status={p.status} /></td>
               </tr>
             ))}

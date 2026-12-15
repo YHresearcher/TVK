@@ -72,7 +72,7 @@ export default async function SuppliersPage({
             </div>
             <div><label className={labelCls}>Hạn trả tiền mua hàng (ngày)</label><input name="purchase_pay_days" type="number" defaultValue={editing?.purchase_pay_days ?? 30} className={inputCls} /></div>
             <label className="flex items-center gap-2 text-sm text-sand-ink">
-              <input type="checkbox" name="allow_sub_consignment" defaultChecked={editing?.allow_sub_consignment ?? false} className="h-4 w-4" />
+              <input type="checkbox" name="allow_sub_consignment" disabled={profile.data?.role !== "OWNER"} defaultChecked={editing?.allow_sub_consignment ?? false} className="h-4 w-4" />
               Cho phép gửi tiếp hàng ký gửi của nhà cung cấp này cho đối tác khác
             </label>
             <div><label className={labelCls}>Ghi chú</label><textarea name="notes" rows={2} defaultValue={editing?.notes ?? ""} className={inputCls} /></div>

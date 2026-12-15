@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllPages, fetchRowsByIds } from "@/lib/pagination";
 import type { AnyRow } from "@/lib/types";
 
 /**
@@ -167,52 +168,35 @@ export async function listPaymentsWithAllocations(
   if (!supabase) return { configured: false, data: [] };
   if (lineId === null) return { configured: true, data: [] };
 
-  const { data: payments, error } = await supabase
-    .from("payments")
-    .select("*")
-    .eq("payment_kind", kind)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error || !payments?.length) return { configured: true, data: [] };
-
-  const rows = payments as AnyRow[];
-  // Phiếu đảo có payment_kind ngược lại (đảo thu IN = chi OUT) nhưng vẫn
-  // thuộc về phía công nợ này — lấy thêm các phiếu đảo của các phiếu trên.
-  const { data: reversals } = await supabase
-    .from("payments")
-    .select("*")
-    .in("reversal_of_id", rows.map((p) => String(p.id)))
-    .limit(500);
-  const allRows = [...rows, ...((reversals ?? []) as AnyRow[])].sort((a, b) =>
+  const rows = await fetchAllPages((from, to) => supabase.from("payments").select("*")
+    .eq("payment_kind", kind).is("reversal_of_id", null).order("created_at", { ascending: false }).order("id").range(from, to));
+  const reversals = await fetchRowsByIds(rows.map((p) => String(p.id)), (ids, from, to) =>
+    supabase.from("payments").select("*").in("reversal_of_id", ids).order("id").range(from, to),
+  );
+  const allRows = [...rows, ...reversals].sort((a, b) =>
     String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
   );
   const paymentIds = allRows.map((p) => String(p.id));
-  // Tên người tạo phiếu (cho nhật ký đảo: ai đảo, lúc nào) — mẫu
-  // tra profiles như trang lịch sử kho (queries.ts listLedgerMovements).
   const creatorIds = Array.from(new Set(allRows.map((p) => String(p.created_by ?? "")).filter(Boolean)));
-  const creatorName = new Map<string, string>();
-  if (creatorIds.length > 0) {
-    const { data: profs } = await supabase
-      .from("profiles")
-      .select("id, full_name, username")
-      .in("id", creatorIds);
-    for (const pr of ((profs ?? []) as AnyRow[])) {
-      creatorName.set(String(pr.id), String(pr.full_name || pr.username || ""));
-    }
-  }
-  const [allocRes, recvRes, payRes, dsRes, docsRes, rcptRes, partnersRes, suppliersRes] = await Promise.all([
-    supabase.from("payment_allocations").select("*, business_lines(code)").in("payment_id", paymentIds).limit(5000),
-    supabase.from("partner_receivables").select("id, partner_id, source_document_id").limit(5000),
-    supabase.from("supplier_payables").select("id, supplier_id, source_document_id, purchase_receipt_id, source_kind").limit(5000),
-    supabase.from("settlements").select("id, doc_code, party_kind, partner_id, supplier_id").limit(500),
-    supabase.from("sales_documents").select("id, doc_code").limit(5000),
-    supabase.from("purchase_receipts").select("id, doc_code").limit(5000),
-    supabase.from("partners").select("id, name").limit(500),
-    supabase.from("suppliers").select("id, name").limit(500),
+  const [creators, allocations, debtReceivables, debtPayables, settlements, docs, receipts, partners, suppliers] = await Promise.all([
+    fetchRowsByIds(creatorIds, (ids, from, to) => supabase.from("profiles").select("id, full_name, username")
+      .in("id", ids).order("id").range(from, to)),
+    fetchRowsByIds(paymentIds, (ids, from, to) => supabase.from("payment_allocations").select("*, business_lines(code)")
+      .in("payment_id", ids).order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("partner_receivables").select("id, partner_id, source_document_id").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("supplier_payables")
+      .select("id, supplier_id, source_document_id, purchase_receipt_id, source_kind").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("settlements")
+      .select("id, doc_code, party_kind, partner_id, supplier_id").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("sales_documents").select("id, doc_code").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("purchase_receipts").select("id, doc_code").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("partners").select("id, name").order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("suppliers").select("id, name").order("id").range(from, to)),
   ]);
+  const creatorName = new Map(creators.map((p) => [String(p.id), String(p.full_name || p.username || "")]));
 
   const allocByPayment = new Map<string, PaymentAllocationRow[]>();
-  for (const a of ((allocRes.data ?? []) as AnyRow[])) {
+  for (const a of allocations) {
     const row: PaymentAllocationRow = {
       id: String(a.id),
       payment_id: String(a.payment_id),
@@ -230,13 +214,13 @@ export async function listPaymentsWithAllocations(
     allocByPayment.set(row.payment_id, list);
   }
 
-  const recvById = new Map(((recvRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), r]));
-  const payById = new Map(((payRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), r]));
-  const dsById = new Map(((dsRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), r]));
-  const docCode = new Map(((docsRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), String(r.doc_code)]));
-  const rcptCode = new Map(((rcptRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), String(r.doc_code)]));
-  const partnerName = new Map(((partnersRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), String(r.name)]));
-  const supplierName = new Map(((suppliersRes.data ?? []) as AnyRow[]).map((r) => [String(r.id), String(r.name)]));
+  const recvById = new Map(debtReceivables.map((r) => [String(r.id), r]));
+  const payById = new Map(debtPayables.map((r) => [String(r.id), r]));
+  const dsById = new Map(settlements.map((r) => [String(r.id), r]));
+  const docCode = new Map(docs.map((r) => [String(r.id), String(r.doc_code)]));
+  const rcptCode = new Map(receipts.map((r) => [String(r.id), String(r.doc_code)]));
+  const partnerName = new Map(partners.map((r) => [String(r.id), String(r.name)]));
+  const supplierName = new Map(suppliers.map((r) => [String(r.id), String(r.name)]));
 
   const reversedBy = new Map<string, string>();
   for (const p of allRows) {

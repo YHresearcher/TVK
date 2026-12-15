@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, TableWrap, tdCls, thCls } from "@/components/ui";
+import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { getCurrentProfile, getLineComparison, getPartnerRemainingEstimates, listPartnerConsignment, listProductStock, listSupplierConsignment } from "@/lib/queries";
 import { checkLineTotals } from "@/lib/reporting";
@@ -8,14 +9,15 @@ import { formatNumber, formatVND } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
-  const [suppliers, partners, stock, estimates, profile, ctx] = await Promise.all([
-    listSupplierConsignment(),
-    listPartnerConsignment(),
-    listProductStock(),
-    getPartnerRemainingEstimates(),
-    getCurrentProfile(),
-    getBusinessLineContext(),
+  const [profile, ctx] = await Promise.all([getCurrentProfile(), getBusinessLineContext()]);
+  const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
+  const [suppliers, partners, stock, estimates] = await Promise.all([
+    listSupplierConsignment(lineFilter),
+    listPartnerConsignment(lineFilter),
+    listProductStock(lineFilter),
+    getPartnerRemainingEstimates(lineFilter),
   ]);
+  const exportUrl = (view: string) => `/api/export?view=${view}&line=${ctx.code ?? "ALL"}`;
   const configured = suppliers.configured;
   // Phải trả NCC: chỉ Chủ/Kế toán/CEO. Ước tính theo giá chuyển giao là
   // giá ký gửi: Bán hàng và Thủ kho không được coi. Phải thu đối tác thì
@@ -42,7 +44,8 @@ export default async function ReportsPage() {
     <>
       <PageHeader title="Báo cáo" description="Các bảng này lấy thẳng từ số liệu đã ghi. Bấm xuất CSV ở đầu mỗi phần." />
       {!configured && <NotConfigured />}
-      <div className="space-y-8">
+      {ctx.mode === "NONE" && <NoBusinessLineNotice />}
+      {ctx.mode !== "NONE" && <div className="space-y-8">
         {showLineComparison && lineComparison.length > 0 && (<section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-sand-ink">Doanh thu, lãi và tồn kho theo ngành</h2>
@@ -67,25 +70,30 @@ export default async function ReportsPage() {
             {revenueCheck.matches
               ? "Tổng các ngành = toàn doanh nghiệp (BL-020: khớp, chênh lệch 0đ)."
               : `Tổng Dầu nhớt + Phụ tùng lệch ${formatVND(Math.abs(revenueCheck.diff))} so với toàn doanh nghiệp — đúng bằng doanh thu chưa phân loại ngành (BL-020).`}
-            {" "}Doanh thu là doanh thu thuần (đã trừ giảm giá); tồn kho tính theo giá vốn lô, chỉ hàng TVK sở hữu.
+            {" "}Doanh thu là doanh thu thuần (đã trừ giảm giá); tồn kho tính theo giá vốn lô, chỉ hàng TVK sở hữu. Công nợ chưa phân loại chỉ tính vào toàn công ty.
           </p>
         </section>)}
         {canSeePayables && (<section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-sand-ink">Đối chiếu hàng ký gửi với nhà cung cấp (đã nhận – đã bán – đã trả – còn giữ – còn nợ)</h2>
-            <a href="/api/export?view=v_supplier_consignment" className="text-sm text-blue-600 hover:underline">Xuất CSV</a>
+            <h2 className="text-sm font-semibold text-sand-ink">Đối chiếu hàng ký gửi với nhà cung cấp</h2>
+            <a href={exportUrl("v_supplier_consignment")} className="text-sm text-blue-600 hover:underline">Xuất CSV</a>
           </div>
           {suppliers.data.length === 0 ? <EmptyState message="Chưa có dữ liệu." /> : (
             <TableWrap>
-              <thead><tr><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Đã nhận</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn tại Kho TVK</th><th className={thCls}>Còn nợ phải trả</th></tr></thead>
+              <thead><tr><th className={thCls}>Nhà cung cấp</th><th className={thCls}>Đã nhận</th><th className={thCls}>Điều chỉnh</th><th className={thCls}>Đã bán ròng</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn tại kho TVK</th><th className={thCls}>Còn tại đối tác</th><th className={thCls}>Đối chiếu</th><th className={thCls}>Còn nợ phải trả</th></tr></thead>
               <tbody>
                 {suppliers.data.map((r) => (
                   <tr key={r.supplier_id} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.supplier_name}</td>
                     <td className={tdCls}>{formatNumber(r.qty_received)}</td>
+                    <td className={tdCls}>{formatNumber(r.qty_adjusted)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_sold)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_returned)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_on_hand_own_wh)}</td>
+                    <td className={tdCls}>{formatNumber(r.qty_on_hand_partners)}</td>
+                    <td className={tdCls}>{Number(r.qty_received) + Number(r.qty_adjusted) ===
+                      Number(r.qty_sold) + Number(r.qty_returned) + Number(r.qty_on_hand_own_wh) + Number(r.qty_on_hand_partners)
+                      ? "Khớp" : "Lệch"}</td>
                     <td className={`${tdCls} font-medium`}>{formatVND(r.payable_outstanding)}</td>
                   </tr>
                 ))}
@@ -97,7 +105,7 @@ export default async function ReportsPage() {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-sand-ink">Đối chiếu hàng gửi đối tác (số đã gửi + điều chỉnh phải bằng số đã bán + đã trả lại + còn giữ)</h2>
-            {canSeeReceivables && (<a href="/api/export?view=v_partner_consignment" className="text-sm text-blue-600 hover:underline">Xuất CSV</a>)}
+            {canSeeReceivables && (<a href={exportUrl("v_partner_consignment")} className="text-sm text-blue-600 hover:underline">Xuất CSV</a>)}
           </div>
           {canSeeEstimates && (<p className="mb-3 text-sm leading-relaxed text-sand-muted">
             Cột “Giá trị còn giữ (ước tính)” tính theo giá chuyển giao của phiếu gửi gần nhất — là số tiền sẽ thu
@@ -133,7 +141,7 @@ export default async function ReportsPage() {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-sand-ink">Tổng hợp tồn kho theo sản phẩm</h2>
-            <a href="/api/export?view=v_product_stock" className="text-sm text-blue-600 hover:underline">Xuất CSV</a>
+            <a href={exportUrl("v_product_stock")} className="text-sm text-blue-600 hover:underline">Xuất CSV</a>
           </div>
           <p className="mb-3 text-sm leading-relaxed text-sand-muted">
             Mỗi hàng là một sản phẩm, chia theo 2 chiều: hàng đang ở <strong className="text-sand-ink">kho TVK</strong> hay
@@ -184,7 +192,7 @@ export default async function ReportsPage() {
             <li>Số lệch nghĩa là: số đã gửi + điều chỉnh không bằng số đã bán + đã trả lại + còn giữ — cần hỏi lại đối tác trước lần đối chiếu sau.</li>
           </ul>
         </Card>
-      </div>
+      </div>}
     </>
   );
 }

@@ -64,8 +64,7 @@ export default function AgingTable({
         </table>
       </TableWrap>
       <p className="mt-2 text-xs text-sand-muted">
-        Nhóm tuổi tính từ ngày quá hạn: 1–2 tháng = quá hạn 1–60 ngày; 3–4 tháng = 61–120 ngày; 5–6 tháng = 121–180 ngày; trên 6
-        tháng = quá hạn trên 180 ngày. Khoản chưa đặt hạn thu/trả được xếp vào cột Chưa đến hạn.
+        Trên 6 tháng là quá hạn trên 180 ngày. Khoản chưa có hạn thu hoặc trả nằm trong cột Chưa đến hạn.
       </p>
     </Card>
   );
