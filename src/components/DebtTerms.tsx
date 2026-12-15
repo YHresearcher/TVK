@@ -14,7 +14,8 @@ export default function DebtTerms({ debt, kind, editable }: {
     <>
       {debt.terms_changed_at && (
         <p className="text-xs text-sand-muted">
-          Cập nhật {formatDate(debt.terms_changed_at)}
+          Đổi hạn ngày {formatDate(debt.terms_changed_at)}
+          {debt.terms_actor && <> · {debt.terms_actor.full_name || debt.terms_actor.username}</>}
           {debt.previous_due_date && <> · Hạn trước {formatDate(debt.previous_due_date)}</>}
         </p>
       )}
@@ -26,6 +27,7 @@ export default function DebtTerms({ debt, kind, editable }: {
             <input type="hidden" name="id" value={debt.id} />
             <input type="hidden" name="kind" value={kind} />
             <DateInput ariaLabel="Hạn thanh toán" name="due_date" defaultValue={debt.due_date ?? undefined} className={inputCls} />
+            <p className="text-xs text-sand-muted">Để trống để dùng hạn 30 ngày từ chứng từ gốc.</p>
             <textarea name="note" aria-label="Ghi chú" defaultValue={debt.note ?? ""} rows={2} className={inputCls} />
             <SubmitButton className={btnGhostCls}>Lưu</SubmitButton>
           </form>

@@ -274,7 +274,7 @@ export default async function DashboardPage({
           {canSeeCost && (
             <HeroKpi label="Lãi gộp" value={formatVND(d.grossProfitAll)} sub={`Lũy kế · Lãi ${grossMargin}% trên doanh thu`} box="border-emerald-200 bg-emerald-50 text-emerald-900" num="text-emerald-700" />
           )}
-          <HeroKpi label="Tiền mặt & ngân hàng" value={cashBalances.length > 0 ? formatVND(totalCash) : "Chưa thiết lập"} sub={cashBalances.length > 0 ? "Số dư hiện tại" : "Thêm quỹ ở Cài đặt → Quỹ tiền"} box="border-sky-200 bg-sky-50 text-sky-900" num="text-sky-800" />
+          <HeroKpi label="Tiền mặt & ngân hàng" value={cashBalances.length > 0 ? formatVND(totalCash) : "Chưa thiết lập"} sub={cashBalances.length > 0 ? "Số dư toàn công ty" : "Thêm quỹ ở Cài đặt → Quỹ tiền"} box="border-sky-200 bg-sky-50 text-sky-900" num="text-sky-800" />
           <HeroKpi
             label="Phải thu quá hạn"
             value={formatVND(d.overdueReceivables)}
@@ -353,7 +353,7 @@ export default async function DashboardPage({
       )}
       {cashBalances.length > 0 && (
         <div className="mt-4 rounded-lg border border-sand-border bg-sand-card p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tiền mặt & ngân hàng</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tiền mặt & ngân hàng toàn công ty</p>
           <div className="mt-2 space-y-1 text-sm">
             {cashBalances.map((f) => (
               <div key={f.fund_id} className="flex items-baseline justify-between gap-2">
@@ -591,7 +591,7 @@ export default async function DashboardPage({
         </div>
       )}
       <div className="mt-4">
-        <Card title="Doanh thu theo nhóm hàng" tone="emerald">
+        <Card title="Doanh thu thuần theo nhóm hàng" tone="emerald">
           {groupPerf.length === 0 ? (
             <EmptyState message="Chưa có doanh thu theo nhóm hàng." />
           ) : (

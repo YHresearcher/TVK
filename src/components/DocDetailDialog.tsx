@@ -158,7 +158,7 @@ export default function DocDetailDialog({
                           <th className={thCls}>Lô</th>
                           <th className={thCls}>Số lượng</th>
                           <th className={thCls}>Đơn giá</th>
-                          <th className={thCls}>Thành tiền</th>
+                          <th className={thCls}>Thành tiền sau giảm giá</th>
                           {canSeeCost && <th className={thCls}>Giá vốn</th>}
                           {canSeeCost && <th className={thCls}>Lãi gộp</th>}
                         </tr>

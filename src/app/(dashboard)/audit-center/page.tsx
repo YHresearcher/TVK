@@ -374,7 +374,7 @@ export default async function AuditCenterPage({
                       <div className="mb-1">
                         <span
                           className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                            r.invoiceStatus === "ISSUED"
+                            r.invoiceStatus === "ISSUED" || r.invoiceStatus === "RETURNED"
                               ? "bg-emerald-100 text-emerald-800"
                               : r.invoiceStatus === "OVERDUE_INVOICE"
                               ? "bg-rose-100 text-rose-800"
@@ -384,7 +384,7 @@ export default async function AuditCenterPage({
                           {r.invoiceStatusLabel}
                         </span>
                       </div>
-                      {r.invoiceStatus === "ISSUED" ? (
+                      {r.invoiceNo !== "—" ? (
                         <div className="space-y-0.5 text-[11px]">
                           <div>Số HĐ: <span className="font-mono font-bold text-sand-ink">{r.invoiceNo}</span></div>
                           <div>Ký hiệu: <span className="font-mono">{r.invoiceSymbol}</span></div>

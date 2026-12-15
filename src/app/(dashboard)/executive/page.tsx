@@ -1,3 +1,4 @@
+import CashForecastWarnings from "@/components/CashForecastWarnings";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ComposedChart, DonutChart, formatCompactVND, formatCompactVND2 } from "@/components/Charts";
@@ -145,7 +146,7 @@ export default async function ExecutivePage({
   }[cashflow.safetyStatus14];
 
   const safetyBadgeText = {
-    SAFE: "Đủ tiền",
+    SAFE: "Đủ tiền theo lịch",
     WARNING: "Vừa đủ, cần theo dõi",
     DANGER: "Thiếu tiền (chi nhiều hơn thu)",
   }[cashflow.safetyStatus14];
@@ -366,12 +367,7 @@ export default async function ExecutivePage({
           <strong className="text-sand-ink">Khuyến nghị điều hành: </strong>
           {cashflow.recommendation}
         </div>
-
-        <p className="mt-3 text-sm text-sand-muted">
-          Quá hạn: phải thu {formatVND(cashflow.overdueReceivables)}, phải trả {formatVND(cashflow.overduePayables)}.
-          Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.
-          Dự báo chỉ tính các khoản có hạn từ hôm nay.
-        </p>
+        <CashForecastWarnings cashflow={cashflow} />
 
         {/* So sánh hai kỳ 14 ngày & 30 ngày */}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">

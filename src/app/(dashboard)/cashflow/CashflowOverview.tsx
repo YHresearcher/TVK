@@ -1,5 +1,6 @@
 "use client";
 
+import CashForecastWarnings from "@/components/CashForecastWarnings";
 import { formatDate, formatVND } from "@/lib/format";
 import type { CashFlowRunway } from "@/lib/audit";
 import type { AnyRow } from "@/lib/types";
@@ -35,7 +36,7 @@ export default function CashflowOverview({
       ? "Thiếu tiền"
       : cashflow.safetyStatus14 === "WARNING"
       ? "Vừa đủ, cần theo dõi"
-      : "Đủ tiền";
+      : "Đủ tiền theo lịch";
 
   return (
     <div className="space-y-6">
@@ -258,6 +259,7 @@ export default function CashflowOverview({
             <strong className="text-sand-ink">Khuyến nghị điều hành: </strong>
             {cashflow.recommendation}
           </div>
+          <CashForecastWarnings cashflow={cashflow} />
 
           {/* So sánh hai kỳ 14 ngày & 30 ngày */}
           <div className="mt-4 space-y-4">
@@ -269,11 +271,6 @@ export default function CashflowOverview({
                 </span>
                 <span className="text-[11px] font-semibold text-sand-muted">Khẩn cấp</span>
               </div>
-                <p className="mt-2 text-xs text-sand-muted">
-                  Toàn công ty. Quá hạn: phải thu {formatVND(cashflow.overdueReceivables)}, phải trả {formatVND(cashflow.overduePayables)}.
-                  Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.
-                  Dự báo chỉ tính các khoản có hạn từ hôm nay.
-                </p>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
                 <div className="flex justify-between text-blue-700">

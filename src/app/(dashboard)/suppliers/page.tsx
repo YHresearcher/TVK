@@ -63,14 +63,14 @@ export default async function SuppliersPage({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div><label className={labelCls}>Email</label><input name="email" type="email" defaultValue={editing?.email ?? ""} className={inputCls} /></div>
-              <div><label className={labelCls}>Mã số thuế</label><input name="tax_code" defaultValue={editing?.tax_code ?? ""} className={inputCls} /></div>
+              <div><label className={labelCls}>Mã số thuế</label><input name="tax_code" disabled={profile.data?.role !== "OWNER"} defaultValue={editing?.tax_code ?? ""} className={inputCls} /></div>
             </div>
             <div><label className={labelCls}>Địa chỉ</label><input name="address" defaultValue={editing?.address ?? ""} className={inputCls} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className={labelCls}>Thanh toán sau bán (ngày)</label><input name="consignment_pay_days" type="number" defaultValue={editing?.consignment_pay_days ?? 30} className={inputCls} /></div>
-              <div><label className={labelCls}>Thời hạn trả hàng (ngày)</label><input name="consignment_return_days" type="number" defaultValue={editing?.consignment_return_days ?? 90} className={inputCls} /></div>
+              <div><label className={labelCls}>Thanh toán sau bán (ngày)</label><input name="consignment_pay_days" disabled={profile.data?.role !== "OWNER"} type="number" defaultValue={editing?.consignment_pay_days ?? 30} className={inputCls} /></div>
+              <div><label className={labelCls}>Thời hạn trả hàng (ngày)</label><input name="consignment_return_days" disabled={profile.data?.role !== "OWNER"} type="number" defaultValue={editing?.consignment_return_days ?? 90} className={inputCls} /></div>
             </div>
-            <div><label className={labelCls}>Hạn trả tiền mua hàng (ngày)</label><input name="purchase_pay_days" type="number" defaultValue={editing?.purchase_pay_days ?? 30} className={inputCls} /></div>
+            <div><label className={labelCls}>Hạn trả tiền mua hàng (ngày)</label><input name="purchase_pay_days" disabled={profile.data?.role !== "OWNER"} type="number" defaultValue={editing?.purchase_pay_days ?? 30} className={inputCls} /></div>
             <label className="flex items-center gap-2 text-sm text-sand-ink">
               <input type="checkbox" name="allow_sub_consignment" disabled={profile.data?.role !== "OWNER"} defaultChecked={editing?.allow_sub_consignment ?? false} className="h-4 w-4" />
               Cho phép gửi tiếp hàng ký gửi của nhà cung cấp này cho đối tác khác

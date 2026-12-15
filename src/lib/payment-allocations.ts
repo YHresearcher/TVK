@@ -49,6 +49,7 @@ export interface PaymentWithAllocations {
   /** Mô tả khoản công nợ được thanh toán (đối tác/NCC + chứng từ gốc). */
   obligationLabel: string;
   allocations: PaymentAllocationRow[];
+  visibleAmount?: number;
   allocationSummary: AllocationSummaryRow[];
   /** Mã phiếu đảo đã đảo phiếu này (null nếu chưa bị đảo). */
   reversedByDocCode: string | null;
@@ -145,7 +146,7 @@ export function getReversalLog(payments: PaymentWithAllocations[]): ReversalLogR
       reversalCode: p.doc_code,
       originalId: p.reversal_of_id as string,
       originalCode: codeById.get(p.reversal_of_id as string) ?? "",
-      amount: p.amount,
+      amount: p.visibleAmount ?? p.amount,
       reason: reversalReasonFromNote(p.note),
       createdByName: p.createdByName,
       createdAt: p.created_at,
@@ -157,8 +158,7 @@ export function getReversalLog(payments: PaymentWithAllocations[]): ReversalLogR
 /**
  * Liệt kê phiếu thu (IN) hoặc chi (OUT) kèm phân bổ theo ngành.
  * lineId: undefined = không lọc (ALL); null (chưa gán ngành) = rỗng
- * (fail-closed, như list()). Phiếu không có phân bổ (phiếu cũ chưa có
- * tham chiếu công nợ) vẫn hiện — không giấu tiền.
+ * Phiếu chưa phân bổ chỉ được xem ở chế độ Toàn công ty.
  */
 export async function listPaymentsWithAllocations(
   kind: "IN" | "OUT",
@@ -282,13 +282,15 @@ export async function listPaymentsWithAllocations(
   });
 
   if (lineId === undefined) return { configured: true, data: out };
-  // Lọc theo ngành qua phân bổ; phiếu không có phân bổ vẫn hiện.
-  return {
-    configured: true,
-    data: out.filter(
-      (p) =>
-        p.allocations.length === 0 ||
-        p.allocations.some((a) => a.business_line_id === lineId),
-    ),
-  };
+  const scoped = out.flatMap((payment) => {
+    const allocations = payment.allocations.filter((line) => line.business_line_id === lineId);
+    if (allocations.length === 0) return [];
+    return [{
+      ...payment,
+      allocations,
+      allocationSummary: buildAllocationSummary(allocations),
+      visibleAmount: Math.abs(allocations.reduce((sum, line) => sum + line.amount, 0)),
+    }];
+  });
+  return { configured: true, data: scoped };
 }

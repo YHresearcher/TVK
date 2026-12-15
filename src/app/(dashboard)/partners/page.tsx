@@ -59,7 +59,7 @@ export default async function PartnersPage({
             {editing && <input type="hidden" name="id" value={editing.id} />}
             <div><label className={labelCls}>Tên *</label><input name="name" required defaultValue={editing?.name ?? ""} className={inputCls} /></div>
             <div><label className={labelCls}>Loại</label>
-              <select name="partner_kind" className={inputCls} defaultValue={editing?.partner_kind ?? "GARAGE"}>
+              <select name="partner_kind" disabled={profile.data?.role !== "OWNER"} className={inputCls} defaultValue={editing?.partner_kind ?? "GARAGE"}>
                 {PARTNER_KINDS.map((k) => <option key={k} value={k}>{PARTNER_KIND_LABELS[k] ?? k}</option>)}
               </select></div>
             <div className="grid grid-cols-2 gap-3">

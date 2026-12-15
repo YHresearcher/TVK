@@ -3,7 +3,7 @@ import type { AnyRow } from "@/lib/types";
 /** Mỗi truy vấn phải sắp xếp theo khóa duy nhất trước khi phân trang. */
 export async function fetchAllPages(
   buildPage: (from: number, to: number) => PromiseLike<{ data: AnyRow[] | null; error: { message: string } | null }>,
-  pageSize = 1000,
+  pageSize = 500,
 ): Promise<AnyRow[]> {
   const rows: AnyRow[] = [];
   for (let from = 0; ; from += pageSize) {

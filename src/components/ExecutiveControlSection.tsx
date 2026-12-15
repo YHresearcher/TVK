@@ -1,3 +1,4 @@
+import CashForecastWarnings from "@/components/CashForecastWarnings";
 import Link from "next/link";
 import { formatVND } from "@/lib/format";
 import type { CashFlowRunway, ExecutiveAlertsResult } from "@/lib/audit";
@@ -20,7 +21,7 @@ export default function ExecutiveControlSection({
   };
 
   const safetyLabelMap = {
-    SAFE: "Đủ tiền",
+    SAFE: "Đủ tiền theo lịch",
     WARNING: "Vừa đủ, cần theo dõi",
     DANGER: "Thiếu tiền (chi nhiều hơn thu)",
   };
@@ -92,6 +93,7 @@ export default function ExecutiveControlSection({
           <div className="mt-3 rounded-lg bg-sand p-3 text-xs text-sand-ink border border-sand-border leading-relaxed">
             {cashflow.recommendation}
           </div>
+          <CashForecastWarnings cashflow={cashflow} />
 
           {/* Hai cột so sánh 14 ngày vs 30 ngày */}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -126,19 +128,6 @@ export default function ExecutiveControlSection({
                 </div>
               </div>
 
-              {/* Phân rã nhanh */}
-              <div className="mt-3 border-t border-sand-border/80 pt-2 text-[11px] text-sand-muted space-y-1">
-                <div className="flex justify-between">
-                  <span>Khoản thu quá hạn cần đôn đốc:</span>
-                  <span className="font-semibold text-rose-600">{formatVND(cashflow.overdueReceivables)} đ</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Khoản nợ NCC quá hạn cần trả:</span>
-                  <span className="font-semibold text-rose-600">{formatVND(cashflow.overduePayables)} đ</span>
-                </div>
-                <p>Chưa có hạn: phải thu {formatVND(cashflow.unscheduledReceivables)}, phải trả {formatVND(cashflow.unscheduledPayables)}.</p>
-                <p>Dự báo chỉ tính các khoản có hạn từ hôm nay.</p>
-              </div>
             </div>
 
             {/* Kỳ 30 ngày */}

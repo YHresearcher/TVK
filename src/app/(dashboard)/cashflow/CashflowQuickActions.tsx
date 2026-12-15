@@ -317,8 +317,9 @@ export default function CashflowQuickActions({
                 setErrorMsg(null);
                 startTransition(async () => {
                   try {
-                    await createOperatingCashMovementAction(formData);
-                    closeModal();
+                    const result = await createOperatingCashMovementAction(formData);
+                    if (result.ok) closeModal();
+                    else setErrorMsg(result.error);
                   } catch (e: unknown) {
                     setErrorMsg(e instanceof Error ? e.message : "Lỗi khi ghi nhận chi vận hành.");
                   }
@@ -357,8 +358,8 @@ export default function CashflowQuickActions({
                     type="number"
                     name="amount"
                     required
-                    min={1000}
-                    step={1000}
+                    min={0.01}
+                    step={0.01}
                     placeholder="VD: 15000000"
                     className={inputCls}
                   />

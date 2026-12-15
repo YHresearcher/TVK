@@ -166,7 +166,8 @@ export default function PaymentHistory({
             <tbody>
               {payments.map((p) => {
                 const label = paymentReversalLabel(p, p.reversedByDocCode);
-                const signed = p.reversal_of_id ? -p.amount : p.amount;
+                const amount = p.visibleAmount ?? p.amount;
+                const signed = p.reversal_of_id ? -amount : amount;
                 return (
                   <tr key={p.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                     <td className={`${tdCls} font-mono text-xs font-semibold text-sand-ink`}>{p.doc_code}</td>

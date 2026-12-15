@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllPages, fetchRowsByIds } from "@/lib/pagination";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BUSINESS_LINE_LABELS } from "@/lib/types";
 import type { AnyRow, BusinessLineCode } from "@/lib/types";
@@ -46,22 +47,21 @@ export async function computeLiveTVKMetrics(
   // =========================================================================
   // (1) QUỸ TIỀN TỪNG KÉT / NGÂN HÀNG (cash_funds, cash_movements)
   // =========================================================================
-  const { data: funds } = await supabase
-    .from("cash_funds")
-    .select("id, name, kind, opening_balance, opening_balance_date, is_active")
-    .order("name", { ascending: true });
+  const funds = await fetchAllPages((from, to) =>
+    supabase.from("cash_funds").select("id, name, kind, opening_balance, opening_balance_date, is_active")
+      .order("name", { ascending: true }).order("id").range(from, to),
+  );
 
   const fundRows = (funds ?? []) as any[];
   const fundIds = fundRows.map((f) => f.id);
 
   const movementsByFund = new Map<string, any[]>();
   if (fundIds.length > 0) {
-    const { data: movs } = await supabase
-      .from("cash_movements")
-      .select("id, fund_id, amount, movement_date, movement_kind, note, is_cancelled")
-      .in("fund_id", fundIds)
-      .lte("movement_date", toDate)
-      .order("movement_date", { ascending: false });
+    const movs = await fetchRowsByIds(fundIds, (ids, from, to) =>
+      supabase.from("cash_movements").select("id, fund_id, amount, movement_date, movement_kind, note, is_cancelled")
+        .in("fund_id", ids).lte("movement_date", toDate)
+        .order("movement_date", { ascending: false }).order("id").range(from, to),
+    );
 
     const movRows = (movs ?? []) as any[];
     for (const m of movRows) {
@@ -106,16 +106,16 @@ export async function computeLiveTVKMetrics(
   // (2) PHẢI THU TỪNG ĐỐI TÁC (partner_receivables, partners, sales_documents)
   //     P4b: mỗi dòng đối chiếu kèm breakdown dư nợ theo ngành (by_line).
   // =========================================================================
-  const { data: lineRows } = await supabase
-    .from("business_lines")
-    .select("id, code");
+  const lineRows = await fetchAllPages((from, to) =>
+    supabase.from("business_lines").select("id, code").order("id").range(from, to),
+  );
   const lineLabelOf = new Map<string, string>(
     ((lineRows ?? []) as AnyRow[]).map((l) => [String(l.id), BUSINESS_LINE_LABELS[(l.code as BusinessLineCode) ?? "AUTO_PARTS"] ?? String(l.code)]),
   );
   const byLineLabel = (lineId: string | null | undefined): string =>
     lineId ? (lineLabelOf.get(String(lineId)) ?? "Ngành khác") : "Chưa phân loại";
-  const { data: receivables } = await supabase
-    .from("partner_receivables")
+  const receivables = await fetchAllPages((from, to) =>
+    supabase.from("partner_receivables")
     .select(`
       id,
       partner_id,
@@ -124,10 +124,11 @@ export async function computeLiveTVKMetrics(
       status,
       due_date,
       business_line_id,
-      partners (id, name, code),
-      sales_documents (id, doc_code, doc_date, amount, status)
+      partners (name),
+      sales_documents (doc_code, doc_date)
     `)
-    .limit(1000);
+    .order("id").range(from, to),
+  );
 
   const recRows = (receivables ?? []) as any[];
   const recIds = recRows.map((r) => r.id);
@@ -135,11 +136,10 @@ export async function computeLiveTVKMetrics(
   // Lấy các khoản thanh toán phát sinh đến ngày toDate
   const paymentsByRec = new Map<string, any[]>();
   if (recIds.length > 0) {
-    const { data: pmts } = await supabase
-      .from("payments")
-      .select("id, doc_code, payment_date, amount, method, receivable_id, note")
-      .in("receivable_id", recIds)
-      .lte("payment_date", toDate);
+    const pmts = await fetchRowsByIds(recIds, (ids, from, to) =>
+      supabase.from("payments").select("id, doc_code, payment_date, amount, method, receivable_id, note")
+        .in("receivable_id", ids).lte("payment_date", toDate).order("payment_date").order("id").range(from, to),
+    );
 
     for (const p of (pmts ?? []) as any[]) {
       const arr = paymentsByRec.get(p.receivable_id) ?? [];
@@ -172,7 +172,7 @@ export async function computeLiveTVKMetrics(
 
     const partnerId = r.partner_id;
     const partnerName = r.partners?.name || "Đối tác chưa đặt tên";
-    const partnerCode = r.partners?.code || "DT";
+    const partnerCode = "DT";
 
     const cur = partnerReceivablesMap.get(partnerId) ?? {
       partnerId,
@@ -234,8 +234,8 @@ export async function computeLiveTVKMetrics(
   //     purchase_receipts KHÔNG có cột receipt_no (chỉ có doc_code) —
   //     select cũ làm PostgREST lỗi, cả mục PHẢI TRẢ đối chiếu bị trống.
   // =========================================================================
-  const { data: payables } = await supabase
-    .from("supplier_payables")
+  const payables = await fetchAllPages((from, to) =>
+    supabase.from("supplier_payables")
     .select(`
       id,
       supplier_id,
@@ -245,22 +245,23 @@ export async function computeLiveTVKMetrics(
       due_date,
       source_kind,
       business_line_id,
-      suppliers (id, name, code),
+      suppliers (name),
       purchase_receipts (id, doc_code, receipt_date, total_amount),
-      sales_documents (id, doc_code, doc_date)
+      sales_documents (doc_code, doc_date),
+      service_purchases (doc_code, receipt_date)
     `)
-    .limit(1000);
+    .order("id").range(from, to),
+  );
 
   const payRows = (payables ?? []) as any[];
   const payIds = payRows.map((p) => p.id);
 
   const paymentsByPay = new Map<string, any[]>();
   if (payIds.length > 0) {
-    const { data: pmts } = await supabase
-      .from("payments")
-      .select("id, doc_code, payment_date, amount, method, payable_id, note")
-      .in("payable_id", payIds)
-      .lte("payment_date", toDate);
+    const pmts = await fetchRowsByIds(payIds, (ids, from, to) =>
+      supabase.from("payments").select("id, doc_code, payment_date, amount, method, payable_id, note")
+        .in("payable_id", ids).lte("payment_date", toDate).order("payment_date").order("id").range(from, to),
+    );
 
     for (const p of (pmts ?? []) as any[]) {
       const arr = paymentsByPay.get(p.payable_id) ?? [];
@@ -282,10 +283,9 @@ export async function computeLiveTVKMetrics(
   >();
 
   for (const p of payRows) {
-    const refDate =
-      p.source_kind === "PURCHASE"
-        ? p.purchase_receipts?.receipt_date
-        : p.sales_documents?.doc_date;
+    const source = p.source_kind === "PURCHASE" ? p.purchase_receipts
+      : p.source_kind === "SERVICE" ? p.service_purchases : p.sales_documents;
+    const refDate = source?.receipt_date ?? source?.doc_date;
     if (refDate && refDate > toDate) continue;
 
     const pmtList = paymentsByPay.get(p.id) ?? [];
@@ -295,7 +295,7 @@ export async function computeLiveTVKMetrics(
 
     const supplierId = p.supplier_id;
     const supplierName = p.suppliers?.name || "Nhà cung cấp chưa đặt tên";
-    const supplierCode = p.suppliers?.code || "NCC";
+    const supplierCode = "NCC";
 
     const cur = supplierPayablesMap.get(supplierId) ?? {
       supplierId,
@@ -311,10 +311,7 @@ export async function computeLiveTVKMetrics(
     cur.byLine.set(payLine, (cur.byLine.get(payLine) ?? 0) + remaining);
     cur.vouchers.push({
       id: p.id,
-      code:
-        p.source_kind === "PURCHASE"
-          ? p.purchase_receipts?.doc_code || "PN-MUA"
-          : p.sales_documents?.doc_code || "BH-KG",
+      code: source?.doc_code ?? (p.source_kind === "SERVICE" ? "DV" : p.source_kind === "PURCHASE" ? "PN-MUA" : "BH-KG"),
       date: refDate || p.due_date || toDate,
       source_kind: p.source_kind,
       doc_amount: origAmount,
@@ -358,8 +355,8 @@ export async function computeLiveTVKMetrics(
   // =========================================================================
   // (4) TỒN KHO THEO GIÁ TRỊ TỔNG (batch_locations, stock_batches, locations)
   // =========================================================================
-  const { data: batchLocs } = await supabase
-    .from("batch_locations")
+  const batchLocs = await fetchAllPages((from, to) =>
+    supabase.from("batch_locations")
     .select(`
       batch_id,
       location_id,
@@ -374,7 +371,8 @@ export async function computeLiveTVKMetrics(
         products (id, sku, name)
       )
     `)
-    .gt("qty", 0);
+    .gt("qty", 0).order("batch_id").order("location_id").range(from, to),
+  );
 
   let ownWarehouseValue = 0;
   const ownWarehouseBatches: any[] = [];
@@ -465,65 +463,56 @@ export async function computeLiveTVKMetrics(
   // (5) DOANH THU TỔNG & CHI PHÍ THEO NHÓM GỌN
   // =========================================================================
   // 5.1: Doanh thu (Đã xuất HĐ GTGT vs Chưa xuất HĐ GTGT)
-  const { data: salesDocs } = await supabase
-    .from("sales_documents")
-    .select(`
-      id,
-      doc_code,
-      doc_date,
-      total_amount,
-      status,
-      partners (name),
-      sales_document_lines (
-        id,
-        line_total,
-        vat_invoice_lines (
-          id,
-          is_active,
-          vat_invoices (invoice_no, invoice_date, symbol)
-        )
-      )
-    `)
-    .eq("status", "CONFIRMED")
-    .gte("doc_date", fromDate)
-    .lte("doc_date", toDate);
+  const salesDocs = await fetchAllPages((from, to) =>
+    supabase.from("sales_documents").select("id, doc_code, doc_date, partners(name)")
+      .eq("status", "CONFIRMED").gte("doc_date", fromDate).lte("doc_date", toDate).order("id").range(from, to),
+  );
+  const salesLines = await fetchRowsByIds(salesDocs.map((doc) => String(doc.id)), (ids, from, to) =>
+    supabase.from("v_vat_line_quantities").select("sales_line_id, document_id, unit_price, qty_invoiceable")
+      .in("document_id", ids).order("sales_line_id").range(from, to),
+  );
+  const activeVatLines = await fetchRowsByIds(salesLines.map((line) => String(line.sales_line_id)), (ids, from, to) =>
+    supabase.from("vat_invoice_lines").select("sales_document_line_id, qty, vat_invoices!inner(invoice_no, invoice_date, symbol, status)")
+      .in("sales_document_line_id", ids).eq("is_active", true).eq("vat_invoices.status", "ISSUED")
+      .order("id").range(from, to),
+  );
+  const documentById = new Map(salesDocs.map((doc) => [doc.id, doc]));
+  const lineById = new Map(salesLines.map((line) => [line.sales_line_id, line]));
 
   let revVatIssued = 0;
   let revVatPending = 0;
   const vatIssuedVouchers: any[] = [];
   const vatPendingVouchers: any[] = [];
 
-  for (const doc of (salesDocs ?? []) as any[]) {
-    const docCode = doc.doc_code;
-    const partnerName = doc.partners?.name || "Khách hàng";
-    const docDate = doc.doc_date;
-
-    for (const line of (doc.sales_document_lines ?? []) as any[]) {
-      const lineTotal = Number(line.line_total || 0);
-      const activeVat = (line.vat_invoice_lines ?? []).find((v: any) => v.is_active);
-
-      if (activeVat && activeVat.vat_invoices) {
-        revVatIssued += lineTotal;
-        vatIssuedVouchers.push({
-          doc_code: docCode,
-          doc_date: docDate,
-          partner_name: partnerName,
-          amount: lineTotal,
-          vat_invoice_no: activeVat.vat_invoices.invoice_no,
-          vat_symbol: activeVat.vat_invoices.symbol,
-          vat_date: activeVat.vat_invoices.invoice_date,
-        });
-      } else {
-        revVatPending += lineTotal;
-        vatPendingVouchers.push({
-          doc_code: docCode,
-          doc_date: docDate,
-          partner_name: partnerName,
-          amount: lineTotal,
-          status: "Chưa xuất hoá đơn GTGT",
-        });
-      }
-    }
+  for (const invoiceLine of activeVatLines) {
+    const line = lineById.get(invoiceLine.sales_document_line_id);
+    const doc = line ? documentById.get(line.document_id) : undefined;
+    if (!line || !doc) continue;
+    const invoice = invoiceLine.vat_invoices;
+    const amount = Number(line.unit_price) * Number(invoiceLine.qty);
+    revVatIssued += amount;
+    vatIssuedVouchers.push({
+      doc_code: doc.doc_code,
+      doc_date: doc.doc_date,
+      partner_name: doc.partners?.name || "Khách hàng",
+      amount,
+      vat_invoice_no: invoice.invoice_no,
+      vat_symbol: invoice.symbol,
+      vat_date: invoice.invoice_date,
+    });
+  }
+  for (const line of salesLines) {
+    const doc = documentById.get(line.document_id);
+    if (!doc || Number(line.qty_invoiceable) <= 0) continue;
+    const amount = Number(line.unit_price) * Number(line.qty_invoiceable);
+    revVatPending += amount;
+    vatPendingVouchers.push({
+      doc_code: doc.doc_code,
+      doc_date: doc.doc_date,
+      partner_name: doc.partners?.name || "Khách hàng",
+      amount,
+      status: "Còn hàng chưa xuất hóa đơn GTGT",
+    });
   }
 
   // Dòng 5.1a: Doanh thu Đã xuất HĐ GTGT
@@ -531,7 +520,7 @@ export async function computeLiveTVKMetrics(
     data_group: "REVENUE_EXPENSE",
     item_key: "REV_VAT_ISSUED",
     item_name: "Doanh thu: Đã xuất HĐ GTGT",
-    item_subtext: "Chứng từ bán hàng đã gắn hoá đơn GTGT hợp lệ trong kỳ",
+    item_subtext: "Chứng từ đã gắn hóa đơn GTGT hợp lệ, chưa trừ giảm giá",
     tvk_amount: revVatIssued,
     drilldown_data: {
       type: "REVENUE",
@@ -546,7 +535,7 @@ export async function computeLiveTVKMetrics(
     data_group: "REVENUE_EXPENSE",
     item_key: "REV_VAT_PENDING",
     item_name: "Doanh thu: Chưa xuất HĐ GTGT",
-    item_subtext: "Chứng từ bán hàng nội bộ TVK chưa lập hoá đơn GTGT",
+    item_subtext: "Chứng từ chưa lập hóa đơn GTGT, chưa trừ giảm giá",
     tvk_amount: revVatPending,
     drilldown_data: {
       type: "REVENUE",
@@ -562,7 +551,7 @@ export async function computeLiveTVKMetrics(
     data_group: "REVENUE_EXPENSE",
     item_key: "REV_TOTAL",
     item_name: "Tổng doanh thu nội bộ TVK",
-    item_subtext: "Tổng doanh thu ghi nhận trên sổ TVK (= Đã xuất HĐ + Chưa xuất HĐ)",
+    item_subtext: "Doanh thu nội bộ chưa trừ giảm giá",
     tvk_amount: revTotal,
     drilldown_data: {
       type: "REVENUE",
@@ -573,8 +562,8 @@ export async function computeLiveTVKMetrics(
   });
 
   // 5.2: Chi phí theo 5 nhóm gọn từ operating cash movements
-  const { data: opMovements } = await supabase
-    .from("cash_movements")
+  const opMovements = await fetchAllPages((from, to) =>
+    supabase.from("cash_movements")
     .select(`
       id,
       amount,
@@ -583,11 +572,12 @@ export async function computeLiveTVKMetrics(
       is_cancelled,
       category_id,
       cash_categories (id, code, name, group_key),
-      cash_funds (name)
+      cash_funds!cash_movements_fund_id_fkey (name)
     `)
     .eq("movement_kind", "OPERATING")
     .gte("movement_date", fromDate)
-    .lte("movement_date", toDate);
+    .lte("movement_date", toDate).order("movement_date").order("id").range(from, to),
+  );
 
   const expenseGroups: Record<
     string,
@@ -696,14 +686,15 @@ export async function ensureOrSyncReconciliationPeriod(params: {
   }
 
   // 1. Tìm hoặc tạo period
-  const { data: existingPeriods } = await supabase
+  const { data: existingPeriods, error: periodError } = await supabase
     .from("reconciliation_periods")
     .select("*")
     .eq("period_type", params.periodType)
     .eq("from_date", params.fromDate)
     .eq("to_date", params.toDate)
     .order("created_at", { ascending: false })
-    .limit(1);
+    .order("id").limit(1);
+  if (periodError) throw new Error("Không tải được kỳ đối chiếu.");
 
   let period = (existingPeriods && existingPeriods[0]) as ReconciliationPeriod | null;
 
@@ -728,7 +719,7 @@ export async function ensureOrSyncReconciliationPeriod(params: {
       .single();
 
     if (error) {
-      console.error("Error creating reconciliation period:", error);
+      throw new Error("Không tạo được kỳ đối chiếu.");
     } else {
       period = created as ReconciliationPeriod;
     }
@@ -753,11 +744,12 @@ export async function ensureOrSyncReconciliationPeriod(params: {
   }
 
   // 2. Lấy các entries hiện tại
-  const { data: existingEntries } = await supabase
-    .from("reconciliation_entries")
+  const existingEntries = await fetchAllPages((from, to) =>
+    supabase.from("reconciliation_entries")
     .select("*")
     .eq("period_id", period.id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }).order("id").range(from, to),
+  );
 
   const existingMap = new Map<string, any>();
   for (const e of (existingEntries ?? []) as any[]) {
@@ -815,25 +807,27 @@ export async function ensureOrSyncReconciliationPeriod(params: {
       .from("reconciliation_entries")
       .upsert(entriesToUpsert, { onConflict: "period_id, data_group, item_key" });
     if (upsertErr) {
-      console.error("Upsert reconciliation entries error:", upsertErr);
+      throw new Error("Không cập nhật được số liệu đối chiếu.");
     }
   }
 
   // 5. Đọc lại danh sách entries hoàn chỉnh
-  const { data: finalEntries } = await supabase
-    .from("reconciliation_entries")
+  const finalEntries = await fetchAllPages((from, to) =>
+    supabase.from("reconciliation_entries")
     .select("*")
     .eq("period_id", period.id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }).order("id").range(from, to),
+  );
 
   const entries = (finalEntries ?? []) as ReconciliationEntry[];
 
   // 6. Lấy snapshots của kỳ này
-  const { data: snapshotsRes } = await supabase
-    .from("reconciliation_snapshots")
+  const snapshotsRes = await fetchAllPages((from, to) =>
+    supabase.from("reconciliation_snapshots")
     .select("*")
     .eq("period_id", period.id)
-    .order("snapshot_no", { ascending: false });
+    .order("snapshot_no", { ascending: false }).order("id").range(from, to),
+  );
 
   const snapshots = (snapshotsRes ?? []) as ReconciliationSnapshot[];
 
@@ -901,10 +895,10 @@ export async function ensureOrSyncReconciliationPeriod(params: {
 export async function getAllReconciliationPeriods(): Promise<ReconciliationPeriod[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data } = await supabase
-    .from("reconciliation_periods")
-    .select("*")
-    .order("from_date", { ascending: false });
+  const data = await fetchAllPages((from, to) =>
+    supabase.from("reconciliation_periods").select("*")
+      .order("from_date", { ascending: false }).order("id").range(from, to),
+  );
   return (data ?? []) as ReconciliationPeriod[];
 }
 
@@ -923,6 +917,7 @@ export async function getAllReconciliationSnapshots(
   if (periodId) {
     q = q.eq("period_id", periodId);
   }
-  const { data } = await q;
-  return (data ?? []) as ReconciliationSnapshot[];
+  q = q.order("id");
+  const data = await fetchAllPages((from, to) => q.range(from, to));
+  return data as ReconciliationSnapshot[];
 }

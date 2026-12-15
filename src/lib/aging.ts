@@ -22,7 +22,7 @@ export const AGING_BAND_LABELS = [
 
 /** Số ngày quá hạn (âm = chưa đến hạn). Tính theo ngày, không theo giờ. */
 function daysOverdue(dueDate: string | null, today: string): number {
-  if (!dueDate) return -1;
+  if (!dueDate) throw new Error("Khoản công nợ thiếu hạn thanh toán.");
   const due = Date.UTC(Number(dueDate.slice(0, 4)), Number(dueDate.slice(5, 7)) - 1, Number(dueDate.slice(8, 10)));
   const now = Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)));
   return Math.floor((now - due) / 86400000);

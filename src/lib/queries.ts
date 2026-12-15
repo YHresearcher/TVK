@@ -40,42 +40,19 @@ export async function getCurrentProfile(): Promise<QueryResult<Profile | null>> 
   return { configured: true, data: (data as Profile) ?? null };
 }
 
-/**
- * P2: lineId lọc theo business_line_id (chỉ bảng nào có cột này mới
- * truyền). lineId === undefined -> không lọc (ngữ cảnh ALL);
- * lineId === null (tài khoản chưa gán ngành) -> trả rỗng ngay, không
- * truy vấn — fail-closed.
- */
-async function list<T = AnyRow>(
-  table: string,
-  order?: { column: string; ascending?: boolean },
-  limit = 500,
-  lineId?: string | null
-): Promise<QueryResult<T[]>> {
-  const supabase = await client();
-  if (!supabase) return empty([]);
-  if (lineId === null) return { configured: true, data: [] };
-  let q = supabase.from(table).select("*").limit(limit);
-  if (lineId !== undefined) q = q.eq("business_line_id", lineId);
-  if (order) q = q.order(order.column, { ascending: order.ascending ?? false });
-  const { data, error } = await q;
-  if (error) return { configured: true, data: [] };
-  return { configured: true, data: (data ?? []) as T[] };
-}
-
 export const listProducts = (lineId?: string | null) =>
   listAll("products", ["id"], { order: "name", ascending: true, lineId });
 
 async function listAll(
   table: string,
   keys: string[],
-  options: { lineId?: string | null; order?: string; ascending?: boolean; partyId?: string } = {},
+  options: { lineId?: string | null; order?: string; ascending?: boolean; partyId?: string; select?: string } = {},
 ): Promise<QueryResult<AnyRow[]>> {
   const supabase = await client();
   if (!supabase) return empty([]);
   if (options.lineId === null) return { configured: true, data: [] };
   const data = await fetchAllPages((from, to) => {
-    let query = supabase.from(table).select("*");
+    let query = supabase.from(table).select(options.select ?? "*");
     if (options.lineId !== undefined) query = query.eq("business_line_id", options.lineId);
     if (options.partyId) query = query.eq("partner_id", options.partyId);
     if (options.order) query = query.order(options.order, { ascending: options.ascending ?? false });
@@ -108,7 +85,7 @@ export async function listProductGroups(): Promise<string[]> {
   return Array.from(groups).sort((a, b) => a.localeCompare(b, "vi"));
 }
 export const listProductCodes = () =>
-  list("product_codes", { column: "code", ascending: true });
+  listAll("product_codes", ["id"], { order: "code", ascending: true });
 
 /** Dòng xe (vehicles.model) của từng sản phẩm, để tìm hàng theo mã xe ở quầy bán. */
 export async function listProductFitments(): Promise<QueryResult<AnyRow[]>> {
@@ -148,41 +125,26 @@ export const listSuppliers = () =>
 export const listPartners = () =>
   listAll("partners", ["id"], { order: "name", ascending: true });
 export const listLocations = () =>
-  list("locations", { column: "name", ascending: true });
+  listAll("locations", ["id"], { order: "name", ascending: true });
 export const listPurchaseReceipts = (lineId?: string | null) =>
   listAll("purchase_receipts", ["id"], { order: "created_at", lineId });
 /** Phiếu mua dịch vụ (DV, 0038): tạo công nợ NCC, không nhập kho. */
 export const listServicePurchases = (lineId?: string | null) =>
   listAll("service_purchases", ["id"], { order: "created_at", lineId });
 export const listConsignmentReceipts = (lineId?: string | null) =>
-  list("consignment_receipts", { column: "created_at" }, 500, lineId);
+  listAll("consignment_receipts", ["id"], { order: "created_at", lineId });
 export const listConsignmentOutSlips = (lineId?: string | null) =>
-  list("consignment_out_slips", { column: "created_at" }, 500, lineId);
+  listAll("consignment_out_slips", ["id"], { order: "created_at", lineId });
 export const listConsumptionReports = (lineId?: string | null) =>
-  list("consumption_reports", { column: "created_at" }, 500, lineId);
+  listAll("consumption_reports", ["id"], { order: "created_at", lineId });
 export const listAllocations = (lineId?: string | null) =>
-  list("allocation_slips", { column: "created_at" }, 500, lineId);
+  listAll("allocation_slips", ["id"], { order: "created_at", lineId });
 export const listSalesOrders = () =>
-  list("sales_orders", { column: "created_at" });
+  listAll("sales_orders", ["id"], { order: "created_at" });
 export const listSalesDocuments = (lineId?: string | null) =>
   listAll("sales_documents", ["id"], { order: "created_at", lineId });
-/**
- * P4b — Hoá đơn GTGT lọc theo ngành (cột business_line_id trên
- * vat_invoices). Hoá đơn cũ chưa có ngành (NULL) vẫn hiện ở mọi ngữ
- * cảnh — không giấu tiền; chỉ ẩn hoá đơn đã xác định thuộc ngành khác.
- */
-export async function listVatInvoices(lineId?: string | null): Promise<QueryResult<AnyRow[]>> {
-  const res = await listAll("vat_invoices", ["id"], { order: "invoice_date" });
-  if (lineId === undefined || lineId === null || !res.data.length) {
-    return lineId === null ? { configured: true, data: [] } : res;
-  }
-  return {
-    configured: true,
-    data: (res.data as AnyRow[]).filter(
-      (r) => r.business_line_id === null || r.business_line_id === undefined || r.business_line_id === lineId,
-    ),
-  };
-}
+export const listVatInvoices = (lineId?: string | null) =>
+  listAll("vat_invoices", ["id"], { order: "invoice_date", lineId });
 
 export interface RecentlyPaidVatInvoice {
   invoiceId: string;
@@ -362,14 +324,14 @@ export async function getRecentlyPaidVatInvoices(
 }
 /** Công nợ chưa phân loại chỉ nằm trong danh sách toàn công ty. */
 export const listPayables = (lineId?: string | null) =>
-  listAll("supplier_payables", ["id"], { order: "created_at", lineId });
+  listAll("supplier_payables", ["id"], { order: "created_at", lineId, select: "*, terms_actor:profiles!supplier_payables_terms_changed_by_fkey(full_name, username)" });
 export const listCashFunds = () =>
   listAll("cash_funds", ["id"], { order: "name", ascending: true });
 /** Số dư từng quỹ (số dư đầu kỳ + biến động thu/chi đã ghi). */
 export const getCashFundBalances = () =>
   listAll("v_cash_fund_balances", ["fund_id"], { order: "fund_name", ascending: true });
 export const listReceivables = (lineId?: string | null) =>
-  listAll("partner_receivables", ["id"], { order: "created_at", lineId });
+  listAll("partner_receivables", ["id"], { order: "created_at", lineId, select: "*, terms_actor:profiles!partner_receivables_terms_changed_by_fkey(full_name, username)" });
 export const listReturnSaleLines = (lineId?: string | null) =>
   listAll("v_return_sale_lines", ["sales_line_id"], { order: "doc_date", lineId });
 export const listReturnDocuments = (lineId?: string | null) =>
@@ -382,8 +344,8 @@ export const listSupplierConsignment = (lineId?: string | null) =>
   listAll(lineId ? "v_supplier_consignment_by_line" : "v_supplier_consignment", ["supplier_id"], { lineId });
 export const listPartnerConsignment = (lineId?: string | null) =>
   listAll(lineId ? "v_partner_consignment_by_line" : "v_partner_consignment", ["partner_id"], { lineId });
-export const listConsumptionProgress = () => list("v_consumption_progress");
-export const listPartnerTermBalance = () => list("v_partner_term_balance");
+export const listConsumptionProgress = () => listAll("v_consumption_progress", ["report_id", "product_id", "qty_consumed"]);
+export const listPartnerTermBalance = () => listAll("v_partner_term_balance", ["partner_id", "product_id", "nature"]);
 
 /** Giá trị ước tính của hàng còn giữ ở từng đối tác: số lượng × giá chuyển
  *  giao mới nhất của lô (phiếu GK đã xác nhận), không có thì giá bán của
@@ -442,11 +404,11 @@ export async function getPartnerRemainingEstimates(lineId?: string | null): Prom
       const rows = await fetchAllPages(async (from, to) => {
         const { data, error } = await supabase
           .from("consignment_out_items")
-          .select("slip_id, batch_id, transfer_price")
+          .select("id, slip_id, batch_id, transfer_price")
           .in("slip_id", chunk)
           .order("slip_id", { ascending: true })
           .order("batch_id", { ascending: true })
-          .range(from, to);
+          .order("id").range(from, to);
         return { data: (data ?? []) as AnyRow[], error };
       });
       gkItems.push(...rows);
@@ -454,7 +416,7 @@ export async function getPartnerRemainingEstimates(lineId?: string | null): Prom
     const sorted = gkItems.sort((a, b) =>
       String(slipCreated.get(String(b.slip_id)) ?? "").localeCompare(
         String(slipCreated.get(String(a.slip_id)) ?? "")
-      )
+      ) || String(b.slip_id).localeCompare(String(a.slip_id)) || String(a.id).localeCompare(String(b.id))
     );
     for (const it of sorted) {
       const key = String(it.batch_id);
@@ -591,29 +553,18 @@ export async function getAllocationDetail(id: string) {
 export async function listUninvoicedLines(lineId?: string | null): Promise<QueryResult<AnyRow[]>> {
   const supabase = await client();
   if (!supabase) return empty<AnyRow[]>([]);
-  const { data: docs } = await supabase
-    .from("sales_documents")
-    .select("id, doc_code, doc_kind, partner_id")
-    .eq("status", "CONFIRMED");
-  const docMap = new Map((docs ?? []).map((d: AnyRow) => [d.id, d]));
-  if (!docMap.size) return { configured: true, data: [] };
-  const { data: lines } = await supabase
-    .from("sales_document_lines")
-    .select("*, products(name, sku, business_line_id)")
-    .in("document_id", Array.from(docMap.keys()));
-  const { data: activeVat } = await supabase
-    .from("vat_invoice_lines")
-    .select("sales_document_line_id")
-    .eq("is_active", true);
-  const invoiced = new Set((activeVat ?? []).map((r: AnyRow) => r.sales_document_line_id));
-  const data: AnyRow[] = (lines ?? [])
-    .filter((l: AnyRow) => !invoiced.has(l.id))
-    .filter((l: AnyRow) => {
-      if (lineId === undefined || lineId === null) return true;
-      const pl = (l.products as AnyRow | null)?.business_line_id as string | null | undefined;
-      return pl === null || pl === undefined || pl === lineId;
-    })
-    .map((l: AnyRow) => ({ ...l, document: docMap.get(l.document_id) }));
+  if (lineId === null) return { configured: true, data: [] };
+  const rows = await fetchAllPages((from, to) => {
+    const query = supabase.from("v_vat_line_quantities").select("*").gt("qty_invoiceable", 0);
+    if (lineId !== undefined) query.eq("business_line_id", lineId);
+    return query.order("sales_line_id").range(from, to);
+  });
+  const data = rows.map((row) => ({
+    ...row,
+    id: row.sales_line_id,
+    products: { sku: row.sku, name: row.product_name, business_line_id: row.business_line_id },
+    document: { id: row.document_id, doc_code: row.doc_code, doc_kind: row.doc_kind, partner_id: row.partner_id },
+  }));
   return { configured: true, data };
 }
 
@@ -636,81 +587,15 @@ export async function getVatInvoiceMode(): Promise<string> {
 export async function getSalesDocumentCosts(
   docIds: string[]
 ): Promise<Map<string, { qty: number; total: number; cost: number }>> {
-  const empty = new Map<string, { qty: number; total: number; cost: number }>();
   const supabase = await client();
-  if (!supabase || docIds.length === 0) return empty;
-  const { data: docs } = await supabase
-    .from("sales_documents")
-    .select("id, status")
-    .in("id", docIds);
-  const confirmed = new Set(
-    ((docs ?? []) as AnyRow[]).filter((d) => d.status === "CONFIRMED").map((d) => String(d.id))
+  if (!supabase) return new Map();
+  const docs = await fetchRowsByIds(docIds, (ids, from, to) =>
+    supabase.from("v_sales_doc_totals").select("document_id, qty, revenue_net, cogs")
+      .in("document_id", ids).order("document_id").range(from, to),
   );
-  if (confirmed.size === 0) return empty;
-  // P6 — không .limit(20000) cố định trên sales_document_lines: kéo
-  // toàn bộ dòng theo từng chunk chứng từ (tối đa 200 id/chunk) +
-  // phân trang range, thứ tự ổn định. Lỗi DB ném ra (số tiền sai còn
-  // tệ hơn trang lỗi — quy ước P5/E8).
-  const allLines: AnyRow[] = [];
-  for (const chunk of chunkIds(Array.from(confirmed))) {
-    const rows = await fetchAllPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("sales_document_lines")
-        .select("document_id, qty, line_total, batch_id, allocation_line_id")
-        .in("document_id", chunk)
-        .order("document_id", { ascending: true })
-        .order("id", { ascending: true })
-        .range(from, to);
-      return { data: (data ?? []) as AnyRow[], error };
-    });
-    allLines.push(...rows);
-  }
-  const lines = allLines;
-  const allocIds = Array.from(new Set(lines.map((l) => l.allocation_line_id).filter(Boolean)));
-  const allocBatch = new Map<string, string>();
-  if (allocIds.length) {
-    // P6 — chunk .in() tối đa 200 id (không .limit(): PostgREST mặc
-    // định chỉ trả tối đa 1000 dòng, chunk 200 id -> tối đa 200 dòng).
-    for (const chunk of chunkIds(allocIds)) {
-      const { data: allocs } = await supabase
-        .from("allocation_lines")
-        .select("id, batch_id")
-        .in("id", chunk);
-      for (const a of ((allocs ?? []) as AnyRow[])) {
-        allocBatch.set(String(a.id), String(a.batch_id));
-      }
-    }
-  }
-  const batchIds = Array.from(
-    new Set(
-      lines
-        .map((l) => (l.batch_id ? String(l.batch_id) : allocBatch.get(String(l.allocation_line_id))))
-        .filter((v): v is string => Boolean(v))
-    )
-  );
-  const batchCost = new Map<string, number>();
-  if (batchIds.length) {
-    for (const chunk of chunkIds(batchIds)) {
-      const { data: batches } = await supabase
-        .from("stock_batches")
-        .select("id, unit_cost")
-        .in("id", chunk);
-      for (const b of ((batches ?? []) as AnyRow[])) {
-        batchCost.set(String(b.id), Number(b.unit_cost ?? 0));
-      }
-    }
-  }
-  const map = new Map<string, { qty: number; total: number; cost: number }>();
-  for (const l of allLines) {
-    const batchId = l.batch_id ? String(l.batch_id) : allocBatch.get(String(l.allocation_line_id));
-    const cost = batchId ? batchCost.get(batchId) ?? 0 : 0;
-    const entry = map.get(l.document_id) ?? { qty: 0, total: 0, cost: 0 };
-    entry.qty += Number(l.qty ?? 0);
-    entry.total += Number(l.line_total ?? 0);
-    entry.cost += Number(l.qty ?? 0) * cost;
-    map.set(l.document_id, entry);
-  }
-  return map;
+  return new Map(docs.map((doc) => [String(doc.document_id), {
+    qty: Number(doc.qty), total: Number(doc.revenue_net), cost: Number(doc.cogs),
+  }]));
 }
 
 /**
@@ -951,12 +836,10 @@ export async function getDashboard(lineId?: string | null) {
       return { data: (data ?? []) as AnyRow[], error };
     }),
     fetchAllPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("v_product_stock")
-        .select("*")
-        .order("product_id", { ascending: true })
-        .range(from, to);
-      return { data: (data ?? []) as AnyRow[], error };
+      let query = supabase.from("v_product_stock").select("*");
+      if (line) query = query.eq("business_line_id", line);
+      const { data, error } = await query.order("product_id").range(from, to);
+      return { data, error };
     }),
     fetchAllPages(async (from, to) => {
       let q = supabase
@@ -1088,19 +971,14 @@ export async function getDashboard(lineId?: string | null) {
   const latestTransfer = new Map<string, number>();
   if (confirmedSlips.length) {
     const slipIds = confirmedSlips.map((s) => String(s.id));
-    const gkItems: AnyRow[] = [];
-    for (const chunk of chunkIds(slipIds)) {
-      const { data, error } = await supabase
-        .from("consignment_out_items")
-        .select("slip_id, batch_id, transfer_price")
-        .in("slip_id", chunk);
-      if (error) throw error;
-      gkItems.push(...((data ?? []) as AnyRow[]));
-    }
+    const gkItems = await fetchRowsByIds(slipIds, (ids, from, to) =>
+      supabase.from("consignment_out_items").select("id, slip_id, batch_id, transfer_price")
+        .in("slip_id", ids).order("id").range(from, to),
+    );
     const sorted = gkItems.sort((a, b) =>
       String(slipCreated.get(String(b.slip_id)) ?? "").localeCompare(
         String(slipCreated.get(String(a.slip_id)) ?? "")
-      )
+      ) || String(b.slip_id).localeCompare(String(a.slip_id)) || String(a.id).localeCompare(String(b.id))
     );
     for (const it of sorted) {
       const key = String(it.batch_id);
@@ -1214,26 +1092,14 @@ export async function getDashboard(lineId?: string | null) {
   const saleIds = draftSaleDocs.map((d) => String(d.id));
   const gkIds = draftGkSlips.map((d) => String(d.id));
   const draftAllocIds = draftAllocSlips.map((d) => String(d.id));
-  const fetchDraftLines = async (
-    table: string,
-    column: string,
-    ids: string[],
-  ): Promise<AnyRow[]> => {
-    const out: AnyRow[] = [];
-    for (const chunk of chunkIds(ids)) {
-      const { data, error } = await supabase
-        .from(table)
-        .select("batch_id, qty")
-        .in(column, chunk);
-      if (error) throw error;
-      out.push(...((data ?? []) as AnyRow[]));
-    }
-    return out;
-  };
+  const fetchDraftLines = (table: string, column: string, ids: string[]) =>
+    fetchRowsByIds(ids, (chunk, from, to) =>
+      supabase.from(table).select("batch_id, qty").in(column, chunk).order("id").range(from, to),
+    );
   const [saleLines, gkItems, allocLines] = await Promise.all([
-    saleIds.length ? fetchDraftLines("sales_document_lines", "document_id", saleIds) : [],
-    gkIds.length ? fetchDraftLines("consignment_out_items", "slip_id", gkIds) : [],
-    draftAllocIds.length ? fetchDraftLines("allocation_lines", "allocation_id", draftAllocIds) : [],
+    fetchDraftLines("sales_document_lines", "document_id", saleIds),
+    fetchDraftLines("consignment_out_items", "slip_id", gkIds),
+    fetchDraftLines("allocation_lines", "allocation_id", draftAllocIds),
   ]);
   for (const l of saleLines) addHeld(l.batch_id, l.qty);
   for (const l of gkItems) addHeld(l.batch_id, l.qty);
@@ -1362,13 +1228,7 @@ export async function getDashboard(lineId?: string | null) {
     },
     rings,
     balances,
-    // P2: cảnh báo sắp hết hàng chỉ tính sản phẩm thuộc ngành đang xem;
-    // sản phẩm chưa phân loại (ngành NULL) vẫn hiện để không mất cảnh báo.
-    lowStock: productStockRows.filter(
-      (r) =>
-        Number(r.total_qty) <= (minMap.get(r.product_id) ?? 0) &&
-        (!line || productRows.some((p: AnyRow) => p.id === r.product_id && (!p.business_line_id || p.business_line_id === line))),
-    ),
+    lowStock: productStockRows.filter((r) => Number(r.total_qty) <= (minMap.get(r.product_id) ?? 0)),
     expiring: rows.filter(
       (r) => r.ownership === "CONSIGNED" && r.return_by_date && r.return_by_date <= soon && r.location_kind === "OWN_WAREHOUSE"
     ),
@@ -1618,8 +1478,6 @@ export interface LedgerRow {
  * lineId === undefined -> toàn doanh nghiệp (gồm cả bút toán của lô
  * không quy chiếu được ngành, business_line_id NULL); lineId = uuid ->
  * chỉ bút toán của ngành đó; lineId === null (chưa gán ngành) -> rỗng.
- * Lỗi truy vấn -> rỗng + total 0 (không ném như trước, để trang sổ cái
- * không sập khi DB chưa chạy 0030).
  */
 export async function listLedgerMovements(limit = 200, lineId?: string | null): Promise<QueryResult<LedgerRow[]> & { total: number }> {
   const supabase = await client();
@@ -1633,28 +1491,25 @@ export async function listLedgerMovements(limit = 200, lineId?: string | null): 
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(0, limit - 1);
-  if (error) return { configured: true, data: [], total: 0 };
+  if (error) throw new Error("Không tải được sổ kho. Vui lòng thử lại.");
   const list = (rows ?? []) as AnyRow[];
   const total = count ?? list.length;
-  const batchIds = Array.from(new Set(list.map((r) => r.batch_id as string)));
-  const batchRows = batchIds.length
-    ? ((await supabase.from("v_batches_for_sales").select("batch_id, batch_code, product_id").in("batch_id", batchIds)).data ?? [])
-    : [];
-  const batches = (batchRows as AnyRow[]).map((b) => ({ ...b, id: b.batch_id }));
-  const productIds = Array.from(new Set((batches as AnyRow[]).map((b) => b.product_id as string)));
-  const products = productIds.length
-    ? ((await supabase.from("products").select("id, sku, name, business_line_id").in("id", productIds)).data ?? [])
-    : [];
-  const locIds = Array.from(
-    new Set(list.flatMap((r) => [r.from_location_id, r.to_location_id]).filter(Boolean) as string[]),
-  );
-  const locs = locIds.length
-    ? ((await supabase.from("locations").select("id, name").in("id", locIds)).data ?? [])
-    : [];
-  const userIds = Array.from(new Set(list.map((r) => r.created_by as string).filter(Boolean)));
-  const profs = userIds.length
-    ? ((await supabase.from("profiles").select("id, full_name").in("id", userIds)).data ?? [])
-    : [];
+  const batchIds = Array.from(new Set(list.map((r) => String(r.batch_id))));
+  const batches = (await fetchRowsByIds(batchIds, (ids, from, to) =>
+    supabase.from("v_batches_for_sales").select("batch_id, batch_code, product_id")
+      .in("batch_id", ids).order("batch_id").order("location_id").range(from, to),
+  )).map((row): AnyRow => ({ ...row, id: row.batch_id }));
+  const productIds = Array.from(new Set(batches.map((b) => String(b.product_id))));
+  const locIds = Array.from(new Set(list.flatMap((r) => [r.from_location_id, r.to_location_id]).filter(Boolean))) as string[];
+  const userIds = Array.from(new Set(list.map((r) => r.created_by).filter(Boolean))) as string[];
+  const [products, locs, profs] = await Promise.all([
+    fetchRowsByIds(productIds, (ids, from, to) => supabase.from("products").select("id, sku, name")
+      .in("id", ids).order("id").range(from, to)),
+    fetchRowsByIds(locIds, (ids, from, to) => supabase.from("locations").select("id, name")
+      .in("id", ids).order("id").range(from, to)),
+    fetchRowsByIds(userIds, (ids, from, to) => supabase.from("profiles").select("id, full_name")
+      .in("id", ids).order("id").range(from, to)),
+  ]);
   const batchMap = new Map((batches as AnyRow[]).map((b) => [b.id as string, b]));
   const productMap = new Map((products as AnyRow[]).map((p) => [p.id as string, p]));
   const locMap = new Map((locs as AnyRow[]).map((l) => [l.id as string, l.name as string]));
@@ -1679,8 +1534,10 @@ export async function listLedgerMovements(limit = 200, lineId?: string | null): 
   for (const [docType, ids] of Array.from(idsByType.entries())) {
     const table = docTables[docType];
     if (!table) continue;
-    const { data: docs } = await supabase.from(table).select("id, doc_code").in("id", Array.from(new Set(ids)));
-    for (const d of (docs ?? []) as AnyRow[]) docCodeMap.set(d.id as string, d.doc_code as string);
+    const docs = await fetchRowsByIds(Array.from(new Set(ids)), (keys, from, to) =>
+      supabase.from(table).select("id, doc_code").in("id", keys).order("id").range(from, to),
+    );
+    for (const d of docs) docCodeMap.set(d.id as string, d.doc_code as string);
   }
   return {
     configured: true,
@@ -1718,8 +1575,8 @@ export interface GroupPerformanceRow {
 /**
  * Doanh thu + số lượng theo nhóm hàng, từ v_group_performance_by_line
  * (0030) — tổng hợp ở DB thay cho kéo dòng về app cộng tay (E8).
- * Doanh thu là GỘP trước chiết khấu (SUM(line_total)), giữ nguyên ý
- * nghĩa của hàm cũ. Ở chế độ ALL, view trả một dòng mỗi (nhóm, ngành)
+ * Doanh thu đã trừ giảm giá theo từng dòng. Ở chế độ ALL, view trả
+ * một dòng mỗi (nhóm, ngành)
  * nên gộp lại theo nhóm bằng mergeGroupPerformance.
  * lineId = uuid -> chỉ ngành đó; undefined -> toàn doanh nghiệp;
  * null -> rỗng (fail-closed).
@@ -1763,86 +1620,82 @@ const OUT_KINDS = new Set(["OUT_SALE", "OUT_CONSIGNMENT", "OUT_RETURN_SUPPLIER"]
  * Hàng chậm luân chuyển: còn tồn kho mà `days` ngày không có bút toán xuất,
  * bán hay trả nào; sản phẩm mới nhập trong `days` ngày thì không tính là chậm.
  * P5: thêm tham số lineId (lọc sản phẩm theo ngành ở DB); kéo toàn bộ
- * dòng bằng fetchAllPages thay cho .limit(5000) (E8). Lỗi DB -> rỗng.
+ * dòng bằng fetchAllPages.
  */
 export async function getSlowMoving(days = 90, lineId?: string | null): Promise<{ rows: SlowMovingRow[]; total: number }> {
   const supabase = await client();
   if (!supabase) return { rows: [], total: 0 };
   if (lineId === null) return { rows: [], total: 0 };
-  try {
-    const [stock, movements, batches, products] = await Promise.all([
-      fetchAllPages(async (from, to) => {
-        const { data, error } = await supabase
-          .from("v_product_stock")
-          .select("product_id, total_qty")
-          .order("product_id", { ascending: true })
-          .range(from, to);
-        return { data: (data ?? []) as AnyRow[], error };
-      }),
-      fetchAllPages(async (from, to) => {
-        const { data, error } = await supabase
-          .from("stock_movements")
-          .select("batch_id, movement_kind, created_at")
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
-          .range(from, to);
-        return { data: (data ?? []) as AnyRow[], error };
-      }),
-      fetchAllPages(async (from, to) => {
-        const { data, error } = await supabase
-          .from("v_batches_for_sales")
-          .select("batch_id, product_id")
-          .order("batch_id", { ascending: true })
-          .range(from, to);
-        return { data: (data ?? []) as AnyRow[], error };
-      }),
-      fetchAllPages(async (from, to) => {
-        let q = supabase.from("products").select("id, sku, name");
-        if (lineId !== undefined) q = q.eq("business_line_id", lineId);
-        const { data, error } = await q.order("id", { ascending: true }).range(from, to);
-        return { data: (data ?? []) as AnyRow[], error };
-      }),
-    ]);
-    const cutoff = Date.now() - days * 86400000;
-    const productOfBatch = new Map(batches.map((b) => [b.batch_id as string, b.product_id as string]));
-    const lastOut = new Map<string, number>();
-    const firstIn = new Map<string, number>();
-    for (const m of movements) {
-      const pid = productOfBatch.get(m.batch_id as string);
-      if (!pid) continue;
-      const t = new Date(m.created_at as string).getTime();
-      if (OUT_KINDS.has(m.movement_kind as string)) {
-        if (t > (lastOut.get(pid) ?? 0)) lastOut.set(pid, t);
-      }
-      if (t < (firstIn.get(pid) ?? Infinity)) firstIn.set(pid, t);
+  const [stock, movements, batches, products] = await Promise.all([
+    fetchAllPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("v_product_stock")
+        .select("product_id, total_qty")
+        .order("product_id", { ascending: true })
+        .range(from, to);
+      return { data: (data ?? []) as AnyRow[], error };
+    }),
+    fetchAllPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("stock_movements")
+        .select("batch_id, movement_kind, created_at")
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to);
+      return { data: (data ?? []) as AnyRow[], error };
+    }),
+    fetchAllPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("v_batches_for_sales")
+        .select("batch_id, product_id")
+        .order("batch_id", { ascending: true })
+        .order("location_id").range(from, to);
+      return { data: (data ?? []) as AnyRow[], error };
+    }),
+    fetchAllPages(async (from, to) => {
+      let q = supabase.from("products").select("id, sku, name");
+      if (lineId !== undefined) q = q.eq("business_line_id", lineId);
+      const { data, error } = await q.order("id", { ascending: true }).range(from, to);
+      return { data: (data ?? []) as AnyRow[], error };
+    }),
+  ]);
+  const cutoff = Date.now() - days * 86400000;
+  const productOfBatch = new Map(batches.map((b) => [b.batch_id as string, b.product_id as string]));
+  const lastOut = new Map<string, number>();
+  const firstIn = new Map<string, number>();
+  for (const m of movements) {
+    const pid = productOfBatch.get(m.batch_id as string);
+    if (!pid) continue;
+    const t = new Date(m.created_at as string).getTime();
+    if (OUT_KINDS.has(m.movement_kind as string)) {
+      if (t > (lastOut.get(pid) ?? 0)) lastOut.set(pid, t);
     }
-    const info = new Map(products.map((p) => [p.id as string, p]));
-    const rows: SlowMovingRow[] = [];
-    for (const s of stock) {
-      const qty = Number(s.total_qty);
-      if (qty <= 0) continue;
-      const pid = s.product_id as string;
-      const last = lastOut.get(pid);
-      const first = firstIn.get(pid) ?? Date.now();
-      if (last == null && first >= cutoff) continue; // mới nhập, chưa tính là chậm
-      if (last != null && last >= cutoff) continue;
-      const p = info.get(pid);
-      if (!p) continue;
-      const idleDays = Math.floor((Date.now() - (last ?? first)) / 86400000);
-      rows.push({
-        product_id: pid,
-        sku: (p.sku as string) ?? "—",
-        name: (p.name as string) ?? "—",
-        qty,
-        lastOutAt: last != null ? new Date(last).toISOString() : null,
-        idleDays,
-      });
-    }
-    rows.sort((a, b) => b.idleDays - a.idleDays);
-    return { rows: rows.slice(0, 10), total: rows.length };
-  } catch {
-    return { rows: [], total: 0 };
+    if (t < (firstIn.get(pid) ?? Infinity)) firstIn.set(pid, t);
   }
+  const info = new Map(products.map((p) => [p.id as string, p]));
+  const rows: SlowMovingRow[] = [];
+  for (const s of stock) {
+    const qty = Number(s.total_qty);
+    if (qty <= 0) continue;
+    const pid = s.product_id as string;
+    const last = lastOut.get(pid);
+    const first = firstIn.get(pid) ?? Date.now();
+    if (last == null && first >= cutoff) continue; // mới nhập, chưa tính là chậm
+    if (last != null && last >= cutoff) continue;
+    const p = info.get(pid);
+    if (!p) continue;
+    const idleDays = Math.floor((Date.now() - (last ?? first)) / 86400000);
+    rows.push({
+      product_id: pid,
+      sku: (p.sku as string) ?? "—",
+      name: (p.name as string) ?? "—",
+      qty,
+      lastOutAt: last != null ? new Date(last).toISOString() : null,
+      idleDays,
+    });
+  }
+  rows.sort((a, b) => b.idleDays - a.idleDays);
+  return { rows: rows.slice(0, 10), total: rows.length };
 }
 
 export type ConsignmentGoodStatus = "UNSOLD" | "PARTIAL" | "SOLD_OUT" | "RETURNED";
@@ -1969,15 +1822,10 @@ export async function getPartnerConsignmentGoods(partnerId: string, lineId?: str
     ])
   );
   if (batchIds.length === 0) return [];
-  const batches: AnyRow[] = [];
-  for (const chunk of chunkIds(batchIds)) {
-    const { data, error } = await supabase
-      .from("v_batches_for_sales")
-      .select("batch_id, batch_code, product_id")
-      .in("batch_id", chunk);
-    if (error) throw error;
-    batches.push(...((data ?? []) as AnyRow[]));
-  }
+  const batches = await fetchRowsByIds(batchIds, (ids, from, to) =>
+    supabase.from("v_batches_for_sales").select("batch_id, batch_code, product_id")
+      .in("batch_id", ids).order("batch_id").order("location_id").range(from, to),
+  );
   // View trả một dòng mỗi vị trí — gộp theo lô để bảng không trùng dòng.
   const batchRows: AnyRow[] = Array.from(
     new Map<string, AnyRow>(
@@ -1997,15 +1845,11 @@ export async function getPartnerConsignmentGoods(partnerId: string, lineId?: str
   // Phiếu gửi gần nhất của từng lô (bút toán OUT_CONSIGNMENT mang ref_doc_id
   // là id phiếu GK) — để bảng lô bấm mở được chi tiết phiếu.
   const slipIds = Array.from(new Set(Array.from(slipByBatch.values()).map((s) => s.id)));
-  const slipOf = new Map<string, AnyRow>();
-  if (slipIds.length) {
-    const { data: slips } = await supabase
-      .from("consignment_out_slips")
-      .select("id, doc_code, slip_date")
-      .in("id", slipIds)
-      .limit(500);
-    for (const s of (slips ?? []) as AnyRow[]) slipOf.set(String(s.id), s);
-  }
+  const slips = await fetchRowsByIds(slipIds, (ids, from, to) =>
+    supabase.from("consignment_out_slips").select("id, doc_code, slip_date")
+      .in("id", ids).order("id").range(from, to),
+  );
+  const slipOf = new Map(slips.map((slip) => [String(slip.id), slip]));
   const rows: PartnerConsignmentGood[] = [];
   for (const b of batchRows) {
     const id = String(b.id);
@@ -2161,7 +2005,7 @@ export interface GroupValueRow {
 /**
  * Giá trị tồn kho theo nhóm hàng, chỉ hàng TVK sở hữu, theo giá vốn lô.
  * P5: thêm tham số lineId (lọc sản phẩm theo ngành ở DB); kéo toàn bộ
- * dòng bằng fetchAllPages thay cho .limit(5000) (E8). Lỗi DB -> rỗng.
+ * dòng bằng fetchAllPages.
  */
 export async function getInventoryValueByGroup(lineId?: string | null): Promise<GroupValueRow[]> {
   const supabase = await client();
@@ -2517,15 +2361,16 @@ function buildDocLines(
 export async function getSalesDocumentDetail(docId: string): Promise<DocumentDetail | null> {
   const supabase = await client();
   if (!supabase) return null;
-  const { data: doc } = await supabase
+  const { data: doc, error } = await supabase
     .from("sales_documents")
     .select("id, doc_code, doc_kind, doc_date, partner_id, business_line_id")
     .eq("id", docId)
     .maybeSingle();
+  if (error) throw new Error("Không tải được chứng từ bán hàng.");
   if (!doc) return null;
   const d = doc as AnyRow;
   const lines = await fetchAllPages((from, to) =>
-    supabase.from("sales_document_lines").select("id, document_id, product_id, batch_id, allocation_line_id, qty, unit_price, line_total")
+    supabase.from("v_sales_lines_net").select("id, document_id, product_id, batch_id, allocation_line_id, qty, unit_price, line_total:revenue_net")
     .eq("document_id", docId)
     .order("id").range(from, to),
   );
@@ -2564,19 +2409,20 @@ export async function getSalesDocumentDetail(docId: string): Promise<DocumentDet
 export async function getInvoiceDetail(invoiceId: string): Promise<DocumentDetail | null> {
   const supabase = await client();
   if (!supabase) return null;
-  const { data: inv } = await supabase
+  const { data: inv, error } = await supabase
     .from("vat_invoices")
-    .select("id, invoice_no, symbol, invoice_date, total_amount, business_line_id, total_before_tax, total_vat")
+    .select("id, invoice_no, symbol, invoice_date, total_amount, business_line_id, total_before_tax, total_vat, status")
     .eq("id", invoiceId)
     .maybeSingle();
+  if (error) throw new Error("Không tải được hóa đơn.");
   if (!inv) return null;
   const v = inv as AnyRow;
-  const invLines = await fetchAllPages((from, to) =>
-    supabase.from("vat_invoice_lines").select("sales_document_line_id, amount")
-    .eq("vat_invoice_id", invoiceId)
-    .eq("is_active", true)
-    .order("line_no").order("id").range(from, to),
-  );
+  const invLines = await fetchAllPages((from, to) => {
+    const query = supabase.from("vat_invoice_lines").select("sales_document_line_id, qty, amount")
+      .eq("vat_invoice_id", invoiceId);
+    if (inv.status === "ISSUED") query.eq("is_active", true);
+    return query.order("line_no").order("id").range(from, to);
+  });
   const invLineRows = (invLines ?? []) as AnyRow[];
   if (invLineRows.length === 0) {
     return {
@@ -2597,7 +2443,11 @@ export async function getInvoiceDetail(invoiceId: string): Promise<DocumentDetai
   const lines = await fetchRowsByIds(lineIds, (ids, from, to) =>
       supabase.from("sales_document_lines").select("id, document_id, product_id, batch_id, allocation_line_id, qty, unit_price, line_total").in("id", ids).order("id").range(from, to),
     );
-  const lineRows = (lines ?? []) as AnyRow[];
+  const invoiceLineOf = new Map(invLineRows.map((line) => [String(line.sales_document_line_id), line]));
+  const lineRows: AnyRow[] = lines.map((line) => {
+    const invoiceLine = invoiceLineOf.get(String(line.id));
+    return { ...line, qty: invoiceLine?.qty, line_total: invoiceLine?.amount };
+  });
   const docIds = Array.from(new Set(lineRows.map((l) => String(l.document_id))));
   const docs = await fetchRowsByIds(docIds, (ids, from, to) =>
       supabase.from("sales_documents").select("id, doc_code, doc_date").in("id", ids).order("id").range(from, to),
@@ -2624,8 +2474,7 @@ export async function getInvoiceDetail(invoiceId: string): Promise<DocumentDetai
   const totalAmount = detailLines.reduce((a, l) => a + l.amount, 0);
   const totalCost = detailLines.reduce((a, l) => a + l.qty * l.unitCost, 0);
   // P4b: tổng hoá đơn lấy theo số đã ghi (đã trừ giảm giá + tách VAT);
-  // tổng cộng từ dòng (gross, chưa trừ giảm giá) chỉ dùng khi hoá đơn
-  // cũ chưa có số tách (trước 0029).
+  // tổng từ các dòng hóa đơn dùng khi chứng từ cũ chưa có tổng đã ghi.
   const storedTotal = Number(v.total_amount ?? 0);
   const finalTotal = storedTotal > 0 ? storedTotal : totalAmount;
   return {
@@ -2829,17 +2678,13 @@ export async function getTopCategoriesProfitability(
   const supabase = await client();
   if (!supabase) return [];
 
-  const docs = await fetchAllPages((from, to) => {
-    let query = supabase.from("sales_documents").select("id").eq("status", "CONFIRMED");
-    if (fromISO) query = query.gte("doc_date", fromISO);
-    if (toISO) query = query.lte("doc_date", toISO);
+  const lines = await fetchAllPages((from, to) => {
+    const query = supabase.from("v_sales_lines_net")
+      .select("id, qty, revenue_net, batch_id, allocation_line_id, product_group").eq("status", "CONFIRMED");
+    if (fromISO) query.gte("doc_date", fromISO);
+    if (toISO) query.lte("doc_date", toISO);
     return query.order("id").range(from, to);
   });
-  const lines = await fetchRowsByIds(docs.map((doc) => doc.id), (ids, from, to) =>
-    supabase.from("sales_document_lines")
-      .select("product_id, qty, line_total, batch_id, allocation_line_id, products(product_group)")
-      .in("document_id", ids).order("id").range(from, to),
-  );
   const allocIds = Array.from(new Set(lines.map((line) => line.allocation_line_id).filter(Boolean)));
   const allocations = await fetchRowsByIds(allocIds, (ids, from, to) =>
     supabase.from("allocation_lines").select("id, batch_id").in("id", ids).order("id").range(from, to),
@@ -2854,9 +2699,9 @@ export async function getTopCategoriesProfitability(
   const byGroup = new Map<string, { revenue: number; cogs: number; qty: number }>();
 
   for (const l of lines) {
-    const group = String(l.products?.product_group ?? "").trim() || "Chưa xếp nhóm";
+    const group = String(l.product_group);
     const cur = byGroup.get(group) ?? { revenue: 0, cogs: 0, qty: 0 };
-    const rev = Number(l.line_total ?? 0);
+    const rev = Number(l.revenue_net);
     const qty = Number(l.qty ?? 0);
     const batchId = l.batch_id
       ? String(l.batch_id)
@@ -3179,7 +3024,8 @@ export async function getMonthlyCashflowSummary(): Promise<MonthlyCashflowSummar
     buckets[idx].revenue += Number(sale.revenue_net);
     buckets[idx].cogs += Number(sale.cogs);
   }
-  // Ghi chi phí DV theo ngày chứng từ, dùng tổng sau giảm trừ và gồm VAT.
+  // Ghi chi phí DV theo ngày chứng từ, dùng tổng sau giảm trừ đã gồm VAT
+  // cùng cơ sở với doanh thu và giá vốn. Khi đổi cách tính VAT, đổi cả ba cùng lúc.
   // Chi quỹ có gắn phiếu DV vẫn là dòng tiền thực tế nhưng chi phí đã ghi theo phiếu.
   for (const service of services) {
     const idx = monthMap.get(String(service.receipt_date).slice(0, 7));

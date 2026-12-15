@@ -64,7 +64,7 @@ export default function AgingTable({
         </table>
       </TableWrap>
       <p className="mt-2 text-xs text-sand-muted">
-        Trên 6 tháng là quá hạn trên 180 ngày. Khoản chưa có hạn thu hoặc trả nằm trong cột Chưa đến hạn.
+        Trên 6 tháng là quá hạn trên 180 ngày. Hạn mặc định là 30 ngày sau ngày chứng từ gốc.
       </p>
     </Card>
   );
