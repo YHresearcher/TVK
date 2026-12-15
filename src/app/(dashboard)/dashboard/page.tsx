@@ -722,14 +722,15 @@ export default async function DashboardPage({
       </div>
       {d.discrepancies.length > 0 && (
         <div className="mt-4">
-          <Card title="Hàng gửi đối tác bị lệch số (số đã gửi không khớp với số đã bán + đã trả lại + còn giữ)" tone="rose">
+          <Card title="Hàng gửi đối tác bị lệch số (số đã gửi + điều chỉnh không khớp với số đã bán + đã trả lại + còn giữ)" tone="rose">
             <TableWrap>
-              <thead><tr><th className={thCls}>Đối tác</th><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th></tr></thead>
+              <thead><tr><th className={thCls}>Đối tác</th><th className={thCls}>Đã gửi</th><th className={thCls}>Điều chỉnh</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th></tr></thead>
               <tbody>
                 {d.discrepancies.map((r) => (
                   <tr key={r.partner_id} className="border-t border-sand-soft">
                     <td className={tdCls}>{r.partner_name}</td>
                     <td className={tdCls}>{formatNumber(r.qty_sent)}</td>
+                    <td className={tdCls}>{formatNumber(r.qty_adjusted)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_consumed)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_returned)}</td>
                     <td className={tdCls}>{formatNumber(r.qty_still_at_partner)}</td>

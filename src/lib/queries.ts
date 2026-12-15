@@ -925,7 +925,7 @@ export async function getDashboard(lineId?: string | null) {
     fetchAllPages(async (from, to) => {
       let q = supabase
         .from("v_partner_consignment_by_line")
-        .select("partner_id, qty_sent, qty_consumed, qty_returned, qty_still_at_partner");
+        .select("partner_id, qty_sent, qty_consumed, qty_returned, qty_still_at_partner, qty_adjusted");
       if (line) q = q.eq("business_line_id", line);
       const { data, error } = await q
         .order("partner_id", { ascending: true })
@@ -1356,12 +1356,13 @@ export async function getDashboard(lineId?: string | null) {
   const consignedLotCount = lotCountOf(consigned);
   const atPartnersLotCount = lotCountOf((r) => owned(r) && r.location_kind === "PARTNER_VIRTUAL");
   // Đối chiếu gửi đối tác bị lệch: gộp các hàng theo ngành về từng đối tác
-  // rồi so đã gửi với đã bán + đã trả + còn giữ (như view cũ, nay qua
-  // v_partner_consignment_by_line).
+  // rồi so đã gửi + điều chỉnh với đã bán + đã trả + còn giữ (như view cũ,
+  // nay qua v_partner_consignment_by_line; điều chỉnh tại kho đối tác
+  // tính từ migration 0047).
   const partnerName = new Map(partnerRows.map((p) => [String(p.id), String(p.name)]));
   const consByPartner = new Map<
     string,
-    { partner_id: string; partner_name: string; qty_sent: number; qty_consumed: number; qty_returned: number; qty_still_at_partner: number }
+    { partner_id: string; partner_name: string; qty_sent: number; qty_consumed: number; qty_returned: number; qty_still_at_partner: number; qty_adjusted: number }
   >();
   for (const r of consByLine) {
     const pid = String(r.partner_id);
@@ -1372,15 +1373,17 @@ export async function getDashboard(lineId?: string | null) {
       qty_consumed: 0,
       qty_returned: 0,
       qty_still_at_partner: 0,
+      qty_adjusted: 0,
     };
     cur.qty_sent += Number(r.qty_sent ?? 0);
     cur.qty_consumed += Number(r.qty_consumed ?? 0);
     cur.qty_returned += Number(r.qty_returned ?? 0);
     cur.qty_still_at_partner += Number(r.qty_still_at_partner ?? 0);
+    cur.qty_adjusted += Number(r.qty_adjusted ?? 0);
     consByPartner.set(pid, cur);
   }
   const discrepancies = Array.from(consByPartner.values()).filter(
-    (r) => r.qty_sent !== r.qty_consumed + r.qty_returned + r.qty_still_at_partner,
+    (r) => r.qty_sent + r.qty_adjusted !== r.qty_consumed + r.qty_returned + r.qty_still_at_partner,
   );
   return {
     configured: true,
@@ -1644,6 +1647,7 @@ export async function getPartnerDetail(id: string, lineId?: string | null): Prom
           qty_consumed: consRows.reduce((a, r) => a + Number(r.qty_consumed ?? 0), 0),
           qty_returned: consRows.reduce((a, r) => a + Number(r.qty_returned ?? 0), 0),
           qty_still_at_partner: consRows.reduce((a, r) => a + Number(r.qty_still_at_partner ?? 0), 0),
+          qty_adjusted: consRows.reduce((a, r) => a + Number(r.qty_adjusted ?? 0), 0),
           receivable_outstanding: consRows.reduce((a, r) => a + Number(r.receivable_outstanding ?? 0), 0),
         };
   return {

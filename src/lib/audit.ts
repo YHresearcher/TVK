@@ -404,8 +404,9 @@ export async function getExecutiveAlerts(): Promise<ExecutiveAlertsResult> {
     const consumed = Number(pc.qty_consumed ?? 0);
     const returned = Number(pc.qty_returned ?? 0);
     const still = Number(pc.qty_still_at_partner ?? 0);
+    const adjusted = Number(pc.qty_adjusted ?? 0);
     const expectedSent = consumed + returned + still;
-    const diff = sent - expectedSent;
+    const diff = sent + adjusted - expectedSent;
 
     if (diff !== 0) {
       const diffAbs = Math.abs(diff);

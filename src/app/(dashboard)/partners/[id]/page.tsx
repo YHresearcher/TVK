@@ -82,7 +82,8 @@ export default async function PartnerDetailPage({
   const consumed = Number(consignment?.qty_consumed ?? 0);
   const returned = Number(consignment?.qty_returned ?? 0);
   const still = Number(consignment?.qty_still_at_partner ?? 0);
-  const balanced = sent === consumed + returned + still;
+  const adjusted = Number(consignment?.qty_adjusted ?? 0);
+  const balanced = sent + adjusted === consumed + returned + still;
 
   // Mỗi phiếu/chứng từ chỉ hiện một lần ở dòng tóm tắt phía trên bảng —
   // bảng phía dưới không lặp lại cột phiếu/chứng từ/hoá đơn theo từng dòng.

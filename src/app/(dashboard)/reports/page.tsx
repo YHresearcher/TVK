@@ -96,7 +96,7 @@ export default async function ReportsPage() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-sand-ink">Đối chiếu hàng gửi đối tác (số đã gửi phải bằng số đã bán + đã trả lại + còn giữ)</h2>
+            <h2 className="text-sm font-semibold text-sand-ink">Đối chiếu hàng gửi đối tác (số đã gửi + điều chỉnh phải bằng số đã bán + đã trả lại + còn giữ)</h2>
             {canSeeReceivables && (<a href="/api/export?view=v_partner_consignment" className="text-sm text-blue-600 hover:underline">Xuất CSV</a>)}
           </div>
           {canSeeEstimates && (<p className="mb-3 text-sm leading-relaxed text-sand-muted">
@@ -106,15 +106,16 @@ export default async function ReportsPage() {
           </p>)}
           {partners.data.length === 0 ? <EmptyState message="Chưa có dữ liệu." /> : (
             <TableWrap>
-              <thead><tr><th className={thCls}>Đối tác</th><th className={thCls}>Đã gửi</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th>{canSeeEstimates && (<th className={thCls}>Giá trị còn giữ (ước tính)</th>)}<th className={thCls}>Kiểm tra</th>{canSeeReceivables && (<th className={thCls}>Còn phải thu</th>)}</tr></thead>
+              <thead><tr><th className={thCls}>Đối tác</th><th className={thCls}>Đã gửi</th><th className={thCls}>Điều chỉnh</th><th className={thCls}>Đã bán</th><th className={thCls}>Đã trả</th><th className={thCls}>Còn giữ</th>{canSeeEstimates && (<th className={thCls}>Giá trị còn giữ (ước tính)</th>)}<th className={thCls}>Kiểm tra</th>{canSeeReceivables && (<th className={thCls}>Còn phải thu</th>)}</tr></thead>
               <tbody>
                 {partners.data.map((r) => {
-                  const ok = Number(r.qty_sent) === Number(r.qty_consumed) + Number(r.qty_returned) + Number(r.qty_still_at_partner);
+                  const ok = Number(r.qty_sent) + Number(r.qty_adjusted ?? 0) === Number(r.qty_consumed) + Number(r.qty_returned) + Number(r.qty_still_at_partner);
                   const est = estimates.get(String(r.partner_id)) ?? 0;
                   return (
                     <tr key={r.partner_id} className="border-t border-sand-soft">
                       <td className={tdCls}><Link href={`/partners/${r.partner_id}`} className="font-medium text-blue-700 hover:underline">{r.partner_name}</Link></td>
                       <td className={tdCls}>{formatNumber(r.qty_sent)}</td>
+                      <td className={tdCls}>{formatNumber(r.qty_adjusted ?? 0)}</td>
                       <td className={tdCls}>{formatNumber(r.qty_consumed)}</td>
                       <td className={tdCls}>{formatNumber(r.qty_returned)}</td>
                       <td className={tdCls}>{formatNumber(r.qty_still_at_partner)}</td>
@@ -180,7 +181,7 @@ export default async function ReportsPage() {
           <ul className="list-disc space-y-1 pl-5 text-sm text-sand-muted">
             <li>Doanh thu & lợi nhuận theo nguồn (của mình vs ký gửi) chỉ vai trò Chủ cửa hàng mới xem được, theo quy tắc vai trò trong tài liệu đặc tả.</li>
             <li>Mọi lô đều tra lại được đầu-cuối trong lịch sử di chuyển (Tồn kho theo lô → lô → các lần di chuyển đã ghi).</li>
-            <li>Số lệch nghĩa là: số đã gửi không bằng số đã bán + đã trả lại + còn giữ — cần hỏi lại đối tác trước lần đối chiếu sau.</li>
+            <li>Số lệch nghĩa là: số đã gửi + điều chỉnh không bằng số đã bán + đã trả lại + còn giữ — cần hỏi lại đối tác trước lần đối chiếu sau.</li>
           </ul>
         </Card>
       </div>
