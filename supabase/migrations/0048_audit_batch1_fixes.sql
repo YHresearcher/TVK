@@ -606,6 +606,9 @@ SECURITY INVOKER
 SET search_path = public
 AS $$
 BEGIN
+  IF NEW.amount <= 0 THEN
+    RAISE EXCEPTION 'Số tiền thu/chi phải lớn hơn 0.';
+  END IF;
   IF NEW.fund_id IS NULL THEN
     RAISE EXCEPTION 'Phiếu thu/chi phải có quỹ tiền.';
   END IF;
@@ -796,6 +799,7 @@ BEGIN
   FOR v_doc IN
     SELECT * FROM (VALUES
       ('purchase_receipts', 'purchase_receipt_items', 'receipt_id', 'confirm_purchase_receipt', 'DRAFT', 'CONFIRMED', ', ''total_amount'', ''total_before_tax'', ''total_vat'''),
+      ('consignment_receipts', 'consignment_receipt_items', 'receipt_id', 'confirm_consignment_receipt', 'DRAFT', 'CONFIRMED', ', ''total_amount'''),
       ('sales_documents', 'sales_document_lines', 'document_id', 'confirm_sales_document', 'DRAFT', 'CONFIRMED', ', ''subtotal'', ''total_amount'''),
       ('consignment_out_slips', 'consignment_out_items', 'slip_id', 'confirm_consignment_out', 'DRAFT', 'CONFIRMED', ''),
       ('allocation_slips', 'allocation_lines', 'allocation_id', 'confirm_allocation', 'DRAFT', 'CONFIRMED', ''),
@@ -828,11 +832,11 @@ DECLARE
   v_trigger text;
 BEGIN
   FOR v_table, v_trigger IN
-    SELECT unnest(ARRAY['public.purchase_receipts', 'public.sales_documents', 'public.consignment_out_slips',
+    SELECT unnest(ARRAY['public.purchase_receipts', 'public.consignment_receipts', 'public.sales_documents', 'public.consignment_out_slips',
                         'public.allocation_slips', 'public.return_documents', 'public.service_purchases', 'public.vat_invoices']::regclass[]),
            'trg_tvk_guard_document_header'
     UNION ALL
-    SELECT unnest(ARRAY['public.purchase_receipt_items', 'public.sales_document_lines', 'public.consignment_out_items',
+    SELECT unnest(ARRAY['public.purchase_receipt_items', 'public.consignment_receipt_items', 'public.sales_document_lines', 'public.consignment_out_items',
                         'public.allocation_lines', 'public.return_items', 'public.service_purchase_lines', 'public.vat_invoice_lines']::regclass[]),
            'trg_tvk_guard_document_line'
     UNION ALL
