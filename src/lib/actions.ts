@@ -50,8 +50,8 @@ async function requireRole(roles: string[], message: string) {
   const supabase = await db();
   const uid = await userId();
   if (!uid) throw new Error("Chưa đăng nhập.");
-  const { data: prof } = await supabase.from("profiles").select("role").eq("id", uid).maybeSingle();
-  if (!prof || !roles.includes(prof.role)) throw new Error(message);
+  const { data: prof } = await supabase.from("profiles").select("role, is_active").eq("id", uid).maybeSingle();
+  if (!prof?.is_active || !roles.includes(prof.role)) throw new Error(message);
 }
 
 function str(formData: FormData, name: string): string {
@@ -592,8 +592,8 @@ export async function createPurchaseReceiptAction(formData: FormData) {
     .filter((r) => r.product_id && Number(r.qty) > 0);
   if (!rawItems.length) throw new Error("Phiếu nhập cần ít nhất một dòng hàng.");
   await assertProductsInLine(supabase, rawItems.map((r) => String(r.product_id)), line.id);
-  // VAT đầu vào (0036): thuế suất mặc định 8%, giá vốn các dòng vẫn
-  // chưa VAT; khoản phải trả khi xác nhận = trước-thuế + VAT.
+  // Nhập tay dùng đơn giá chưa VAT. Khi xác nhận, thuế suất trên phiếu
+  // được áp dụng cho công nợ phải trả và giá vốn của lô.
   const vatRate = str(formData, "vat_rate") === "" ? 8 : Number(str(formData, "vat_rate"));
   if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100)
     throw new Error("Thuế suất GTGT không hợp lệ (0–100%).");
@@ -692,9 +692,8 @@ export async function createServicePurchaseAction(formData: FormData) {
     if (!Number.isFinite(price) || price < 0)
       throw new Error(`Đơn giá dòng "${r.description}" không hợp lệ.`);
   }
-  // VAT đầu vào (0038): thuế suất mặc định 8%; hoá đơn bán hàng phương
-  // pháp trực tiếp (không có VAT) thì để 0. Giảm trừ ghi riêng, không
-  // bóp đơn giá dòng.
+  // Đơn giá dịch vụ chưa VAT. Dùng thuế suất 0 cho hoá đơn bán hàng
+  // theo phương pháp trực tiếp. Khoản giảm trừ được ghi riêng.
   const vatRate = str(formData, "vat_rate") === "" ? 8 : Number(str(formData, "vat_rate"));
   if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100)
     throw new Error("Thuế suất GTGT không hợp lệ (0–100%).");
@@ -824,6 +823,7 @@ export async function createConsignmentReceiptAction(formData: FormData) {
       receipt_id: receipt.id,
       product_id: r.product_id,
       qty: Math.trunc(Number(r.qty)),
+      // Giá ký gửi theo thoả thuận được lưu nguyên làm giá vốn của lô.
       consignment_price: Number(r.consignment_price),
       expiry_date: validDate(String(r.expiry_date ?? "")),
     }));
@@ -1214,6 +1214,8 @@ export async function importStockAction(formData: FormData) {
           warehouse_id: warehouseId,
           receipt_date: receiptDate,
           supplier_invoice_no: String(payload.supplierInvoiceNo ?? "").trim() || null,
+          // Đơn giá nhập Excel đã gồm VAT theo công thức trên.
+          vat_rate: 0,
           rounding_adjustment: roundingAdjustment,
           created_by: me,
           business_line_id: line.id,
@@ -1266,6 +1268,7 @@ export async function importStockAction(formData: FormData) {
         receipt_id: receipt.id,
         product_id: i.product_id,
         qty: i.qty,
+        // Đơn giá đã gồm VAT. Xác nhận ký gửi dùng nguyên giá này cho lô.
         consignment_price: i.unit_cost,
         expiry_date: i.expiry_date,
       }))
@@ -2843,25 +2846,36 @@ async function validateFundForMethod(
     throw new Error("Quỹ đã chọn là két tiền mặt — chuyển khoản phải chọn tài khoản ngân hàng.");
 }
 
+const paymentExceedsBalanceCode = "P0048"; // Mã lỗi kiểm tra số dư trong migration 0048.
+
 export async function recordPayablePaymentAction(formData: FormData) {
   const supabase = await db();
   await requireRole(["OWNER","ACCOUNTING"], "Chỉ Chủ cửa hàng và Kế toán mới được ghi nhận thanh toán.");
   const method = str(formData, "method") || "BANK";
   const fundId = str(formData, "fund_id");
+  const payableId = str(formData, "payable_id");
+  const amount = num(formData, "amount");
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền thanh toán phải lớn hơn 0.");
   await validateFundForMethod(supabase, fundId, method);
-  done(
-    await supabase.from("payments").insert({
-      payment_kind: "OUT",
-      payable_id: str(formData, "payable_id"),
-      amount: num(formData, "amount"),
-      method,
-      fund_id: fundId,
-      payment_date: optDate(formData, "payment_date") ?? undefined,
-      note: optStr(formData, "note"),
-      created_by: await userId(),
-    }),
-    "Ghi nhận thanh toán"
+  const payable = must(
+    await supabase.from("supplier_payables").select("amount, amount_paid").eq("id", payableId).single(),
+    "Kiểm tra khoản phải trả"
   );
+  // Khoản phải trả có thể có 4 chữ số thập phân, phiếu chi lưu 2 chữ số.
+  const outstanding = Math.round((Number(payable.amount) - Number(payable.amount_paid)) * 10_000);
+  if (Math.round(amount * 100) * 100 > outstanding) redirect("/payables?error=overpayment");
+  const result = await supabase.from("payments").insert({
+    payment_kind: "OUT",
+    payable_id: payableId,
+    amount,
+    method,
+    fund_id: fundId,
+    payment_date: optDate(formData, "payment_date") ?? undefined,
+    note: optStr(formData, "note"),
+    created_by: await userId(),
+  });
+  if (result.error?.code === paymentExceedsBalanceCode) redirect("/payables?error=overpayment");
+  done(result, "Ghi nhận thanh toán");
   revalidatePath("/payables");
   revalidatePath("/dashboard");
   redirect("/payables?ok=1");
@@ -2872,20 +2886,28 @@ export async function recordReceivablePaymentAction(formData: FormData) {
   await requireRole(["OWNER","ACCOUNTING"], "Chỉ Chủ cửa hàng và Kế toán mới được ghi nhận thu tiền.");
   const method = str(formData, "method") || "BANK";
   const fundId = str(formData, "fund_id");
+  const receivableId = str(formData, "receivable_id");
+  const amount = num(formData, "amount");
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền thu phải lớn hơn 0.");
   await validateFundForMethod(supabase, fundId, method);
-  done(
-    await supabase.from("payments").insert({
-      payment_kind: "IN",
-      receivable_id: str(formData, "receivable_id"),
-      amount: num(formData, "amount"),
-      method,
-      fund_id: fundId,
-      payment_date: optDate(formData, "payment_date") ?? undefined,
-      note: optStr(formData, "note"),
-      created_by: await userId(),
-    }),
-    "Ghi nhận thu tiền"
+  const receivable = must(
+    await supabase.from("partner_receivables").select("amount, amount_paid").eq("id", receivableId).single(),
+    "Kiểm tra khoản phải thu"
   );
+  const outstanding = Math.round((Number(receivable.amount) - Number(receivable.amount_paid)) * 100);
+  if (Math.round(amount * 100) > outstanding) redirect("/receivables?error=overpayment");
+  const result = await supabase.from("payments").insert({
+    payment_kind: "IN",
+    receivable_id: receivableId,
+    amount,
+    method,
+    fund_id: fundId,
+    payment_date: optDate(formData, "payment_date") ?? undefined,
+    note: optStr(formData, "note"),
+    created_by: await userId(),
+  });
+  if (result.error?.code === paymentExceedsBalanceCode) redirect("/receivables?error=overpayment");
+  done(result, "Ghi nhận thu tiền");
   revalidatePath("/receivables");
   revalidatePath("/dashboard");
   redirect("/receivables?ok=1");

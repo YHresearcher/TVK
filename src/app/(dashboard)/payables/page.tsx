@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function PayablesPage({
   searchParams,
 }: {
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string };
 }) {
   // P2: phải trả lọc theo ngành qua chứng từ gốc (hàng không quy chiếu
   // được vẫn hiện — không giấu tiền).
@@ -73,6 +73,11 @@ export default async function PayablesPage({
       {ctx.mode === "NONE" ? null : (
       <>
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
+      {searchParams.error === "overpayment" && (
+        <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          Số tiền thanh toán vượt quá công nợ còn lại của khoản phải trả.
+        </p>
+      )}
       <p className="mb-4 text-sm text-sand-muted">Tổng còn nợ: <strong>{formatVND(totalOutstanding)}</strong></p>
       {outstandingByLine.size > 1 && (
         <p className="mb-4 text-sm text-sand-muted">

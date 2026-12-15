@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function ReceivablesPage({
   searchParams,
 }: {
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string };
 }) {
   // P2: phải thu lọc theo ngành qua chứng từ gốc (hàng không quy chiếu
   // được vẫn hiện — không giấu tiền).
@@ -60,6 +60,11 @@ export default async function ReceivablesPage({
       {ctx.mode === "NONE" ? null : (
       <>
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
+      {searchParams.error === "overpayment" && (
+        <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          Số tiền thu vượt quá công nợ còn lại của khoản phải thu.
+        </p>
+      )}
       <p className="mb-4 text-sm text-sand-muted">Tổng còn phải thu: <strong>{formatVND(totalOutstanding)}</strong></p>
       {outstandingByLine.size > 1 && (
         <p className="mb-4 text-sm text-sand-muted">
