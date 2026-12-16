@@ -23,7 +23,7 @@ export default async function PayablesPage({
 }) {
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, servicePurchases, funds, profile, payments, debtTotals] = await Promise.all([
+  const [payables, settlements, suppliers, salesDocs, purchaseReceipts, servicePurchases, funds, profile, payments, settlementPayments, debtTotals] = await Promise.all([
     listPayables(lineFilter),
     listSettlements(),
     listSuppliers(),
@@ -33,6 +33,8 @@ export default async function PayablesPage({
     listCashFunds(),
     getCurrentProfile(),
     listPaymentsWithAllocations("OUT", lineFilter),
+    // Không lọc ngành: dư nợ đợt chốt sổ tính theo phiếu toàn công ty.
+    listPaymentsWithAllocations("OUT"),
     getDebtByLine(lineFilter),
   ]);
   const configured = payables.configured;
@@ -208,6 +210,7 @@ export default async function PayablesPage({
         kind="OUT"
         partyKind="SUPPLIER"
         payments={payments.data}
+        settlementPayments={settlementPayments.data}
         settlements={supplierSettlements}
         funds={activeFunds}
         role={profile.data?.role}

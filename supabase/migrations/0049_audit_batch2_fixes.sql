@@ -90,7 +90,7 @@ BEGIN
                                      qty, unit_price, amount, due_date)
       VALUES (v_batch.supplier_id, r.id, line.id, line.batch_id,
               line.qty, v_batch.unit_cost, line.qty * v_batch.unit_cost,
-              r.doc_date + coalesce(v_pay_days, 30));
+              r.doc_date + coalesce(nullif(v_pay_days, 0), 30));
     END IF;
   END LOOP;
 
@@ -98,7 +98,7 @@ BEGIN
     SELECT payment_days INTO v_pay_days FROM partners WHERE id = r.partner_id;
     INSERT INTO partner_receivables (partner_id, source_document_id, amount, due_date)
     VALUES (r.partner_id, r.id, v_subtotal - r.discount_amount,
-            r.doc_date + coalesce(v_pay_days, 30));
+            r.doc_date + coalesce(nullif(v_pay_days, 0), 30));
   END IF;
   UPDATE sales_documents SET subtotal = v_subtotal, total_amount = v_subtotal - discount_amount,
                              status = 'CONFIRMED'

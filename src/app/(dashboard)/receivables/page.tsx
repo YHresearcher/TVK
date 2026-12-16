@@ -24,13 +24,15 @@ export default async function ReceivablesPage({
 }) {
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [receivables, settlements, partners, funds, profile, payments, debtTotals] = await Promise.all([
+  const [receivables, settlements, partners, funds, profile, payments, settlementPayments, debtTotals] = await Promise.all([
     listReceivables(lineFilter),
     listSettlements(),
     listPartners(),
     listCashFunds(),
     getCurrentProfile(),
     listPaymentsWithAllocations("IN", lineFilter),
+    // Không lọc ngành: dư nợ đợt chốt sổ tính theo phiếu toàn công ty.
+    listPaymentsWithAllocations("IN"),
     getDebtByLine(lineFilter),
   ]);
   const configured = receivables.configured;
@@ -195,6 +197,7 @@ export default async function ReceivablesPage({
         kind="IN"
         partyKind="PARTNER"
         payments={payments.data}
+        settlementPayments={settlementPayments.data}
         settlements={partnerSettlements}
         funds={activeFunds}
         role={profile.data?.role}

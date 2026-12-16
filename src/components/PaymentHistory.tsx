@@ -28,6 +28,7 @@ export default function PaymentHistory({
   kind,
   partyKind,
   payments,
+  settlementPayments,
   settlements,
   funds,
   role,
@@ -36,6 +37,9 @@ export default function PaymentHistory({
   kind: "IN" | "OUT";
   partyKind: "PARTNER" | "SUPPLIER";
   payments: PaymentWithAllocations[];
+  // Phiếu toàn công ty (không lọc ngành) để tính dư nợ đợt chốt sổ:
+  // danh sách hiển thị lọc theo ngành nên cộng từ đó sẽ lệch.
+  settlementPayments?: PaymentWithAllocations[];
   settlements: AnyRow[];
   funds: AnyRow[];
   role: string | null | undefined;
@@ -47,7 +51,7 @@ export default function PaymentHistory({
 
   // Đã thanh toán cho từng đợt chốt sổ (phiếu đảo trừ lại).
   const paidBySettlement = new Map<string, number>();
-  for (const p of payments) {
+  for (const p of settlementPayments ?? payments) {
     if (!p.settlement_id) continue;
     const signed = p.reversal_of_id ? -Number(p.amount) : Number(p.amount);
     paidBySettlement.set(p.settlement_id, (paidBySettlement.get(p.settlement_id) ?? 0) + signed);
