@@ -7,7 +7,7 @@ import ExportExcelButton from "@/components/ExportExcelButton";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { getCurrentProfile, getVatInvoiceMode, listPartners, listUninvoicedLines, listVatInvoices } from "@/lib/queries";
 import { formatDate, formatNumber, formatVND } from "@/lib/format";
-import { BUSINESS_LINE_LABELS, STATUS_LABELS, isReadOnlyRole } from "@/lib/types";
+import { BUSINESS_LINE_LABELS, STATUS_LABELS } from "@/lib/types";
 import type { AnyRow, BusinessLineCode } from "@/lib/types";
 import { groupUninvoicedLinesByLine } from "@/lib/vat";
 
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function InvoicesPage({
   searchParams,
 }: {
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string; cancelled?: string };
 }) {
   // P4b: hoá đơn GTGT tách theo ngành — mỗi hoá đơn chỉ ghi cho một ngành.
   const ctx = await getBusinessLineContext();
@@ -30,7 +30,7 @@ export default async function InvoicesPage({
   ]);
   const defaultCombine = vatMode !== "SEPARATE";
   const configured = invoices.configured;
-  const readOnly = isReadOnlyRole(profile.data?.role);
+  const canRecord = profile.data?.role === "OWNER" || profile.data?.role === "ACCOUNTING";
   const partnerName = new Map(partners.data.map((p) => [p.id, p.name]));
   const lineLabelById = new Map(ctx.lines.map((l) => [l.id, BUSINESS_LINE_LABELS[l.code as BusinessLineCode] ?? l.code]));
   const lineLabel = (lineId: string | null | undefined) =>
@@ -46,6 +46,7 @@ export default async function InvoicesPage({
     "VAT": Number(inv.total_vat) || 0,
     "Tổng": Number(inv.total_amount) || 0,
     "Trạng thái": STATUS_LABELS[inv.status] ?? inv.status,
+    "Ngày hủy": inv.cancelled_at ? formatDate(inv.cancelled_at) : "",
   }));
   const partnerOptions = partners.data.map((p) => ({ value: p.id, label: p.name }));
   // Các dòng chưa ghi hoá đơn chia thẻ theo ngành (dòng thuộc sản phẩm
@@ -65,15 +66,18 @@ export default async function InvoicesPage({
     <>
       <PageHeader
         title="Hoá đơn GTGT (theo dõi nội bộ)"
-        description="Theo dõi nội bộ các hoá đơn GTGT đã xuất từ hệ thống hoá đơn chính thức. Hoá đơn được ghi nhận từ các dòng phiếu bán đã xác nhận (bán hàng BH / hàng ký gửi KG) — mỗi dòng chỉ ghi nhận đúng một lần, và mỗi dòng trên hoá đơn luôn gắn với phiếu bán của nó, nên tiền ký gửi và tiền bán trực tiếp không bao giờ trộn lẫn. Mỗi hoá đơn GTGT chỉ ghi cho MỘT ngành (Dầu nhớt hoặc Phụ tùng): các dòng chưa ghi được chia thẻ theo ngành, ghi riêng từng ngành. Ngay trên form ghi nhận, bạn chọn Gộp (1 hoá đơn) hoặc Tách (2 hoá đơn: BH riêng, KG riêng) cho từng lần ghi nhận; ô chọn được đặt sẵn theo mặc định ở Cài đặt."
+        description="Ghi nhận hóa đơn GTGT đã xuất cho hàng trên phiếu bán. Số còn được xuất bằng số đã bán trừ hàng đã trả và số đã xuất hóa đơn. Mỗi hóa đơn thuộc một ngành hàng."
       />
       {!configured && <NotConfigured />}
       {ctx.mode === "NONE" && <NoBusinessLineNotice />}
       {ctx.mode === "NONE" ? null : (
       <>
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã ghi nhận hoá đơn.</p>}
+      {searchParams.cancelled && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã hủy ghi nhận. Có thể xác nhận trả hàng, rồi ghi nhận hóa đơn mới cho số lượng còn lại.</p>}
+      {searchParams.error && <p role="alert" className="mb-4 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">{searchParams.error}</p>}
+      <p className="mb-4 text-xs text-sand-muted">Hóa đơn chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
       <div className="space-y-6">
-        {!readOnly && (
+        {canRecord && (
         <>
         {uninvoiced.data.length === 0 ? (
           <Card title="Ghi nhận hoá đơn GTGT từ dòng chứng từ">
@@ -93,7 +97,7 @@ export default async function InvoicesPage({
                       <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
                       <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
                       <span>{l.products?.sku} — {l.products?.name}</span>
-                      <span className="ml-auto">{formatNumber(l.qty)} × {formatVND(l.unit_price)} = <strong>{formatVND(Number(l.qty) * Number(l.unit_price))}</strong></span>
+                      <span className="ml-auto">Còn được xuất <strong>{formatNumber(l.qty_invoiceable)}</strong></span>
                     </div>
                   ))}
                 </div>
@@ -144,16 +148,25 @@ export default async function InvoicesPage({
                     <div><label className={labelCls}>Ký hiệu phần ký gửi (chỉ khi tách)</label><input name="symbol_kg" className={inputCls} placeholder="1C25T…" /></div>
                   </div>
                   <div className="space-y-2">
-                    <p className={labelCls}>Các dòng chứng từ đưa vào hoá đơn (mỗi dòng chỉ xuất được một lần)</p>
+                    <p className={labelCls}>Chọn dòng và nhập số lượng ghi trên hóa đơn</p>
                     {g.lines.map((l) => (
-                      <label key={l.id} className="flex cursor-pointer items-center gap-3 rounded-md border border-sand-border px-3 py-2 text-sm hover:bg-sand">
-                        <input type="checkbox" name="line_id" value={l.id} className="h-4 w-4" />
-                        <span className="font-mono text-xs">{l.document?.doc_code}</span>
-                        <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{l.document?.doc_kind}</span>
-                        <span className="rounded bg-sand-soft px-1.5 py-0.5 text-xs">{partnerName.get(l.document?.partner_id) ?? "—"}</span>
-                        <span>{l.products?.sku} — {l.products?.name}</span>
-                        <span className="ml-auto">{formatNumber(l.qty)} × {formatVND(l.unit_price)} = <strong>{formatVND(Number(l.qty) * Number(l.unit_price))}</strong></span>
-                      </label>
+                      <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-sand-border px-3 py-2 text-sm">
+                        <label className="flex cursor-pointer items-center gap-3">
+                          <input type="checkbox" name="line_id" value={l.id} className="h-4 w-4" />
+                          <span>
+                            {l.document?.doc_code} · {l.products?.sku} — {l.products?.name}
+                            <span className="block text-xs text-sand-muted">
+                              Đã bán {formatNumber(l.qty_sold)} · Đã trả {formatNumber(l.qty_returned)} · Đã xuất {formatNumber(l.qty_invoiced)}
+                              {" · "}<strong>Còn được xuất {formatNumber(l.qty_invoiceable)}</strong>
+                            </span>
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-2 text-xs">
+                          Số lượng xuất
+                          <input name={`qty_${l.id}`} type="number" min={1} max={Number(l.qty_invoiceable)} step={1}
+                            defaultValue={Number(l.qty_invoiceable)} className={`${inputCls} w-24`} />
+                        </label>
+                      </div>
                     ))}
                   </div>
                   <SubmitButton className={btnCls}>Ghi nhận hoá đơn</SubmitButton>
@@ -184,9 +197,9 @@ export default async function InvoicesPage({
                   <td className={`${tdCls} text-right font-mono text-sand-ink`}>{formatVND(inv.total_before_tax)}</td>
                   <td className={`${tdCls} text-right font-mono text-sand-ink`}>{formatVND(inv.total_vat)}</td>
                   <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(inv.total_amount)}</td>
-                  <td className={tdCls}><StatusBadge status={inv.status} /></td>
+                  <td className={tdCls}><StatusBadge status={inv.status} />{inv.cancelled_at && <div className="mt-1 text-xs text-sand-muted">Hủy ngày {formatDate(inv.cancelled_at)}</div>}</td>
                   <td className={tdCls}>
-                    {inv.status === "ISSUED" && !readOnly && (
+                    {inv.status === "ISSUED" && canRecord && (
                       <form action={cancelVatInvoiceAction}>
                         <input type="hidden" name="id" value={inv.id} />
                         <SubmitButton className={btnGhostCls}>Huỷ ghi nhận</SubmitButton>
@@ -198,7 +211,7 @@ export default async function InvoicesPage({
             </tbody>
           </TableWrap>
         )}
-        <p className="text-xs text-sand-muted">Huỷ ghi nhận chỉ mở lại các dòng đã chia thuộc hoá đơn đó — các hoá đơn khác không bị ảnh hưởng.</p>
+        <p className="text-xs text-sand-muted">Hủy ghi nhận sẽ mở lại số lượng của hóa đơn đó. Hóa đơn đã hủy vẫn nằm trong lịch sử và giữ số, ký hiệu cũ.</p>
       </div>
       </>
       )}

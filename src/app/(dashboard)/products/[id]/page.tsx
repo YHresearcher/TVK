@@ -93,7 +93,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
             <div className="flex justify-between"><dt className="text-sand-muted">Cho gara</dt><dd className="font-medium">{formatVND(p.garage_price)}</dd></div>
             <div className="flex justify-between"><dt className="text-sand-muted">Giá đại lý</dt><dd className="font-medium">{formatVND(p.wholesale_price)}</dd></div>
           </dl>
-          {!readOnly && (
+          {profile.data?.role === "OWNER" && (
             <PriceEditForm
               action={updatePrices}
               retailPrice={Number(p.retail_price ?? 0)}

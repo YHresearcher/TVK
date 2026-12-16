@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
+import DebtTerms from "@/components/DebtTerms";
 import DateInput from "@/components/DateInput";
 import SubmitButton from "@/components/SubmitButton";
 import AgingTable from "@/components/AgingTable";
@@ -9,7 +10,7 @@ import { buildAging } from "@/lib/aging";
 import { createSettlementAction, recordReceivablePaymentAction } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
 import { listPaymentsWithAllocations } from "@/lib/payment-allocations";
-import { getCurrentProfile, listCashFunds, listPartners, listReceivables, listSettlements } from "@/lib/queries";
+import { getCurrentProfile, getDebtByLine, listCashFunds, listPartners, listReceivables, listSettlements } from "@/lib/queries";
 import { formatDate, formatVND, todayISO } from "@/lib/format";
 import { BUSINESS_LINE_LABELS, isReadOnlyRole } from "@/lib/types";
 import type { BusinessLineCode } from "@/lib/types";
@@ -21,34 +22,33 @@ export default async function ReceivablesPage({
 }: {
   searchParams: { ok?: string; error?: string };
 }) {
-  // P2: phải thu lọc theo ngành qua chứng từ gốc (hàng không quy chiếu
-  // được vẫn hiện — không giấu tiền).
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [receivables, settlements, partners, funds, profile, payments] = await Promise.all([
+  const [receivables, settlements, partners, funds, profile, payments, settlementPayments, debtTotals] = await Promise.all([
     listReceivables(lineFilter),
     listSettlements(),
     listPartners(),
     listCashFunds(),
     getCurrentProfile(),
     listPaymentsWithAllocations("IN", lineFilter),
+    // Không lọc ngành: dư nợ đợt chốt sổ tính theo phiếu toàn công ty.
+    listPaymentsWithAllocations("IN"),
+    getDebtByLine(lineFilter),
   ]);
   const configured = receivables.configured;
+  const canEditTerms = ["OWNER", "ACCOUNTING"].includes(profile.data?.role ?? "");
   const readOnly = isReadOnlyRole(profile.data?.role);
   const partnerName = new Map(partners.data.map((p) => [p.id, p.name]));
   const activeFunds = funds.data.filter((f) => f.is_active);
   const hasBankFund = activeFunds.some((f) => f.kind === "BANK");
   const open = receivables.data.filter((r) => r.status === "UNPAID" || r.status === "PARTIAL");
-  const totalOutstanding = open.reduce((a, r) => a + Number(r.amount) - Number(r.amount_paid), 0);
+  const totals = debtTotals.filter((row) => row.kind === "RECEIVABLE");
+  const totalOutstanding = totals.reduce((sum, row) => sum + row.outstanding, 0);
   // P4b: dư nợ còn phải thu tách theo ngành (khoản chưa phân loại gom riêng).
   const lineLabelById = new Map(ctx.lines.map((l) => [l.id, BUSINESS_LINE_LABELS[l.code as BusinessLineCode] ?? l.code]));
   const lineLabel = (lineId: string | null | undefined) =>
     lineId ? (lineLabelById.get(lineId) ?? "Ngành khác") : "Chưa phân loại";
-  const outstandingByLine = new Map<string | null, number>();
-  for (const r of open) {
-    const k = (r.business_line_id as string | null) ?? null;
-    outstandingByLine.set(k, (outstandingByLine.get(k) ?? 0) + Number(r.amount) - Number(r.amount_paid));
-  }
+  const outstandingByLine = new Map(totals.map((row) => [row.lineId, row.outstanding]));
   const partnerSettlements = settlements.data.filter((s) => s.party_kind === "PARTNER");
   const today = todayISO();
 
@@ -66,6 +66,7 @@ export default async function ReceivablesPage({
         </p>
       )}
       <p className="mb-4 text-sm text-sand-muted">Tổng còn phải thu: <strong>{formatVND(totalOutstanding)}</strong></p>
+      <p className="mb-4 text-xs text-sand-muted">Công nợ chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
       {outstandingByLine.size > 1 && (
         <p className="mb-4 text-sm text-sand-muted">
           Theo ngành:{" "}
@@ -103,7 +104,7 @@ export default async function ReceivablesPage({
                   <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(r.amount)}</td>
                   <td className={`${tdCls} text-right font-mono text-emerald-700`}>{formatVND(r.amount_paid)}</td>
                   <td className={`${tdCls} text-right font-mono font-medium text-rose-700`}>{formatVND(Number(r.amount) - Number(r.amount_paid))}</td>
-                  <td className={`${tdCls} ${overdue ? "font-semibold text-rose-600" : ""}`}>{formatDate(r.due_date)}{overdue ? " (quá hạn)" : ""}</td>
+                  <td className={`${tdCls} ${overdue ? "font-semibold text-rose-600" : ""}`}>{formatDate(r.due_date)}{overdue ? " (quá hạn)" : ""}<DebtTerms debt={r} kind="RECEIVABLE" editable={canEditTerms} /></td>
                   <td className={tdCls}><StatusBadge status={r.status} /></td>
                 </tr>
               );
@@ -196,6 +197,7 @@ export default async function ReceivablesPage({
         kind="IN"
         partyKind="PARTNER"
         payments={payments.data}
+        settlementPayments={settlementPayments.data}
         settlements={partnerSettlements}
         funds={activeFunds}
         role={profile.data?.role}

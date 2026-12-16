@@ -167,7 +167,7 @@ export default async function DashboardPage({
   const isAll = ctx.mode === "ALL";
   const [d, partnerStats, groupPerf, slow, recent, perf, groupValue, consBars, agingBars, cashflow, alertsResult, cashBalancesRes, debtByLine, lineComparison, recentlyPaidInvoices] = await Promise.all([
     getDashboard(lineFilter),
-    listPartnerStats(),
+    listPartnerStats(lineFilter),
     getGroupPerformance(lineFilter),
     getSlowMoving(90, lineFilter),
     listLedgerMovements(8, lineFilter),
@@ -175,8 +175,8 @@ export default async function DashboardPage({
     canSeeCost ? getInventoryValueByGroup(lineFilter) : Promise.resolve([]),
     canSeeMoney ? getPartnerConsignmentBars(lineFilter) : Promise.resolve([]),
     canSeeMoney ? getReceivableAgingBars(lineFilter) : Promise.resolve([]),
-    canSeeMoney ? getCashFlowRunway() : Promise.resolve(null),
-    canSeeMoney ? getExecutiveAlerts() : Promise.resolve(null),
+    canSeeMoney && isAll ? getCashFlowRunway() : Promise.resolve(null),
+    canSeeMoney ? getExecutiveAlerts(lineFilter) : Promise.resolve(null),
     canSeeMoney ? getCashFundBalances() : Promise.resolve({ configured: true, data: [] }),
     canSeeMoney && isAll ? getDebtByLine() : Promise.resolve([]),
     canSeeMoney && isAll ? getLineComparison() : Promise.resolve([]),
@@ -194,8 +194,7 @@ export default async function DashboardPage({
     d.bookInventoryValue > 0
       ? `${((v / d.bookInventoryValue) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}% tổng hàng sở hữu`
       : "—";
-  // Hiệu suất ký gửi: đã tiêu thụ trên đã gửi (phiếu GK + báo cáo BT đã
-  // xác nhận). "Đã bán" trực tiếp không nằm ở khối này.
+  // Lượng đã gửi và đã tiêu thụ lấy từ sổ kho của đối tác.
   const sentQty = d.flows.sentQty;
   const consumedQty = d.flows.consumedQty;
   const consumeRate = sentQty > 0 ? Math.round((consumedQty / sentQty) * 100) : 0;
@@ -253,8 +252,11 @@ export default async function DashboardPage({
   // Khối Executive Control: Cảnh báo đỏ & Dòng tiền 14-30 ngày cho CEO / Shadow Controller.
   // Nằm trong tầng 1, ngay sau dãy KPI hero để CEO thấy vấn đề sớm.
   const executiveSection =
-    !canSeeMoney || !cashflow || !alertsResult ? null : (
-      <ExecutiveControlSection cashflow={cashflow} alertsResult={alertsResult} />
+    !canSeeMoney || !alertsResult ? null : (
+      <>
+        <ExecutiveControlSection cashflow={cashflow} alertsResult={alertsResult} />
+        <p className="mb-3 text-xs text-sand-muted">Công nợ chưa phân loại chỉ hiện ở chế độ Toàn công ty.</p>
+      </>
     );
 
   // Tầng 1 — Tổng quan điều hành: 5 giây nắm tình hình. Tiền tổng chỉ
@@ -272,7 +274,7 @@ export default async function DashboardPage({
           {canSeeCost && (
             <HeroKpi label="Lãi gộp" value={formatVND(d.grossProfitAll)} sub={`Lũy kế · Lãi ${grossMargin}% trên doanh thu`} box="border-emerald-200 bg-emerald-50 text-emerald-900" num="text-emerald-700" />
           )}
-          <HeroKpi label="Tiền mặt & ngân hàng" value={cashBalances.length > 0 ? formatVND(totalCash) : "Chưa thiết lập"} sub={cashBalances.length > 0 ? "Số dư hiện tại" : "Thêm quỹ ở Cài đặt → Quỹ tiền"} box="border-sky-200 bg-sky-50 text-sky-900" num="text-sky-800" />
+          <HeroKpi label="Tiền mặt & ngân hàng" value={cashBalances.length > 0 ? formatVND(totalCash) : "Chưa thiết lập"} sub={cashBalances.length > 0 ? "Số dư toàn công ty" : "Thêm quỹ ở Cài đặt → Quỹ tiền"} box="border-sky-200 bg-sky-50 text-sky-900" num="text-sky-800" />
           <HeroKpi
             label="Phải thu quá hạn"
             value={formatVND(d.overdueReceivables)}
@@ -351,7 +353,7 @@ export default async function DashboardPage({
       )}
       {cashBalances.length > 0 && (
         <div className="mt-4 rounded-lg border border-sand-border bg-sand-card p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tiền mặt & ngân hàng</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-sand-muted">Tiền mặt & ngân hàng toàn công ty</p>
           <div className="mt-2 space-y-1 text-sm">
             {cashBalances.map((f) => (
               <div key={f.fund_id} className="flex items-baseline justify-between gap-2">
@@ -589,7 +591,7 @@ export default async function DashboardPage({
         </div>
       )}
       <div className="mt-4">
-        <Card title="Doanh thu theo nhóm hàng" tone="emerald">
+        <Card title="Doanh thu thuần theo nhóm hàng" tone="emerald">
           {groupPerf.length === 0 ? (
             <EmptyState message="Chưa có doanh thu theo nhóm hàng." />
           ) : (

@@ -49,7 +49,7 @@ export default function CashflowMonthlyReport({
             Tổng Hợp Thực Thu – Thực Chi & Lãi Ròng Quản Trị Theo Tháng
           </h2>
           <p className="mt-0.5 text-xs text-sand-muted">
-            Đối chiếu giữa Dòng tiền thực thu - thực chi (Cash Flow) và Kết quả kinh doanh dồn tích (Lãi ròng quản trị = Lãi gộp − Chi phí vận hành).
+            Lãi ròng quản trị bằng lãi gộp trừ chi phí vận hành, cộng thu vận hành. Chi phí phiếu dịch vụ tính theo ngày trên phiếu.
           </p>
         </div>
 

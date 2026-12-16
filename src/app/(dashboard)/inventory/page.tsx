@@ -25,18 +25,16 @@ export default async function InventoryPage({
 }) {
   const profile = await getCurrentProfile();
   const isSales = profile.data?.role === "SALES";
-  // P2: tồn kho đã lọc theo ngành qua view (v_batch_stock /
-  // v_batches_for_sales) — trang chỉ hiển thị thêm nhãn ngành + cảnh
-  // báo hạn dùng.
   const ctx = await getBusinessLineContext();
-  const [stock, locations] = await Promise.all([isSales ? listBatchesForSales() : listBatchStock(), listLocations()]);
+  const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
+  const [stock, locations] = await Promise.all([isSales ? listBatchesForSales(lineFilter) : listBatchStock(lineFilter), listLocations()]);
   const configured = stock.configured;
   const readOnly = isReadOnlyRole(profile.data?.role);
   let rows = stock.data;
   if (searchParams.ownership) rows = rows.filter((r) => r.ownership === searchParams.ownership);
   if (searchParams.location_kind) rows = rows.filter((r) => r.location_kind === searchParams.location_kind);
   const totalQty = rows.reduce((a, r) => a + Number(r.qty), 0);
-  const totalValue = rows.reduce((a, r) => a + Number(r.qty) * Number(r.unit_cost), 0);
+  const totalValue = rows.filter((r) => r.ownership === "OWNED").reduce((a, r) => a + Number(r.qty) * Number(r.unit_cost), 0);
   const todayIso = todayISO();
   const in30Iso = addDaysISO(todayIso, 30);
   const expiredCount = rows.filter((r) => expiryStatus((r as AnyRow).expiry_date, todayIso, in30Iso).kind === "expired").length;
@@ -81,8 +79,7 @@ export default async function InventoryPage({
       </form>
 
       <p className="mb-3 text-sm text-sand-muted">
-        Đang hiển thị <strong>{formatNumber(totalQty)}</strong> đơn vị{!isSales && (<> · giá trị tồn <strong>{formatVND(totalValue)}</strong></>)}
-        {!isSales && (<span className="text-sand-muted"> (hàng được ký gửi không phải vốn của mình)</span>)}
+        Đang hiển thị <strong>{formatNumber(totalQty)}</strong> đơn vị{!isSales && (<> · giá trị hàng TVK sở hữu <strong>{formatVND(totalValue)}</strong></>)}
       </p>
 
       {rows.length === 0 ? <EmptyState message="Không có dòng tồn kho nào khớp." /> : (

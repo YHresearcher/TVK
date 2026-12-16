@@ -26,6 +26,7 @@ import {
 import { canChangeProductBusinessLine } from "@/lib/business-lines";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { chunkIds, fetchRowsByIds } from "@/lib/pagination";
 import type { AnyRow } from "@/lib/types";
 import { priceTierForKind, type PriceTier } from "@/lib/types";
 
@@ -52,6 +53,7 @@ async function requireRole(roles: string[], message: string) {
   if (!uid) throw new Error("Chưa đăng nhập.");
   const { data: prof } = await supabase.from("profiles").select("role, is_active").eq("id", uid).maybeSingle();
   if (!prof?.is_active || !roles.includes(prof.role)) throw new Error(message);
+  return prof.role;
 }
 
 function str(formData: FormData, name: string): string {
@@ -416,7 +418,7 @@ export async function updateProductInfoAction(productId: string, formData: FormD
 
 export async function updateProductPricesAction(productId: string, formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","SALES"], "Chỉ Chủ cửa hàng và Bán hàng mới được sửa giá sản phẩm.");
+  await requireRole(["OWNER"], "Chỉ Chủ cửa hàng mới được sửa giá sản phẩm.");
   const price = (name: string) => Math.max(0, Math.trunc(num(formData, name)));
   done(
     await supabase.from("products").update({
@@ -433,7 +435,7 @@ export async function updateProductPricesAction(productId: string, formData: For
 // ------------------------------------------------------------- partners
 export async function createSupplierAction(formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","ACCOUNTING","WAREHOUSE"], "Chỉ Chủ cửa hàng, Kế toán và Thủ kho mới được tạo nhà cung cấp.");
+  const role = await requireRole(["OWNER","ACCOUNTING","WAREHOUSE"], "Chỉ Chủ cửa hàng, Kế toán và Thủ kho mới được tạo nhà cung cấp.");
   done(
     await supabase.from("suppliers").insert({
       name: str(formData, "name"),
@@ -441,11 +443,13 @@ export async function createSupplierAction(formData: FormData) {
       phone: optStr(formData, "phone"),
       email: optStr(formData, "email"),
       address: optStr(formData, "address"),
-      tax_code: optStr(formData, "tax_code"),
-      consignment_pay_days: Math.trunc(num(formData, "consignment_pay_days") || 30),
-      consignment_return_days: Math.trunc(num(formData, "consignment_return_days") || 90),
-      purchase_pay_days: Math.trunc(num(formData, "purchase_pay_days") || 30),
-      allow_sub_consignment: formData.get("allow_sub_consignment") === "on",
+      ...(role === "OWNER" ? {
+        tax_code: optStr(formData, "tax_code"),
+        consignment_pay_days: Math.trunc(Number(optStr(formData, "consignment_pay_days") ?? 30)),
+        consignment_return_days: Math.trunc(Number(optStr(formData, "consignment_return_days") ?? 90)),
+        purchase_pay_days: Math.trunc(Number(optStr(formData, "purchase_pay_days") ?? 30)),
+        allow_sub_consignment: formData.get("allow_sub_consignment") === "on",
+      } : {}),
       notes: optStr(formData, "notes"),
     }),
     "Tạo nhà cung cấp"
@@ -456,19 +460,21 @@ export async function createSupplierAction(formData: FormData) {
 
 export async function createPartnerAction(formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","SALES","ACCOUNTING"], "Chỉ Chủ cửa hàng, Bán hàng và Kế toán mới được tạo đối tác.");
+  const role = await requireRole(["OWNER","SALES","ACCOUNTING"], "Chỉ Chủ cửa hàng, Bán hàng và Kế toán mới được tạo đối tác.");
   done(
     await supabase.from("partners").insert({
       name: str(formData, "name"),
-      partner_kind: str(formData, "partner_kind") || "GARAGE",
       contact_name: optStr(formData, "contact_name"),
       phone: optStr(formData, "phone"),
       email: optStr(formData, "email"),
       address: optStr(formData, "address"),
-      tax_code: optStr(formData, "tax_code"),
-      payment_days: Math.trunc(num(formData, "payment_days")),
-      credit_limit: num(formData, "credit_limit"),
-      consignment_limit: num(formData, "consignment_limit"),
+      ...(role === "OWNER" ? {
+        partner_kind: str(formData, "partner_kind") || "GARAGE",
+        tax_code: optStr(formData, "tax_code"),
+        payment_days: Math.trunc(num(formData, "payment_days")),
+        credit_limit: num(formData, "credit_limit"),
+        consignment_limit: num(formData, "consignment_limit"),
+      } : {}),
       notes: optStr(formData, "notes"),
     }),
     "Tạo đối tác"
@@ -494,11 +500,13 @@ export async function updateSupplierAction(formData: FormData) {
       phone: optStr(formData, "phone"),
       email: optStr(formData, "email"),
       address: optStr(formData, "address"),
-      tax_code: optStr(formData, "tax_code"),
-      consignment_pay_days: Math.trunc(num(formData, "consignment_pay_days") || 30),
-      consignment_return_days: Math.trunc(num(formData, "consignment_return_days") || 90),
-      purchase_pay_days: Math.trunc(num(formData, "purchase_pay_days") || 30),
-      allow_sub_consignment: formData.get("allow_sub_consignment") === "on",
+      ...(prof.role === "OWNER" ? {
+        tax_code: optStr(formData, "tax_code"),
+        consignment_pay_days: Math.trunc(Number(optStr(formData, "consignment_pay_days") ?? 30)),
+        consignment_return_days: Math.trunc(Number(optStr(formData, "consignment_return_days") ?? 90)),
+        purchase_pay_days: Math.trunc(Number(optStr(formData, "purchase_pay_days") ?? 30)),
+        allow_sub_consignment: formData.get("allow_sub_consignment") === "on",
+      } : {}),
       notes: optStr(formData, "notes"),
     }).eq("id", id),
     "Cập nhật nhà cung cấp"
@@ -520,15 +528,17 @@ export async function updatePartnerAction(formData: FormData) {
   done(
     await supabase.from("partners").update({
       name,
-      partner_kind: str(formData, "partner_kind") || "GARAGE",
       contact_name: optStr(formData, "contact_name"),
       phone: optStr(formData, "phone"),
       email: optStr(formData, "email"),
       address: optStr(formData, "address"),
-      tax_code: optStr(formData, "tax_code"),
-      payment_days: Math.trunc(num(formData, "payment_days")),
-      credit_limit: num(formData, "credit_limit"),
-      consignment_limit: num(formData, "consignment_limit"),
+      ...(prof.role === "OWNER" ? {
+        partner_kind: str(formData, "partner_kind") || "GARAGE",
+        tax_code: optStr(formData, "tax_code"),
+        payment_days: Math.trunc(num(formData, "payment_days")),
+        credit_limit: num(formData, "credit_limit"),
+        consignment_limit: num(formData, "consignment_limit"),
+      } : {}),
       notes: optStr(formData, "notes"),
     }).eq("id", id),
     "Cập nhật đối tác"
@@ -882,7 +892,7 @@ interface ImportPayloadRow {
  */
 export async function importStockAction(formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được nhập kho.");
+  const role = await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được nhập kho.");
   let payload: AnyRow;
   try {
     payload = JSON.parse(str(formData, "payload"));
@@ -1069,12 +1079,10 @@ export async function importStockAction(formData: FormData) {
           brand: String(r.brand ?? "").trim() || null,
           product_group: productGroup,
           unit: String(r.unit ?? "").trim() || "Cái",
-          // Giá ban đầu của sản phẩm mới: Giá lẻ = Đơn giá nhập ×
-          // (1 + % giá bán lẻ trên form); Giá đại lý = Đơn giá nhập ×
-          // (1 + % lợi nhuận trên form).
-          retail_price: retailPrice,
+          // Thủ kho vẫn tạo được sản phẩm khi nhập kho. Chủ cửa hàng đặt giá bán.
+          retail_price: role === "OWNER" ? retailPrice : 0,
           garage_price: 0,
-          wholesale_price: salePrice,
+          wholesale_price: role === "OWNER" ? salePrice : 0,
           min_stock: 0,
           // P2: sản phẩm mới thuộc ngành của file import.
           business_line_id: line.id,
@@ -1603,7 +1611,8 @@ async function createSaleFromForm(formData: FormData) {
   const groups = new Map<string, SaleGroup>();
   // Ngày nghiệp vụ để xét hạn dùng: ngày bán trên chứng từ (file import
   // có thể ghi lùi ngày); không có thì ngày hiện tại.
-  const businessDate = saleDate || todayISO();
+  const today = todayISO();
+  const businessDate = saleDate && saleDate > today ? saleDate : today;
   for (const l of lines) {
     const batch = batchMap.get(l.batch_id);
     if (!batch) throw new Error("Không tìm thấy lô hàng.");
@@ -1899,7 +1908,7 @@ export async function importDealerSaleAction(formData: FormData) {
   for (const b of ((batches ?? []) as AnyRow[]).sort((x, y) =>
     compareLotOrder(x, y, isOilLineCode(x.business_line_code))
   )) {
-    if (isOilLineCode(b.business_line_code) && isExpiredBatch(b.expiry_date, saleDate)) continue;
+    if (isOilLineCode(b.business_line_code) && isExpiredBatch(b.expiry_date, saleDate > todayISO() ? saleDate : todayISO())) continue;
     const q = ownLocs.get(b.id as string)?.qty ?? 0;
     if (q <= 0) continue;
     const list = fifoByProduct.get(b.product_id as string) ?? [];
@@ -2502,7 +2511,13 @@ export async function createVatInvoiceAction(formData: FormData) {
   // Ô chọn trên form: có chọn = GỘP 1 hoá đơn; bỏ chọn = TÁCH 2 hoá đơn.
   const combine = str(formData, "combine") === "1";
 
+  const quantities = new Map(lineIds.map((id) => [id, optStr(formData, `qty_${id}`)]));
+  const hasQuantities = lineIds.some((id) => formData.has(`qty_${id}`));
   const issue = async (ids: string[], invoiceNo: string, symbol: string) => {
+    const requested = ids.map((id) => Number(quantities.get(id)));
+    if (hasQuantities && requested.some((qty) => !Number.isInteger(qty) || qty <= 0)) {
+      throw new Error("Nhập số lượng nguyên lớn hơn 0 cho từng dòng đã chọn.");
+    }
     const { error } = await supabase.rpc("create_vat_invoice", {
       p_partner_id: partnerId,
       p_invoice_no: invoiceNo,
@@ -2511,58 +2526,60 @@ export async function createVatInvoiceAction(formData: FormData) {
       p_provider: provider,
       p_line_ids: ids,
       p_buyer_partner_id: buyerPartnerId,
+      ...(hasQuantities ? { p_line_quantities: requested } : {}),
     });
     if (error) throw new Error(error.message);
   };
 
-  if (combine) {
-    await issue(lineIds, str(formData, "invoice_no"), str(formData, "symbol"));
-  } else {
-    // Tách theo tính chất: tra doc_kind (BH/KG) của từng dòng qua chứng từ cha.
-    const { data: lineRows } = await supabase
-      .from("sales_document_lines")
-      .select("id, document_id")
-      .in("id", lineIds);
-    const docIds = Array.from(
-      new Set(((lineRows ?? []) as AnyRow[]).map((l) => l.document_id as string))
-    );
-    const { data: docRows } = await supabase
-      .from("sales_documents")
-      .select("id, doc_kind")
-      .in("id", docIds);
-    const kindOf = new Map(
-      ((docRows ?? []) as AnyRow[]).map(
-        (d): [string, string] => [d.id as string, d.doc_kind as string]
-      )
-    );
-    const docOf = new Map(
-      ((lineRows ?? []) as AnyRow[]).map(
-        (l): [string, string] => [l.id as string, l.document_id as string]
-      )
-    );
-    const bhIds = lineIds.filter((id) => kindOf.get(docOf.get(id) ?? "") === "BH");
-    const kgIds = lineIds.filter((id) => kindOf.get(docOf.get(id) ?? "") === "KG");
-    if (!bhIds.length || !kgIds.length) {
-      // Các dòng đã chọn chỉ có một tính chất — xuất một hoá đơn như bình thường.
+  try {
+    if (combine) {
       await issue(lineIds, str(formData, "invoice_no"), str(formData, "symbol"));
     } else {
-      const invoiceNoKg = str(formData, "invoice_no_kg");
-      const symbolKg = str(formData, "symbol_kg");
-      if (!invoiceNoKg || !symbolKg)
-        throw new Error(
-          "Bạn đã chọn tách hoá đơn: hãy nhập Số hoá đơn và Ký hiệu cho phần ký gửi (KG)."
-        );
-      await issue(bhIds, str(formData, "invoice_no"), str(formData, "symbol"));
-      try {
-        await issue(kgIds, invoiceNoKg, symbolKg);
-      } catch (e) {
-        throw new Error(
-          `Đã tạo hoá đơn phần bán thẳng (BH), nhưng phần ký gửi (KG) chưa tạo được: ${
-            e instanceof Error ? e.message : String(e)
-          }. Các dòng KG vẫn còn ở danh sách chưa xuất hoá đơn — hãy xuất riêng cho chúng.`
-        );
+      // Tách theo tính chất: tra doc_kind (BH/KG) của từng dòng qua chứng từ cha.
+      const lineRows = await fetchRowsByIds(lineIds, (ids, from, to) =>
+        supabase.from("sales_document_lines").select("id, document_id").in("id", ids).order("id").range(from, to),
+      );
+      const docIds = Array.from(new Set(lineRows.map((line) => String(line.document_id))));
+      const docRows = await fetchRowsByIds(docIds, (ids, from, to) =>
+        supabase.from("sales_documents").select("id, doc_kind").in("id", ids).order("id").range(from, to),
+      );
+      const kindOf = new Map(
+        ((docRows ?? []) as AnyRow[]).map(
+          (d): [string, string] => [d.id as string, d.doc_kind as string]
+        )
+      );
+      const docOf = new Map(
+        ((lineRows ?? []) as AnyRow[]).map(
+          (l): [string, string] => [l.id as string, l.document_id as string]
+        )
+      );
+      const bhIds = lineIds.filter((id) => kindOf.get(docOf.get(id) ?? "") === "BH");
+      const kgIds = lineIds.filter((id) => kindOf.get(docOf.get(id) ?? "") === "KG");
+      if (!bhIds.length || !kgIds.length) {
+        // Các dòng đã chọn chỉ có một tính chất — xuất một hoá đơn như bình thường.
+        await issue(lineIds, str(formData, "invoice_no"), str(formData, "symbol"));
+      } else {
+        const invoiceNoKg = str(formData, "invoice_no_kg");
+        const symbolKg = str(formData, "symbol_kg");
+        if (!invoiceNoKg || !symbolKg)
+          throw new Error(
+            "Bạn đã chọn tách hoá đơn: hãy nhập Số hoá đơn và Ký hiệu cho phần ký gửi (KG)."
+          );
+        await issue(bhIds, str(formData, "invoice_no"), str(formData, "symbol"));
+        try {
+          await issue(kgIds, invoiceNoKg, symbolKg);
+        } catch (e) {
+          throw new Error(
+            `Đã tạo hoá đơn phần bán thẳng (BH), nhưng phần ký gửi (KG) chưa tạo được: ${
+              e instanceof Error ? e.message : String(e)
+            }. Các dòng KG vẫn còn ở danh sách chưa xuất hoá đơn — hãy xuất riêng cho chúng.`
+          );
+        }
       }
     }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Không ghi được hóa đơn.";
+    redirect(`/invoices?error=${encodeURIComponent(message)}`);
   }
   revalidatePath("/invoices");
   revalidatePath("/partner-consumption");
@@ -2575,9 +2592,11 @@ export async function cancelVatInvoiceAction(formData: FormData) {
   const { error } = await supabase.rpc("cancel_vat_invoice", {
     p_invoice_id: str(formData, "id"),
   });
-  if (error) throw new Error(error.message);
+  if (error) redirect(`/invoices?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/invoices");
   revalidatePath("/partner-consumption");
+  revalidatePath("/returns");
+  redirect("/invoices?cancelled=1");
 }
 
 /**
@@ -2687,31 +2706,11 @@ export async function confirmAndIssueVatInvoiceAction(formData: FormData) {
     }
   }
 
-  // 3. Lấy tất cả sales_document_lines chưa xuất hoá đơn của phiếu phân bổ này
-  const { data: docLineRows } = lineIds.length
-    ? await supabase
-        .from("sales_document_lines")
-        .select("id, allocation_line_id")
-        .in("allocation_line_id", lineIds)
-    : { data: [] as AnyRow[] };
-
-  const candidateDocLineIds = ((docLineRows ?? []) as AnyRow[]).map(
-    (l) => l.id as string
+  const invoiceable = await fetchRowsByIds(lineIds, (ids, from, to) =>
+    supabase.from("v_vat_line_quantities").select("sales_line_id")
+      .in("allocation_line_id", ids).gt("qty_invoiceable", 0).order("sales_line_id").range(from, to),
   );
-
-  // Lọc ra các dòng chưa có vat_invoice_lines active
-  const { data: invoicedLines } = candidateDocLineIds.length
-    ? await supabase
-        .from("vat_invoice_lines")
-        .select("sales_document_line_id")
-        .in("sales_document_line_id", candidateDocLineIds)
-        .eq("is_active", true)
-    : { data: [] as AnyRow[] };
-
-  const invoicedLineSet = new Set(
-    ((invoicedLines ?? []) as AnyRow[]).map((r) => r.sales_document_line_id as string)
-  );
-  const linesToInvoice = candidateDocLineIds.filter((id) => !invoicedLineSet.has(id));
+  const linesToInvoice = invoiceable.map((line) => String(line.sales_line_id));
 
   if (linesToInvoice.length > 0) {
     const { error: invErr } = await supabase.rpc("create_vat_invoice", {
@@ -2736,79 +2735,62 @@ export async function confirmAndIssueVatInvoiceAction(formData: FormData) {
 // ----------------------------------------------------------------- returns
 export async function createReturnAction(formData: FormData) {
   const supabase = await db();
-  await requireRole(["OWNER","WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được tạo phiếu trả hàng.");
+  await requireRole(["OWNER", "WAREHOUSE"], "Chỉ Chủ cửa hàng và Thủ kho mới được tạo phiếu trả hàng.");
   const kind = str(formData, "return_kind");
-  const partnerId = optStr(formData, "partner_id");
-  // P2: phiếu trả thuộc một ngành; kiểm tra lô trước khi ghi phiếu.
-  const line = await resolveWriteLine(supabase, optStr(formData, "business_line"));
-  const raw = zipItems(formData, ["batch_id", "qty", "reason"]).filter(
-    (r) => r.batch_id && Number(r.qty) > 0
-  );
-  if (!raw.length) throw new Error("Phiếu trả cần ít nhất một dòng lô hàng.");
-  await assertBatchesInLine(supabase, raw.map((r) => String(r.batch_id)), line.id);
-  const doc = must(
-    await supabase
-      .from("return_documents")
-      .insert({
-        return_kind: kind,
-        partner_id: partnerId,
-        supplier_id: optStr(formData, "supplier_id"),
-        note: optStr(formData, "note"),
-        created_by: await userId(),
-        business_line_id: line.id,
-      })
-      .select("id")
-      .single(),
-    "Tạo phiếu trả hàng"
-  );
-  const defaultWh = await defaultWarehouseId(supabase);
-  const ownLocs =
-    kind === "SUPPLIER_RETURN"
-      ? await mainOwnLocations(
-          supabase,
-          raw.map((r) => r.batch_id as string)
-        )
-      : new Map<string, BatchOwnStockInfo>();
-  const items = [];
-  for (const r of raw) {
-    if (kind === "CUSTOMER_RETURN") {
-      items.push({
-        return_id: doc.id,
-        batch_id: r.batch_id,
-        from_location_id: null,
-        to_location_id: defaultWh ?? null,
-        qty: Math.trunc(Number(r.qty)),
-        reason: r.reason || "OTHER",
-      });
-    } else if (kind === "PARTNER_RETURN") {
-      if (!partnerId) throw new Error("Trả hàng từ đối tác cần chọn đối tác.");
-      const fromLoc = (await partnerLocationId(supabase, partnerId)) ?? null;
-      items.push({
-        return_id: doc.id,
-        batch_id: r.batch_id,
-        from_location_id: fromLoc,
-        to_location_id: defaultWh ?? null,
-        qty: Math.trunc(Number(r.qty)),
-        reason: r.reason || "OTHER",
-      });
-    } else if (kind === "SUPPLIER_RETURN") {
-      const splits = splitAcrossShelves(
-        ownLocs.get(r.batch_id as string),
-        Math.trunc(Number(r.qty))
-      );
-      for (const s of splits) {
-        items.push({
-          return_id: doc.id,
-          batch_id: r.batch_id,
-          from_location_id: s.locationId,
-          to_location_id: null,
-          qty: s.qty,
-          reason: r.reason || "OTHER",
-        });
-      }
-    }
+  if (!["CUSTOMER_RETURN", "PARTNER_RETURN", "SUPPLIER_RETURN"].includes(kind)) {
+    throw new Error("Loại trả hàng không hợp lệ.");
   }
-  done(await supabase.from("return_items").insert(items), "Thêm dòng trả hàng");
+  const customerReturn = kind === "CUSTOMER_RETURN";
+  const supplierReturn = kind === "SUPPLIER_RETURN";
+  const sourceField = customerReturn ? "sales_document_line_id" : "batch_id";
+  const raw = zipItems(formData, [sourceField, "qty", "reason"]).filter((row) => row[sourceField]);
+  if (!raw.length || raw.some((row) => !Number.isInteger(Number(row.qty)) || Number(row.qty) <= 0)) {
+    redirect("/returns?error=" + encodeURIComponent("Chọn lô hoặc dòng bán gốc và nhập số lượng trả lớn hơn 0."));
+  }
+  let partnerId = optStr(formData, "partner_id");
+  const supplierId = optStr(formData, "supplier_id");
+  const line = await resolveWriteLine(supabase, optStr(formData, "business_line"));
+  const sales = new Map<string, AnyRow>();
+  if (customerReturn) {
+    for (const ids of chunkIds(Array.from(new Set(raw.map((row) => String(row[sourceField])))))) {
+      const result = await supabase.from("v_return_sale_lines").select("sales_line_id, batch_id, partner_id")
+        .eq("business_line_id", line.id).in("sales_line_id", ids);
+      for (const sale of must(result, "Đọc dòng bán gốc")) sales.set(sale.sales_line_id, sale);
+    }
+    if (raw.some((row) => !sales.has(row[sourceField]))) {
+      redirect("/returns?error=" + encodeURIComponent("Có dòng bán gốc không thuộc ngành của phiếu trả."));
+    }
+    partnerId ??= sales.get(raw[0][sourceField])?.partner_id ?? null;
+  }
+
+  const batchIds = raw.map((row) => String(customerReturn ? sales.get(row[sourceField])?.batch_id : row[sourceField]));
+  if (!customerReturn) await assertBatchesInLine(supabase, batchIds, line.id);
+  const warehouse = supplierReturn ? null : await defaultWarehouseId(supabase);
+  const partnerLocation = kind === "PARTNER_RETURN" && partnerId ? await partnerLocationId(supabase, partnerId) : null;
+  if ((!supplierReturn && !warehouse) || (kind === "PARTNER_RETURN" && !partnerLocation) || (supplierReturn && !supplierId)) {
+    redirect("/returns?error=" + encodeURIComponent("Kiểm tra lại kho và đối tác hoặc nhà cung cấp của phiếu trả."));
+  }
+  const ownLocs = supplierReturn ? await mainOwnLocations(supabase, batchIds) : null;
+  const items = raw.flatMap((row, index) => {
+    const batch = batchIds[index];
+    const qty = Number(row.qty);
+    const common = { batch_id: batch, reason: row.reason || "OTHER" };
+    if (ownLocs) {
+      return splitAcrossShelves(ownLocs.get(batch), qty).map((split) => ({
+        ...common, from_location_id: split.locationId, to_location_id: null, qty: split.qty,
+        sales_document_line_id: null,
+      }));
+    }
+    return [{
+      ...common, from_location_id: partnerLocation, to_location_id: warehouse, qty,
+      sales_document_line_id: customerReturn ? row[sourceField] : null,
+    }];
+  });
+  const doc = must(await supabase.from("return_documents").insert({
+    return_kind: kind, partner_id: partnerId, supplier_id: supplierId,
+    note: optStr(formData, "note"), created_by: await userId(), business_line_id: line.id,
+  }).select("id").single(), "Tạo phiếu trả hàng");
+  done(await supabase.from("return_items").insert(items.map((item) => ({ ...item, return_id: doc.id }))), "Thêm dòng trả hàng");
   revalidatePath("/returns");
   redirect("/returns?ok=1");
 }
@@ -2820,9 +2802,34 @@ export async function confirmReturnAction(formData: FormData) {
   const { error } = await supabase.rpc("confirm_return_document", {
     p_return_id: str(formData, "id"),
   });
-  if (error) throw new Error(error.message);
+  if (error) redirect("/returns?error=" + encodeURIComponent(error.message));
   revalidatePath("/returns");
   revalidatePath("/inventory");
+  revalidatePath("/receivables");
+  revalidatePath("/payables");
+  revalidatePath("/invoices");
+  revalidatePath("/partner-consumption");
+  redirect("/returns?ok=1");
+}
+
+export async function updateDebtTermsAction(formData: FormData) {
+  await requireRole(["OWNER", "ACCOUNTING"], "Chỉ Chủ cửa hàng và Kế toán được sửa hạn hoặc ghi chú công nợ.");
+  const supabase = await db();
+  const kind = str(formData, "kind");
+  if (kind !== "RECEIVABLE" && kind !== "PAYABLE") throw new Error("Loại công nợ không hợp lệ.");
+  const receivable = kind === "RECEIVABLE";
+  const table = receivable ? "partner_receivables" : "supplier_payables";
+  const path = receivable ? "/receivables" : "/payables";
+  const ctx = await getBusinessLineContext();
+  if (ctx.mode === "NONE") throw new Error("Tài khoản chưa được gán ngành hàng.");
+  const dueDate = optDate(formData, "due_date");
+  let update = supabase.from(table).update({ due_date: dueDate, note: optStr(formData, "note") })
+    .eq("id", str(formData, "id"));
+  if (ctx.mode === "LINE") update = update.eq("business_line_id", ctx.lineId);
+  const { data, error } = await update.select("id").maybeSingle();
+  if (error || !data) throw new Error("Không lưu được hạn hoặc ghi chú công nợ.");
+  revalidatePath(path);
+  redirect(path + "?ok=1");
 }
 
 // ------------------------------------------------------- payables / money
@@ -3559,10 +3566,11 @@ export async function createOperatingCashMovementAction(formData: FormData) {
   const amount = num(formData, "amount");
   const movementDate = str(formData, "movement_date") || todayISO();
   const note = optStr(formData, "note");
+  const serviceDocCode = optStr(formData, "service_doc_code");
 
   if (!fundId) throw new Error("Chưa chọn quỹ tiền thực hiện.");
   if (!categoryId) throw new Error("Chưa chọn khoản mục thu/chi.");
-  if (amount <= 0) throw new Error("Số tiền thu/chi phải lớn hơn 0.");
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Số tiền thu/chi phải lớn hơn 0.");
 
   // P3 (BL-022): ghi trực tiếp vào cash_movements đã bị chặn ở RLS — đi
   // qua RPC record_operating_cash_movement (SECURITY DEFINER, tự kiểm tra
@@ -3573,14 +3581,19 @@ export async function createOperatingCashMovementAction(formData: FormData) {
     p_amount: amount,
     p_movement_date: movementDate,
     p_note: note,
+    p_service_doc_code: serviceDocCode,
   });
+  // RPC khóa phiếu DV và kiểm tra tổng tiền đã gắn trước khi ghi.
+  if (error && serviceDocCode) {
+    return { ok: false as const, error: error.code === "P0001" ? error.message : "Không ghi được khoản chi gắn với phiếu dịch vụ." };
+  }
   if (error) throw new Error(error.message);
 
   revalidatePath("/cashflow");
   revalidatePath("/executive");
   const returnTo = optStr(formData, "return_to");
   if (returnTo) redirect(returnTo);
-  return { ok: true, movement_id: data };
+  return { ok: true as const, movement_id: data };
 }
 
 // ------------------------------------------------------------- Chi phí cố định hàng tháng (0037)

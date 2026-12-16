@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getExecutiveAlerts } from "@/lib/audit";
+import { getBusinessLineContext } from "@/lib/business-lines";
 import { todayISO } from "@/lib/format";
 import { getCurrentProfile } from "@/lib/queries";
 
@@ -18,7 +19,16 @@ export async function GET() {
     );
   }
 
-  const result = await getExecutiveAlerts();
+  const ctx = await getBusinessLineContext();
+  if (ctx.mode === "NONE") {
+    return NextResponse.json({ error: "Tài khoản chưa được gán ngành hàng." }, { status: 403 });
+  }
+  let result;
+  try {
+    result = await getExecutiveAlerts(ctx.mode === "LINE" ? ctx.lineId : undefined);
+  } catch {
+    return NextResponse.json({ error: "Không tải được dữ liệu cảnh báo." }, { status: 500 });
+  }
   if (!result.configured) {
     return NextResponse.json({ error: "Cơ sở dữ liệu chưa được cấu hình" }, { status: 503 });
   }

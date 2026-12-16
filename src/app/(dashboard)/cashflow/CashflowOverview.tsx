@@ -1,5 +1,6 @@
 "use client";
 
+import CashForecastWarnings from "@/components/CashForecastWarnings";
 import { formatDate, formatVND } from "@/lib/format";
 import type { CashFlowRunway } from "@/lib/audit";
 import type { AnyRow } from "@/lib/types";
@@ -35,7 +36,7 @@ export default function CashflowOverview({
       ? "Thiếu tiền"
       : cashflow.safetyStatus14 === "WARNING"
       ? "Vừa đủ, cần theo dõi"
-      : "Đủ tiền";
+      : "Đủ tiền theo lịch";
 
   return (
     <div className="space-y-6">
@@ -258,6 +259,7 @@ export default function CashflowOverview({
             <strong className="text-sand-ink">Khuyến nghị điều hành: </strong>
             {cashflow.recommendation}
           </div>
+          <CashForecastWarnings cashflow={cashflow} />
 
           {/* So sánh hai kỳ 14 ngày & 30 ngày */}
           <div className="mt-4 space-y-4">
@@ -308,7 +310,7 @@ export default function CashflowOverview({
             <div className="rounded-lg border border-sand-border/70 bg-sand/50 p-3.5">
               <div className="flex items-center justify-between border-b border-sand-border pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-sand-ink">
-                  Kỳ 30 ngày tới (Toàn tháng)
+                  Kỳ 30 ngày tới
                 </span>
                 <span className="text-[11px] font-semibold text-sand-muted">Trung hạn</span>
               </div>

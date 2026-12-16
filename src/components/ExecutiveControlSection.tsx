@@ -1,3 +1,4 @@
+import CashForecastWarnings from "@/components/CashForecastWarnings";
 import Link from "next/link";
 import { formatVND } from "@/lib/format";
 import type { CashFlowRunway, ExecutiveAlertsResult } from "@/lib/audit";
@@ -7,7 +8,7 @@ export default function ExecutiveControlSection({
   cashflow,
   alertsResult,
 }: {
-  cashflow: CashFlowRunway;
+  cashflow: CashFlowRunway | null;
   alertsResult: ExecutiveAlertsResult;
 }) {
   const { alerts, redCount, amberCount, greenCount } = alertsResult;
@@ -20,7 +21,7 @@ export default function ExecutiveControlSection({
   };
 
   const safetyLabelMap = {
-    SAFE: "Đủ tiền",
+    SAFE: "Đủ tiền theo lịch",
     WARNING: "Vừa đủ, cần theo dõi",
     DANGER: "Thiếu tiền (chi nhiều hơn thu)",
   };
@@ -69,14 +70,14 @@ export default function ExecutiveControlSection({
         {/* =========================================================================
             WIDGET 1: DỰ BÁO DÒNG TIỀN 14-30 NGÀY TỚI (CASH FLOW RUNWAY) - 7 cột
         ========================================================================= */}
-        <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-7">
+        {cashflow && <div className="min-w-0 rounded-xl border border-sand-border bg-sand-card p-4 shadow-sm lg:col-span-6 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-soft pb-3">
             <div>
               <h3 className="text-sm font-bold text-sand-ink">
                 Tiền vào – tiền ra 14–30 ngày tới
               </h3>
               <p className="text-xs text-sand-muted">
-                So sánh Dòng tiền vào dự kiến vs Dòng tiền ra trả NCC ký gửi
+                Tiền thu, tiền trả và chi phí cố định của toàn công ty
               </p>
             </div>
             <span
@@ -92,6 +93,7 @@ export default function ExecutiveControlSection({
           <div className="mt-3 rounded-lg bg-sand p-3 text-xs text-sand-ink border border-sand-border leading-relaxed">
             {cashflow.recommendation}
           </div>
+          <CashForecastWarnings cashflow={cashflow} />
 
           {/* Hai cột so sánh 14 ngày vs 30 ngày */}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -126,17 +128,6 @@ export default function ExecutiveControlSection({
                 </div>
               </div>
 
-              {/* Phân rã nhanh */}
-              <div className="mt-3 border-t border-sand-border/80 pt-2 text-[11px] text-sand-muted space-y-1">
-                <div className="flex justify-between">
-                  <span>Khoản thu quá hạn cần đôn đốc:</span>
-                  <span className="font-semibold text-rose-600">{formatVND(cashflow.overdueReceivables)} đ</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Khoản nợ NCC quá hạn cần trả:</span>
-                  <span className="font-semibold text-rose-600">{formatVND(cashflow.overduePayables)} đ</span>
-                </div>
-              </div>
             </div>
 
             {/* Kỳ 30 ngày */}
@@ -145,7 +136,7 @@ export default function ExecutiveControlSection({
                 <span className="text-xs font-bold uppercase tracking-wider text-sand-muted">
                   Kỳ 30 ngày tới
                 </span>
-                <span className="text-[11px] font-medium text-sand-muted">Toàn tháng</span>
+                <span className="text-[11px] font-medium text-sand-muted">30 ngày</span>
               </div>
 
               <div className="mt-2.5 space-y-1.5 text-xs">
@@ -201,7 +192,7 @@ export default function ExecutiveControlSection({
               Chi tiết công nợ →
             </Link>
           </div>
-        </div>
+        </div>}
 
         {/* =========================================================================
             WIDGET 2: TRUNG TÂM BÁO ĐỘNG ĐÈN TÍN HIỆU (RED & AMBER FLAGS) - 5 cột

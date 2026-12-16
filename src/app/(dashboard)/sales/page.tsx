@@ -204,14 +204,14 @@ export default async function SalesPage({
                 <tbody>
                   {documents.data.slice(0, 20).map((d) => {
                     const c = docCosts.get(String(d.id));
-                    const profit = c ? Number(d.total_amount) - c.cost : null;
+                    const profit = c ? c.total - c.cost : null;
                     return (
                       <tr key={d.id} className="border-t border-sand-soft hover:bg-sand/60 transition-colors">
                         <td className={`${tdCls} font-mono text-xs`}>{d.doc_code}</td>
                         <td className={tdCls}>{d.doc_kind}</td>
                         <td className={tdCls}>{lineLabelById.get(d.business_line_id) ?? "—"}</td>
                         <td className={tdCls}>{formatDate(d.doc_date)}</td>
-                        <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(d.total_amount)}</td>
+                        <td className={`${tdCls} text-right font-mono font-medium text-sand-ink`}>{formatVND(c?.total ?? d.total_amount)}</td>
                         {canSeeCost && (
                           <>
                             <td className={`${tdCls} text-right font-mono`}>{c ? formatVND(c.cost) : "—"}</td>

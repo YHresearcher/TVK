@@ -104,6 +104,9 @@ export default async function StockInPage({
           ) : (
             <>
               <Card title="Nhập phiếu nhập kho từ Excel">
+                {ctx.role === "WAREHOUSE" && (
+                  <p className="mb-3 text-sm text-sand-muted">Chủ cửa hàng đặt giá bán cho sản phẩm mới tạo từ file nhập kho.</p>
+                )}
                 <ImportExcel
                   suppliers={suppliers.data}
                   warehouses={warehouses}

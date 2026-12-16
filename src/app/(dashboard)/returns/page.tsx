@@ -1,34 +1,35 @@
 import { Card, EmptyState, NotConfigured, PageHeader, StatusBadge, TableWrap, btnCls, btnGhostCls, inputCls, labelCls, tdCls, thCls } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
-import ItemsRows from "@/components/ItemsRows";
+import ReturnFields from "./ReturnFields";
 import ExportExcelButton from "@/components/ExportExcelButton";
 import NoBusinessLineNotice from "@/components/NoBusinessLineNotice";
 import { confirmReturnAction, createReturnAction } from "@/lib/actions";
 import { getBusinessLineContext } from "@/lib/business-lines";
-import { getCurrentProfile, listBatchesForSales, listPartners, listReturnDocuments, listSuppliers } from "@/lib/queries";
+import { getCurrentProfile, listBatchesForSales, listPartners, listReturnDocuments, listReturnSaleLines, listSuppliers } from "@/lib/queries";
 import { formatDate } from "@/lib/format";
-import { BUSINESS_LINE_LABELS, OWNERSHIP_LABELS, RETURN_KINDS, RETURN_KIND_LABELS, RETURN_REASONS, RETURN_REASON_LABELS, STATUS_LABELS, isReadOnlyRole } from "@/lib/types";
+import { BUSINESS_LINE_LABELS, OWNERSHIP_LABELS, RETURN_KIND_LABELS, STATUS_LABELS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReturnsPage({
   searchParams,
 }: {
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string };
 }) {
   // P2: phiếu trả lọc theo ngành đang làm việc.
   const ctx = await getBusinessLineContext();
   const lineFilter = ctx.mode === "LINE" ? ctx.lineId : ctx.mode === "NONE" ? null : undefined;
-  const [docs, batchStock, partners, suppliers, profile] = await Promise.all([
+  const [docs, batchStock, partners, suppliers, profile, saleLines] = await Promise.all([
     listReturnDocuments(lineFilter),
-    listBatchesForSales(),
+    listBatchesForSales(lineFilter),
     listPartners(),
     listSuppliers(),
     getCurrentProfile(),
+    listReturnSaleLines(lineFilter),
   ]);
   const lineLabelById = new Map(ctx.lines.map((l) => [l.id, BUSINESS_LINE_LABELS[l.code]]));
   const configured = docs.configured;
-  const readOnly = isReadOnlyRole(profile.data?.role);
+  const canReturn = ["OWNER", "WAREHOUSE"].includes(profile.data?.role ?? "");
   const partnerName = new Map(partners.data.map((p) => [p.id, p.name]));
   const supplierName = new Map(suppliers.data.map((s) => [s.id, s.name]));
   const returnRows = docs.data.map((d) => ({
@@ -50,26 +51,23 @@ export default async function ReturnsPage({
     <>
       <PageHeader
         title="Trả hàng & bảo hành (TH)"
-        description="Hàng trả về luôn quay về đúng lô ban đầu của nó, để còn biết hàng của nhà cung cấp nào và giá vốn bao nhiêu. Nếu lô ký gửi đã bán mà bị trả lại: khoản phải trả chưa trả thì Kế toán huỷ đi; đã trả rồi thì trừ vào lần đối chiếu sau."
+        description="Chọn đúng lô hoặc dòng bán gốc. Khi xác nhận, hệ thống ghi lại hàng trả và giảm công nợ liên quan. Nếu đã thanh toán, nhờ Kế toán xử lý hoàn tiền trước."
       />
       {!configured && <NotConfigured />}
       {ctx.mode === "NONE" && <NoBusinessLineNotice />}
       {ctx.mode !== "NONE" && searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
+      {searchParams.error && <p role="alert" className="mb-4 text-sm text-red-700">{searchParams.error}</p>}
       {ctx.mode === "NONE" ? null : (
       <div className="space-y-6">
-        {!readOnly && (
+        {canReturn && (
         <Card title="Phiếu trả hàng mới">
           <form action={createReturnAction} className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-3">
-              <div><label className={labelCls}>Loại trả hàng *</label>
-                <select name="return_kind" required className={inputCls}>
-                  {RETURN_KINDS.map((k) => <option key={k} value={k}>{RETURN_KIND_LABELS[k] ?? k}</option>)}
-                </select></div>
-              <div><label className={labelCls}>Đối tác (khách / đối tác trả)</label>
-                <select name="partner_id" className={inputCls}><option value="">— Chọn —</option>{partnerOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-              <div><label className={labelCls}>Nhà cung cấp (trả nhà cung cấp)</label>
-                <select name="supplier_id" className={inputCls}><option value="">— Chọn —</option>{supplierOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-            </div>
+            <ReturnFields batches={batchOptions} partners={partnerOptions} suppliers={supplierOptions}
+              sales={saleLines.data.map((line) => ({
+                value: line.sales_line_id,
+                label: `${line.doc_code} · ${line.batch_code} · ${line.product_name} · Đã bán ${line.sold_qty}`,
+              }))}
+            />
             {/* P2: phiếu trả thuộc ngành đang làm việc; ALL thì chọn rõ. */}
             {ctx.mode === "LINE" ? (
               <input type="hidden" name="business_line" value={ctx.code ?? ""} />
@@ -83,11 +81,6 @@ export default async function ReturnsPage({
                 </select>
               </div>
             )}
-            <ItemsRows fields={[
-              { name: "batch_id", label: "Lô gốc", type: "select", options: batchOptions },
-              { name: "qty", label: "Số lượng", type: "number" },
-              { name: "reason", label: "Lý do", type: "select", options: RETURN_REASONS.map((r) => ({ value: r, label: RETURN_REASON_LABELS[r] ?? r })) },
-            ]} initialRows={1} />
             <p className="text-xs text-sand-muted">Vị trí được tự động xác định: khách trả vào kho TVK đầu tiên, đối tác trả thì hàng chuyển từ kho của đối tác về Kho TVK, trả nhà cung cấp xuất khỏi hệ thống từ Kho TVK.</p>
             <SubmitButton className={btnCls}>Tạo phiếu trả nháp</SubmitButton>
           </form>
@@ -111,10 +104,10 @@ export default async function ReturnsPage({
                   <td className={tdCls}>{formatDate(d.return_date)}</td>
                   <td className={tdCls}><StatusBadge status={d.status} /></td>
                   <td className={tdCls}>
-                    {d.status === "DRAFT" && !readOnly && (
+                    {d.status === "DRAFT" && canReturn && (
                       <form action={confirmReturnAction}>
                         <input type="hidden" name="id" value={d.id} />
-                        <SubmitButton className={btnGhostCls}>Xác nhận → di chuyển hàng</SubmitButton>
+                        <SubmitButton className={btnGhostCls}>Xác nhận trả hàng</SubmitButton>
                       </form>
                     )}
                   </td>

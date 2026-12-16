@@ -41,7 +41,7 @@ export default async function CashflowPage() {
     getCashFundBalances(),
     listCashFunds(),
     listCashCategories(true),
-    listCashMovements({ limit: 500 }),
+    listCashMovements(),
     getMonthlyCashflowSummary(),
     getCashFlowRunway(),
   ]);

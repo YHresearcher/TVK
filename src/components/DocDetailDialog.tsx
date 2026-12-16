@@ -118,7 +118,7 @@ export default function DocDetailDialog({
                         <tr className="text-left">
                           <th className={thCls}>Sản phẩm</th>
                           <th className={thCls}>Lô</th>
-                          <th className={thCls}>Đã gửi</th>
+                          <th className={thCls}>{detail.draftShipment ? "Dự kiến gửi" : "Đã gửi"}</th>
                           <th className={thCls}>Đã tiêu thụ</th>
                           <th className={thCls}>Còn giữ</th>
                           <th className={thCls}>Giá chuyển giao</th>
@@ -158,7 +158,7 @@ export default function DocDetailDialog({
                           <th className={thCls}>Lô</th>
                           <th className={thCls}>Số lượng</th>
                           <th className={thCls}>Đơn giá</th>
-                          <th className={thCls}>Thành tiền</th>
+                          <th className={thCls}>Thành tiền sau giảm giá</th>
                           {canSeeCost && <th className={thCls}>Giá vốn</th>}
                           {canSeeCost && <th className={thCls}>Lãi gộp</th>}
                         </tr>

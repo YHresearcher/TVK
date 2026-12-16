@@ -181,9 +181,9 @@ export default async function ProductsPage({
               <div><label className={labelCls}>Tồn tối thiểu</label><input name="min_stock" type="number" defaultValue="0" className={inputCls} /></div>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div><label className={labelCls}>Giá lẻ</label><input name="retail_price" type="number" step="1000" defaultValue="0" className={inputCls} /></div>
-              <div><label className={labelCls}>Giá cho gara</label><input name="garage_price" type="number" step="1000" defaultValue="0" className={inputCls} /></div>
-              <div><label className={labelCls}>Giá đại lý</label><input name="wholesale_price" type="number" step="1000" defaultValue="0" className={inputCls} /></div>
+              <div><label className={labelCls}>Giá lẻ</label><input name="retail_price" disabled={profile.data?.role !== "OWNER"} type="number" step="1000" defaultValue="0" className={inputCls} /></div>
+              <div><label className={labelCls}>Giá cho gara</label><input name="garage_price" disabled={profile.data?.role !== "OWNER"} type="number" step="1000" defaultValue="0" className={inputCls} /></div>
+              <div><label className={labelCls}>Giá đại lý</label><input name="wholesale_price" disabled={profile.data?.role !== "OWNER"} type="number" step="1000" defaultValue="0" className={inputCls} /></div>
             </div>
             <div>
               <label className={labelCls}>Mã tra cứu (mỗi dòng một mã, định dạng: MÃ hoặc MÃ|LOẠI — LOẠI: OEM, MANUFACTURER, AFTERMARKET, EQUIVALENT)</label>
