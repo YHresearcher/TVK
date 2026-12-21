@@ -2081,11 +2081,13 @@ export async function deleteDraftAllocationAction(formData: FormData) {
   const supabase = await db();
   await requireRole(["OWNER","SALES"], "Chỉ Chủ cửa hàng và Bán hàng mới được xoá phiếu phân bổ nháp.");
   const id = str(formData, "id");
-  if (!id) throw new Error("Thiếu thông tin phiếu phân bổ cần xoá.");
+  if (!id) redirect("/partner-consumption?error=" + encodeURIComponent("Thiếu thông tin phiếu phân bổ cần xoá."));
   const { error } = await supabase.rpc("delete_draft_allocation", {
     p_allocation_id: id,
   });
-  if (error) throw new Error(error.message);
+  // Lỗi phải hiện rõ trên trang phiếu, không throw (production nuốt lỗi
+  // thành trang trắng — người dùng tưởng nút không chạy, 21/12/2026).
+  if (error) redirect(`/partner-consumption/allocations/${id}?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/partner-consumption");
   redirect("/partner-consumption?ok=1");
 }

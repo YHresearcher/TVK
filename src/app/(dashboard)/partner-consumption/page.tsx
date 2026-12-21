@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export default async function PartnerConsumptionPage({
   searchParams,
 }: {
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string };
 }) {
   // P2: báo cáo + phiếu phân bổ + sản phẩm lọc theo ngành đang làm việc.
   const ctx = await getBusinessLineContext();
@@ -89,6 +89,7 @@ export default async function PartnerConsumptionPage({
       {!configured && <NotConfigured />}
       {ctx.mode === "NONE" && <NoBusinessLineNotice />}
       {ctx.mode !== "NONE" && searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
+      {searchParams.error && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{searchParams.error}</p>}
       {ctx.mode === "NONE" ? null : (
       <div className="space-y-8">
         <section className="space-y-4">

@@ -15,7 +15,7 @@ export default async function AllocationDetailPage({
   searchParams,
 }: {
   params: { id: string };
-  searchParams: { ok?: string };
+  searchParams: { ok?: string; error?: string };
 }) {
   const [detail, products, profile, partners] = await Promise.all([getAllocationDetail(params.id), listProducts(), getCurrentProfile(), listPartners()]);
   if (!detail.configured) return (<><PageHeader title="Chia hàng đã bán cho từng lô" /><NotConfigured /></>);
@@ -42,6 +42,7 @@ export default async function AllocationDetailPage({
         action={<StatusBadge status={slip.status} />}
       />
       {searchParams.ok && <p className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">Đã lưu thành công.</p>}
+      {searchParams.error && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{searchParams.error}</p>}
       <Card title="Các dòng">
         {detail.lines.length === 0 ? <EmptyState message="Chưa có dòng nào." /> : (
           <TableWrap>
